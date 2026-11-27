@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 34 38% 95%; /* #FAF6F0 / Warm Cream Soft */
+    --foreground: 350 48% 22%; /* #561C24 / Deep Maroon */
+
+    --card: 36 40% 92%; /* #F5EDE3 */
+    --card-foreground: 350 48% 22%;
+
+    --popover: 34 38% 95%;
+    --popover-foreground: 350 48% 22%;
+
+    --primary: 350 48% 22%; /* #561C24 */
+    --primary-foreground: 34 45% 84%; /* #E8D8C4 */
+
+    --secondary: 350 45% 30%; /* #6D2932 */
+    --secondary-foreground: 34 45% 84%;
+
+    --muted: 33 24% 71%; /* #C7B7A3 */
+    --muted-foreground: 350 30% 36%;
+
+    --accent: 34 45% 84%; /* #E8D8C4 */
+    --accent-foreground: 350 48% 22%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 33 24% 71%; /* #C7B7A3 */
+    --input: 33 24% 71%;
+    --ring: 350 48% 22%;
+
+    --radius: 0.85rem;
+
+    --lse-maroon-deep: #561C24;
+    --lse-maroon-rich: #6D2932;
+    --lse-sand: #C7B7A3;
+    --lse-cream: #E8D8C4;
+    --lse-cream-light: #FAF6F0;
+  }
+
+  .dark {
+    --background: 350 55% 6%; /* #150608 / Luxe Deep Maroon-Night */
+    --foreground: 34 45% 84%; /* #E8D8C4 */
+
+    --card: 350 48% 12%; /* #2C1014 */
+    --card-foreground: 34 45% 84%;
+
+    --popover: 350 50% 9%;
+    --popover-foreground: 34 45% 84%;
+
+    --primary: 34 45% 84%; /* #E8D8C4 */
+    --primary-foreground: 350 48% 22%;
+
+    --secondary: 350 45% 30%; /* #6D2932 */
+    --secondary-foreground: 34 45% 84%;
+
+    --muted: 350 35% 18%;
+    --muted-foreground: 33 24% 71%; /* #C7B7A3 */
+
+    --accent: 350 45% 30%; /* #6D2932 */
+    --accent-foreground: 34 45% 84%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 350 38% 20%;
+    --input: 350 38% 20%;
+    --ring: 34 45% 84%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-lse-maroon-rich selection:text-lse-cream;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.perspective-1500 {
+  perspective: 1500px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.enterprise-grid-pattern {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(199, 183, 163, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(199, 183, 163, 0.07) 1px, transparent 1px);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--lse-cream);
+}
+.dark ::-webkit-scrollbar-track {
+  background: #150608;
+}
+::-webkit-scrollbar-thumb {
+  background: #6D2932;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #561C24;
+}
