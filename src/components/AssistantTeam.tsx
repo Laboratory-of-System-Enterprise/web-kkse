@@ -13,7 +13,7 @@ export default function AssistantTeam() {
       name: "Umar Abdullah Azzam",
       role: "Lead Enterprise Architect",
       team: "DSI.SE.I.01 · G'1",
-      image: "/images/assistants/umar.jpg",
+      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&h=256&q=80",
       bio: "Mengembangkan arsitektur sistem enterprise, integrasi alur proses bisnis lintas fungsi, dan tata kelola sistem informasi korporat.",
       tags: ["Enterprise Arch", "TOGAF 10", "DSI.SE.I.01"],
       links: [
@@ -28,7 +28,7 @@ export default function AssistantTeam() {
       name: "Daffa Anaqi Ali",
       role: "Koordinator Asisten Lab",
       team: "LSE-ASST-01 · 2024",
-      image: "/images/assistants/daffa.jpg",
+      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&h=256&q=80",
       bio: "Memimpin koordinasi asistensi laboratorium, praktikum Enterprise Architecture, dan implementasi ERP terintegrasi.",
       tags: ["Coordination", "Odoo ERP", "Fullstack"],
       links: [
@@ -42,7 +42,7 @@ export default function AssistantTeam() {
       name: "Siti Rahma Azzahra",
       role: "Wakil Koordinator & Kadiv ERP",
       team: "LSE-ASST-02 · 2024",
-      image: "/images/assistants/siti.jpg",
+      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=256&h=256&q=80",
       bio: "Spesialisasi pada konfigurasi alur rantai pasok dan modul SAP S/4HANA Logistics & Material Management.",
       tags: ["SAP MM/SD", "Data Migration", "Supply Chain"],
       links: [
@@ -56,7 +56,7 @@ export default function AssistantTeam() {
       name: "Fadhil Muhammad Rizky",
       role: "Kadiv BPMN & Process Mining",
       team: "LSE-ASST-03 · 2024",
-      image: "/images/assistants/fadhil.jpg",
+      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=256&h=256&q=80",
       bio: "Fokus pada analisis event log korporat dengan Celonis Process Mining dan otomatisasi workflow Camunda BPMN 2.0.",
       tags: ["Celonis Mining", "Camunda BPM", "Workflow"],
       links: [
@@ -70,7 +70,7 @@ export default function AssistantTeam() {
       name: "Alya Nurul Izzati",
       role: "Asisten Senior Analitik Enterprise",
       team: "LSE-ASST-04 · 2025",
-      image: "/images/assistants/alya.jpg",
+      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&h=256&q=80",
       bio: "Mengelola pemodelan dimensi data warehouse BigQuery dan dashboard visualisasi performa bisnis eksekutif.",
       tags: ["BigQuery", "Data Warehouse", "Power BI"],
       links: [
@@ -87,7 +87,7 @@ export default function AssistantTeam() {
       name: "Bagas Pratama, S.Kom.",
       role: "Senior ERP Consultant",
       team: "Accenture · Alumni 2023",
-      image: "/images/assistants/bagas.jpg",
+      image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=256&h=256&q=80",
       bio: "Alumni kehormatan LSE yang kini berkarier sebagai konsultan implementasi SAP S/4HANA Finance di Accenture Indonesia.",
       tags: ["SAP Finance", "Accenture", "Alumni Hall"],
       links: [
@@ -101,7 +101,7 @@ export default function AssistantTeam() {
       name: "Nabila Kusuma, S.Kom.",
       role: "Enterprise Architect",
       team: "Bank Mandiri · Alumni 2022",
-      image: "/images/assistants/nabila.jpg",
+      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=256&h=256&q=80",
       bio: "Merancang arsitektur sistem perbankan terintegrasi dan tata kelola teknologi informasi berbasis TOGAF di Bank Mandiri.",
       tags: ["Core Banking", "Mandiri", "TOGAF"],
       links: [

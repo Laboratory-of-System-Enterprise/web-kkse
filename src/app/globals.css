@@ -39,11 +39,11 @@
     --color-card: hsl(var(--card));
     --color-muted-foreground: hsl(var(--muted-foreground));
 
-    --chart-1: #561C24;
-    --chart-2: #6D2932;
-    --chart-3: #8B3A45;
-    --chart-4: #A34855;
-    --chart-5: #3D141A;
+    --chart-1: #3b82f6; /* Electric Blue */
+    --chart-2: #10b981; /* Emerald Green */
+    --chart-3: #f59e0b; /* Amber Orange */
+    --chart-4: #8b5cf6; /* Vivid Purple */
+    --chart-5: #ec4899; /* Hot Pink */
 
     --lse-maroon-deep: #561C24;
     --lse-maroon-rich: #6D2932;
@@ -86,11 +86,11 @@
     --color-card: hsl(var(--card));
     --color-muted-foreground: hsl(var(--muted-foreground));
 
-    --chart-1: #E8D8C4;
-    --chart-2: #C7B7A3;
-    --chart-3: #8B3A45;
-    --chart-4: #6D2932;
-    --chart-5: #561C24;
+    --chart-1: #3b82f6; /* Electric Blue */
+    --chart-2: #10b981; /* Emerald Green */
+    --chart-3: #f59e0b; /* Amber Orange */
+    --chart-4: #8b5cf6; /* Vivid Purple */
+    --chart-5: #ec4899; /* Hot Pink */
   }
 }
 
