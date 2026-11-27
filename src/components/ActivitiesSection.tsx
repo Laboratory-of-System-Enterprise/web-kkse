@@ -131,7 +131,7 @@ export default function ActivitiesSection() {
   return (
     <section id="kegiatan-lab" className="relative border-t border-[#722F37]/15 bg-[#EFDFBB]">
       {/* Section Header */}
-      <div className="mx-auto max-w-6xl px-6 pb-4 pt-28">
+      <div className="mx-auto max-w-6xl px-6 pb-0 pt-28">
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           Agenda Laboratorium
         </span>
@@ -144,7 +144,7 @@ export default function ActivitiesSection() {
       </div>
 
       {/* Orbit Carousel Display */}
-      <div className="relative -mt-24 w-full">
+      <div className="relative w-full">
         <DishOrbitCarousel
           dishes={lseActivities}
           height="100svh"
