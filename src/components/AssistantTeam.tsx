@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import TeamLanyardRail, { LanyardMember } from "./TeamLanyardRail";
+import TeamLanyardRail, { LanyardMember } from "@/components/ui/team-lanyard-rail";
 import { Users, Award, Sparkles, ShieldCheck, Mail } from "lucide-react";
 
 export default function AssistantTeam() {

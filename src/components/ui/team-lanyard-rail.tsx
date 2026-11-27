@@ -80,9 +80,9 @@ const REST_Z = [-1.6, 1.2, -2, 1.5, -1, 1.8, -1.3, 2];
 const DROPS = [6, 20, 0, 13, 22, 4, 16, 9];
 const TONES = ["text-chart-1", "text-chart-2", "text-chart-3", "text-chart-4", "text-chart-5"] as const;
 const DEFAULT_LABELS: TeamLanyardRailLabels = {
-  flip: "Klik atau tekan Enter untuk membalik tanda pengenal",
-  back: "Klik lagi atau tekan Esc untuk membalikkan kembali",
-  show: "Tampilkan",
+  flip: "Click or press Enter to flip the badge",
+  back: "Click again or press Esc to turn it back",
+  show: "Show",
 };
 const METAL = "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground, #888) 70%, black), color-mix(in oklab, var(--color-muted-foreground, #888) 22%, white) 38%, var(--color-muted-foreground, #888) 70%, color-mix(in oklab, var(--color-muted-foreground, #888) 65%, black))";
 const PLASTIC = "linear-gradient(180deg, color-mix(in oklab, var(--color-muted-foreground, #888) 30%, var(--color-background, #FAF6F0)), color-mix(in oklab, var(--color-muted-foreground, #888) 72%, var(--color-background, #FAF6F0)))";
