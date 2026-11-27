@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Navbar from "@/components/Navbar";
-import LockerHero from "@/components/LockerHero";
+import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ResearchTracks from "@/components/ResearchTracks";
 import PracticumModules from "@/components/PracticumModules";
@@ -24,7 +24,7 @@ export default function Home() {
     <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
       <Navbar />
       <main className="flex-1">
-        <LockerHero 
+        <HeroSection 
           onExploreClick={() => handleScrollToSection("tentang-lab")}
           onRecruitmentClick={() => handleScrollToSection("recruitment")}
         />

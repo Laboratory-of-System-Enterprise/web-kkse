@@ -60,7 +60,7 @@ export default function AboutSection() {
           </div>
         </div>
 
-        {/* Lab Uniform / Jacket Philosophy Callout (Tied to 3D Locker) */}
+        {/* Lab Uniform / Jacket Philosophy Callout */}
         <div className="mb-16 p-8 rounded-3xl bg-gradient-to-r from-[#2A0E13] via-[#36131A] to-[#2A0E13] border-2 border-[#6D2932] shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-[#6D2932]/20 blur-3xl pointer-events-none" />
           <div className="flex flex-col lg:flex-row items-center gap-8 relative z-10">
@@ -75,7 +75,7 @@ export default function AboutSection() {
                 Jas Laboratorium System Enterprise: Simbol Kepemimpinan & Keteguhan
               </h3>
               <p className="text-sm sm:text-base text-[#C7B7A3] leading-relaxed">
-                Jas resmi asisten laboratorium yang tersimpan di dalam Loker Digital LSE di atas mengusung palet warna kehormatan: 
+                Jas resmi asisten laboratorium mengusung palet warna kehormatan: 
                 <strong className="text-[#E8D8C4]"> Deep Maroon (#561C24)</strong> melambangkan integritas, keberanian intelektual, dan keteguhan analisis dalam menghadapi kompleksitas data enterprise; 
                 aksen <strong className="text-[#C7B7A3]">Sandstone Taupe (#C7B7A3)</strong> merefleksikan fondasi kokoh dan kematangan arsitektur sistem; 
                 serta sentuhan <strong className="text-[#E8D8C4]">Warm Cream (#E8D8C4)</strong> menyimbolkan transparansi, etika tata kelola bisnis, dan keterbukaan kolaborasi ilmiah.
