@@ -98,18 +98,18 @@ export default function ResearchTracks() {
   const selectedTrack = tracks.find((t) => t.id === activeTab) || tracks[0];
 
   return (
-    <section id="riset-klaster" className="py-24 bg-[#0F0708] relative">
+    <section id="riset-klaster" className="py-24 bg-gradient-to-b from-[#EFDFBB] via-[#FAF5EA] to-[#EFDFBB] relative border-b border-[#722F37]/15">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#722F37]/50 border border-[#D8C398]/30 text-xs font-semibold text-[#EFDFBB] tracking-wide mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-[#D8C398]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#722F37]/10 border border-[#722F37]/25 text-xs font-semibold text-[#722F37] tracking-wide mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-[#722F37]" />
             KLASTER KEILMUAN UTAMA
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#EFDFBB] tracking-tight mb-6">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#722F37] tracking-tight mb-6">
             Riset Strategis & Rekayasa Enterprise
           </h2>
-          <p className="text-base sm:text-lg text-[#D8C398] leading-relaxed">
+          <p className="text-base sm:text-lg text-[#722F37]/80 leading-relaxed">
             Laboratorium kami menyatukan 4 pilar kompetensi utama yang selaras dengan kebutuhan transformasi digital industri global dan kurikulum mutakhir Sistem Informasi.
           </p>
         </div>
@@ -125,24 +125,24 @@ export default function ResearchTracks() {
                 onClick={() => setActiveTab(track.id)}
                 className={`p-4 rounded-2xl text-left border transition-all duration-300 flex items-start gap-3.5 ${
                   isActive
-                    ? "bg-gradient-to-br from-[#722F37] to-[#722F37] border-[#D8C398] shadow-lg shadow-[#722F37]/50 scale-[1.02]"
-                    : "bg-[#220E12]/60 border-[#722F37]/60 hover:bg-[#220E12] hover:border-[#722F37]"
+                    ? "bg-[#722F37] text-[#EFDFBB] border-[#722F37] shadow-lg shadow-[#722F37]/25 scale-[1.02]"
+                    : "bg-white/70 border-[#722F37]/20 hover:bg-white text-[#722F37]"
                 }`}
               >
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                     isActive
-                      ? "bg-[#722F37] border-[#EFDFBB] text-[#EFDFBB]"
-                      : "bg-[#160B0D] border-[#722F37] text-[#D8C398]"
+                      ? "bg-white/20 border-white/30 text-[#EFDFBB]"
+                      : "bg-[#722F37]/10 border-[#722F37]/20 text-[#722F37]"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className={`text-sm font-bold line-clamp-1 ${isActive ? "text-[#EFDFBB]" : "text-[#D8C398]"}`}>
+                  <h4 className={`text-sm font-bold line-clamp-1 ${isActive ? "text-[#EFDFBB]" : "text-[#722F37]"}`}>
                     {track.name}
                   </h4>
-                  <p className="text-[11px] text-[#D8C398]/80 line-clamp-1 mt-0.5">
+                  <p className={`text-[11px] line-clamp-1 mt-0.5 ${isActive ? "text-[#EFDFBB]/80" : "text-[#722F37]/70"}`}>
                     {track.subtitle}
                   </p>
                 </div>
@@ -152,37 +152,37 @@ export default function ResearchTracks() {
         </div>
 
         {/* Selected Track Detailed Panel */}
-        <div className="p-8 sm:p-10 rounded-3xl bg-[#160B0D] border-2 border-[#722F37] shadow-2xl relative overflow-hidden">
+        <div className="p-8 sm:p-10 rounded-3xl bg-white/90 border-2 border-[#722F37]/30 shadow-xl relative overflow-hidden backdrop-blur-sm">
           <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
             {/* Left Column: Description & Deliverables */}
             <div className="space-y-6 flex-1">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#722F37] border border-[#D8C398]/40 flex items-center justify-center text-[#EFDFBB]">
+                <div className="w-12 h-12 rounded-xl bg-[#722F37] flex items-center justify-center text-[#EFDFBB] shadow-md shadow-[#722F37]/20">
                   {React.createElement(selectedTrack.icon, { className: "w-6 h-6" })}
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold text-[#EFDFBB]">{selectedTrack.name}</h3>
-                  <p className="text-xs sm:text-sm text-[#D8C398]">{selectedTrack.subtitle}</p>
+                  <h3 className="text-2xl font-bold text-[#722F37]">{selectedTrack.name}</h3>
+                  <p className="text-xs sm:text-sm text-[#722F37]/75 font-semibold">{selectedTrack.subtitle}</p>
                 </div>
               </div>
 
-              <p className="text-sm sm:text-base text-[#D8C398] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#722F37]/90 leading-relaxed">
                 {selectedTrack.description}
               </p>
 
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#EFDFBB] mb-3 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#D8C398]" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#722F37] mb-3 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#722F37]" />
                   Luaran & Deliverable Utama
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {selectedTrack.deliverables.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-xl bg-[#220E12] border border-[#722F37] text-xs text-[#EFDFBB] flex items-center gap-2"
+                      className="p-3 rounded-xl bg-[#FAF5EA] border border-[#722F37]/20 text-xs text-[#722F37] flex items-center gap-2"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#D8C398] shrink-0" />
-                      <span>{item}</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#722F37] shrink-0" />
+                      <span className="font-medium">{item}</span>
                     </div>
                   ))}
                 </div>
@@ -190,16 +190,16 @@ export default function ResearchTracks() {
             </div>
 
             {/* Right Column: Tech Stack & Research Topics */}
-            <div className="w-full lg:w-96 space-y-6 bg-[#220E12]/80 p-6 rounded-2xl border border-[#722F37]">
+            <div className="w-full lg:w-96 space-y-6 bg-[#FAF5EA] p-6 rounded-2xl border border-[#722F37]/20 shadow-sm">
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#EFDFBB] mb-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#722F37] mb-3">
                   Teknologi & Toolset
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {selectedTrack.techStack.map((tool, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-lg bg-[#722F37]/50 border border-[#D8C398]/30 text-xs font-medium text-[#EFDFBB]"
+                      className="px-3 py-1 rounded-lg bg-white border border-[#722F37]/25 text-xs font-semibold text-[#722F37] shadow-xs"
                     >
                       {tool}
                     </span>
@@ -207,16 +207,16 @@ export default function ResearchTracks() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#3A1218]">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#EFDFBB] mb-3 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#D8C398]" />
+              <div className="pt-4 border-t border-[#722F37]/15">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#722F37] mb-3 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#722F37]" />
                   Contoh Topik Skripsi & Riset
                 </h4>
-                <ul className="space-y-2 text-xs text-[#D8C398]">
+                <ul className="space-y-2 text-xs text-[#722F37]/80">
                   {selectedTrack.researchTopics.map((topic, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="text-[#EFDFBB] font-bold">›</span>
-                      <span>{topic}</span>
+                      <span className="text-[#722F37] font-bold">›</span>
+                      <span className="font-medium">{topic}</span>
                     </li>
                   ))}
                 </ul>

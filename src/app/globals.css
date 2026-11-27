@@ -4,40 +4,40 @@
 
 @layer base {
   :root {
-    --background: 42 55% 96%; /* #FAF5EA / Very Soft Dutch Light */
+    --background: 42 60% 84%; /* #EFDFBB / Dutch White */
     --foreground: 353 42% 32%; /* #722F37 / Wine */
 
-    --card: 42 58% 84%; /* #EFDFBB / Dutch White */
+    --card: 42 55% 95%; /* #FAF5EA / Dutch Light */
     --card-foreground: 353 42% 32%;
 
-    --popover: 42 55% 96%;
+    --popover: 42 60% 84%;
     --popover-foreground: 353 42% 32%;
 
     --primary: 353 42% 32%; /* #722F37 / Wine */
-    --primary-foreground: 42 58% 84%; /* #EFDFBB / Dutch White */
+    --primary-foreground: 42 60% 84%; /* #EFDFBB / Dutch White */
 
     --secondary: 353 40% 40%; /* #8C3C46 / Rich Wine Medium */
-    --secondary-foreground: 42 58% 84%;
+    --secondary-foreground: 42 60% 84%;
 
     --muted: 42 45% 72%; /* #D8C398 / Dutch Sand */
     --muted-foreground: 353 35% 42%;
 
-    --accent: 42 58% 84%; /* #EFDFBB / Dutch White */
+    --accent: 42 60% 84%; /* #EFDFBB / Dutch White */
     --accent-foreground: 353 42% 32%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 42 45% 72%; /* #D8C398 */
-    --input: 42 45% 72%;
+    --border: 353 42% 32% / 0.2; /* #722F37 with 20% opacity */
+    --input: 353 42% 32% / 0.25;
     --ring: 353 42% 32%;
 
     --radius: 0.85rem;
 
-    --color-background: hsl(var(--background));
-    --color-foreground: hsl(var(--foreground));
-    --color-card: hsl(var(--card));
-    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-background: #EFDFBB;
+    --color-foreground: #722F37;
+    --color-card: #FAF5EA;
+    --color-muted-foreground: #722F37;
 
     /* Dutch White & Wine Lanyard Tones */
     --chart-1: #722F37; /* Wine Signature (#722F37) */
@@ -55,7 +55,7 @@
     --lse-dutch-dark: #D8C398;
 
     /* Backward compatibility aliases */
-    --lse-maroon-deep: #4E1D23;
+    --lse-maroon-deep: #722F37;
     --lse-maroon-rich: #722F37;
     --lse-sand: #D8C398;
     --lse-cream: #EFDFBB;
@@ -63,45 +63,41 @@
   }
 
   .dark {
-    --background: 353 50% 7%; /* #1A090C / Deep Wine Night */
-    --foreground: 42 58% 84%; /* #EFDFBB / Dutch White */
+    --background: 42 60% 84%; /* Keep Dominant Dutch White even if system prefers dark */
+    --foreground: 353 42% 32%; /* #722F37 / Wine */
 
-    --card: 353 45% 13%; /* #2E1216 / Wine Card Night */
-    --card-foreground: 42 58% 84%;
+    --card: 42 55% 95%; /* #FAF5EA / Dutch Light */
+    --card-foreground: 353 42% 32%;
 
-    --popover: 353 48% 10%;
-    --popover-foreground: 42 58% 84%;
+    --popover: 42 60% 84%;
+    --popover-foreground: 353 42% 32%;
 
-    --primary: 42 58% 84%; /* #EFDFBB / Dutch White */
-    --primary-foreground: 353 42% 32%; /* #722F37 / Wine */
+    --primary: 353 42% 32%; /* #722F37 / Wine */
+    --primary-foreground: 42 60% 84%; /* #EFDFBB / Dutch White */
 
-    --secondary: 353 42% 32%; /* #722F37 / Wine */
-    --secondary-foreground: 42 58% 84%;
+    --secondary: 353 40% 40%;
+    --secondary-foreground: 42 60% 84%;
 
-    --muted: 353 35% 20%;
-    --muted-foreground: 42 45% 72%; /* #D8C398 / Dutch Sand */
+    --muted: 42 45% 72%;
+    --muted-foreground: 353 35% 42%;
 
-    --accent: 353 40% 28%;
-    --accent-foreground: 42 58% 84%;
+    --accent: 42 60% 84%;
+    --accent-foreground: 353 42% 32%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --border: 353 42% 32% / 0.2;
+    --input: 353 42% 32% / 0.25;
+    --ring: 353 42% 32%;
 
-    --border: 353 38% 22%;
-    --input: 353 38% 22%;
-    --ring: 42 58% 84%;
+    --color-background: #EFDFBB;
+    --color-foreground: #722F37;
+    --color-card: #FAF5EA;
+    --color-muted-foreground: #722F37;
 
-    --color-background: hsl(var(--background));
-    --color-foreground: hsl(var(--foreground));
-    --color-card: hsl(var(--card));
-    --color-muted-foreground: hsl(var(--muted-foreground));
-
-    /* Dutch White & Wine Lanyard Tones for Dark Mode */
-    --chart-1: #EFDFBB; /* Dutch White (#EFDFBB) */
-    --chart-2: #8C3C46; /* Ruby Wine */
-    --chart-3: #D8C398; /* Dutch Sand */
-    --chart-4: #A74B56; /* Rose Wine */
-    --chart-5: #722F37; /* Wine Signature (#722F37) */
+    --chart-1: #722F37;
+    --chart-2: #8C3C46;
+    --chart-3: #A74B56;
+    --chart-4: #D8C398;
+    --chart-5: #4E1D23;
   }
 }
 
