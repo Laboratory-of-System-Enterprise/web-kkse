@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ResearchTracks from "@/components/ResearchTracks";
+import ActivitiesSection from "@/components/ActivitiesSection";
 import PracticumModules from "@/components/PracticumModules";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import AssistantTeam from "@/components/AssistantTeam";
@@ -30,6 +31,7 @@ export default function Home() {
         />
         <AboutSection />
         <ResearchTracks />
+        <ActivitiesSection />
         <PracticumModules />
         <ProjectShowcase />
         <AssistantTeam />

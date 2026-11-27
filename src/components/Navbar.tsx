@@ -7,6 +7,7 @@ const navLinks = [
   { name: "Beranda", href: "#" },
   { name: "Tentang Lab", href: "#tentang-lab" },
   { name: "Riset & Klaster", href: "#riset-klaster" },
+  { name: "Kegiatan", href: "#kegiatan-lab" },
   { name: "Praktikum", href: "#modul-praktikum" },
   { name: "Proyek Enterprise", href: "#proyek" },
   { name: "Tim Asisten", href: "#tim-asisten" },

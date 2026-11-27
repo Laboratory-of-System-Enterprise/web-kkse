@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <radialGradient id="plateBase" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#FAF5EA"/>
+      <stop offset="92%" stop-color="#EFDFBB"/>
+      <stop offset="100%" stop-color="#D8C398"/>
+    </radialGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8D19F"/>
+      <stop offset="30%" stop-color="#582229"/>
+      <stop offset="70%" stop-color="#D8C398"/>
+      <stop offset="100%" stop-color="#4E1D23"/>
+    </linearGradient>
+    <linearGradient id="deepWineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6F232D"/>
+      <stop offset="100%" stop-color="#4E1D23"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#4E1D23" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <circle cx="250" cy="250" r="230" fill="url(#goldRim)" filter="url(#shadow)"/>
+  <circle cx="250" cy="250" r="222" fill="#FAF5EA" stroke="#722F37" stroke-width="2"/>
+  <circle cx="250" cy="250" r="214" fill="none" stroke="#D8C398" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <circle cx="250" cy="250" r="206" fill="url(#plateBase)"/>
+  <circle cx="250" cy="250" r="180" fill="#FAF5EA" stroke="#722F37" stroke-width="1.5" stroke-opacity="0.25"/>
+
+  <circle cx="250" cy="250" r="135" fill="url(#deepWineGrad)" stroke="#EFDFBB" stroke-width="4"/>
+  <circle cx="250" cy="250" r="128" fill="none" stroke="#D8C398" stroke-width="1.5" stroke-opacity="0.6"/>
+
+  <!-- Celonis & BPMN Workflow Process Graph -->
+  <g fill="#EFDFBB" transform="translate(170, 175) scale(1.6)">
+    <!-- Start Event -->
+    <circle cx="18" cy="50" r="8" fill="#EFDFBB" stroke="#D8C398" stroke-width="2"/>
+    <polygon points="16,46 22,50 16,54" fill="#722F37"/>
+
+    <!-- Arrow -->
+    <path d="M26 50 L40 50" stroke="#EFDFBB" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Task 1 -->
+    <rect x="40" y="38" width="24" height="24" rx="4" fill="#EFDFBB"/>
+    <line x1="44" y1="45" x2="60" y2="45" stroke="#722F37" stroke-width="2"/>
+    <line x1="44" y1="50" x2="56" y2="50" stroke="#722F37" stroke-width="1.5"/>
+    <line x1="44" y1="55" x2="52" y2="55" stroke="#722F37" stroke-width="1.5"/>
+
+    <!-- Gateway Fork -->
+    <path d="M64 50 L76 50" stroke="#EFDFBB" stroke-width="2"/>
+    <polygon points="82,42 90,50 82,58 74,50" fill="#D8C398"/>
+    <text x="82" y="53" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#722F37" text-anchor="middle">×</text>
+
+    <!-- Branch to End Event -->
+    <path d="M90 50 L102 50" stroke="#EFDFBB" stroke-width="2"/>
+    <circle cx="108" cy="50" r="8" fill="#D8C398" stroke="#EFDFBB" stroke-width="3"/>
+  </g>
+
+  <path id="textArcTop3" d="M 95 250 A 155 155 0 0 1 405 250" fill="none"/>
+  <text font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" fill="#722F37" letter-spacing="3.5">
+    <textPath href="#textArcTop3" startOffset="50%" text-anchor="middle">
+      PROCESS MINING • CELONIS & BPMN 2.0
+    </textPath>
+  </text>
+
+  <path id="textArcBottom3" d="M 405 250 A 155 155 0 0 1 95 250" fill="none"/>
+  <text font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#722F37" letter-spacing="3">
+    <textPath href="#textArcBottom3" startOffset="50%" text-anchor="middle">
+      EVENT LOG ANALYTICS & AUTOMATION
+    </textPath>
+  </text>
+</svg>
