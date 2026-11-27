@@ -1,149 +1,333 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ArrowDown, QrCode, Layers, HeartHandshake, UserCheck } from "lucide-react";
 
 interface HeroSectionProps {
   onExploreClick?: () => void;
   onRecruitmentClick?: () => void;
 }
 
-const pillars = [
-  {
-    key: "ea",
-    tab: "Architecture",
-    title: "Enterprise Architecture",
-    code: "TOGAF 10 · ArchiMate 3.2",
-    description:
-      "Menyelaraskan strategi bisnis dengan kapabilitas teknologi informasi melalui kerangka kerja enterprise bertaraf global.",
-    metrics: [
-      { label: "Framework", val: "TOGAF" },
-      { label: "Cakupan", val: "BDAT" },
-      { label: "Output", val: "Blueprint" },
-    ],
-  },
-  {
-    key: "erp",
-    tab: "ERP",
-    title: "Enterprise Resource Planning",
-    code: "SAP S/4HANA · Odoo",
-    description:
-      "Konfigurasi alur transaksi end-to-end terintegrasi pada modul Finance, Procurement, Sales, dan Supply Chain.",
-    metrics: [
-      { label: "Partner", val: "SAP UA" },
-      { label: "Integrasi", val: "Realtime" },
-      { label: "Praktikum", val: "Modul ERP" },
-    ],
-  },
-  {
-    key: "pm",
-    tab: "Process Mining",
-    title: "Process Mining & BPMN",
-    code: "Celonis · Camunda",
-    description:
-      "Rekonstruksi proses faktual dari event log, deteksi bottleneck otomatis, dan otomatisasi alur kerja.",
-    metrics: [
-      { label: "Platform", val: "Celonis" },
-      { label: "Standar", val: "BPMN 2.0" },
-      { label: "Metode", val: "Conformance" },
-    ],
-  },
-];
-
 export function HeroSection({ onExploreClick, onRecruitmentClick }: HeroSectionProps) {
-  const [active, setActive] = React.useState(0);
-  const p = pillars[active];
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <section className="relative w-full bg-[#EFDFBB] pb-24 pt-36 lg:pt-44">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-6 lg:grid-cols-2 lg:gap-20">
-        {/* Left */}
-        <div className="flex flex-col items-start">
-          <span className="mb-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
-            Jurusan Sistem Informasi · Room B.304
-          </span>
+    <section className="relative w-full overflow-hidden">
+      {/* ===================================================================
+          TOP HERO BLOCK (Warm Cream to Dutch White Gradient + Pill Headline)
+         =================================================================== */}
+      <div className="bg-gradient-to-b from-[#FAF5EA] via-[#F4E8CC] to-[#EFDFBB] pt-32 sm:pt-36 lg:pt-40">
+        <div className="mx-auto max-w-6xl px-6 text-center">
+          {/* Giant 2-Line Headline with Center Pill Image */}
+          <h1 className="mx-auto flex flex-col items-center justify-center font-extrabold tracking-[-0.04em] text-[#722F37]">
+            {/* Line 1: Word + Pill Photo + Word */}
+            <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:gap-x-6 lg:gap-x-8 text-5xl sm:text-7xl md:text-8xl lg:text-[6.6rem] leading-[1.02]">
+              <span>System</span>
+              <span className="relative inline-flex h-16 w-36 sm:h-24 sm:w-52 md:h-28 md:w-64 lg:h-[132px] lg:w-[270px] shrink-0 overflow-hidden rounded-full border-2 border-[#722F37]/15 bg-[#722F37]/10 shadow-[0_14px_34px_-12px_rgba(114,47,55,0.32)] align-middle">
+                <img
+                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=85"
+                  alt="Tim Riset Laboratory of System Enterprise"
+                  className="h-full w-full object-cover object-center sepia-[0.15] contrast-[1.03]"
+                />
+                <span className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-black/10" />
+              </span>
+              <span>Lab</span>
+            </span>
 
-          <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight text-[#722F37] lg:text-6xl">
-            Laboratory of
-            <br />
-            System Enterprise
+            {/* Line 2: Centered Bold Statement */}
+            <span className="mt-1 sm:mt-2 block text-5xl sm:text-7xl md:text-8xl lg:text-[6.6rem] leading-[1.04]">
+              is Enterprise
+            </span>
           </h1>
 
-          <p className="mt-6 max-w-md text-base leading-relaxed text-[#722F37]/75">
-            Pusat riset arsitektur korporat, ERP, dan process mining Universitas Andalas untuk melahirkan talenta
-            enterprise siap industri.
-          </p>
-
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a
-              href="#tentang-lab"
-              onClick={(e) => {
-                e.preventDefault();
-                onExploreClick?.();
-              }}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#722F37] px-5 py-3 text-sm font-semibold text-[#EFDFBB] transition-colors hover:bg-[#582229]"
-            >
-              Jelajahi Profil Lab
-              <ArrowDown className="size-4" />
-            </a>
+          {/* Centered Dual CTA Row */}
+          <div className="mt-10 sm:mt-12 flex flex-wrap items-center justify-center gap-6">
             <a
               href="#recruitment"
               onClick={(e) => {
                 e.preventDefault();
-                onRecruitmentClick?.();
+                if (onRecruitmentClick) onRecruitmentClick();
+                else scrollTo("recruitment");
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#722F37]/30 px-5 py-3 text-sm font-semibold text-[#722F37] transition-colors hover:border-[#722F37] hover:bg-[#722F37]/5"
+              className="inline-flex items-center justify-center rounded-full bg-[#722F37] px-9 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-[#FAF5EA] shadow-sm transition-all hover:bg-[#582229] hover:scale-[1.02] active:scale-[0.98]"
             >
-              Open Recruitment Aslab
-              <ChevronRight className="size-4" />
+              Daftar Asisten
+            </a>
+
+            <a
+              href="#tentang-lab"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onExploreClick) onExploreClick();
+                else scrollTo("tentang-lab");
+              }}
+              className="group inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.15em] text-[#722F37]"
+            >
+              <span>Jelajahi Lab</span>
+              <span className="flex size-11 items-center justify-center rounded-full border border-[#722F37]/25 transition-all group-hover:border-[#722F37] group-hover:bg-[#722F37] group-hover:text-[#FAF5EA]">
+                <ArrowUpRight className="size-4" />
+              </span>
             </a>
           </div>
-
-          <dl className="mt-14 grid w-full max-w-md grid-cols-3 gap-6 border-t border-[#722F37]/15 pt-8">
-            {[
-              ["4", "Cluster Riset"],
-              ["15+", "Partner Korporat"],
-              ["500+", "Jaringan Alumni"],
-            ].map(([n, l]) => (
-              <div key={l}>
-                <dt className="text-3xl font-extrabold tracking-tight text-[#722F37]">{n}</dt>
-                <dd className="mt-1 text-xs text-[#722F37]/60">{l}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
-        {/* Right */}
-        <div className="w-full max-w-md justify-self-center rounded-2xl border border-[#722F37]/15 bg-[#FAF5EA] p-7 lg:justify-self-end">
-          <div className="flex gap-1 rounded-lg bg-[#EFDFBB]/70 p-1">
-            {pillars.map((x, i) => (
-              <button
-                key={x.key}
-                type="button"
-                onClick={() => setActive(i)}
-                className={`flex-1 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
-                  i === active ? "bg-[#722F37] text-[#EFDFBB]" : "text-[#722F37]/70 hover:text-[#722F37]"
-                }`}
-              >
-                {x.tab}
-              </button>
-            ))}
-          </div>
+        {/* Hero Bottom Partner & Action Bar */}
+        <div className="mt-16 sm:mt-20 border-t border-b border-[#722F37]/15">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-6 py-5 lg:px-10">
+            {/* Left: Quick Access / Room B.304 */}
+            <a
+              href="#modul-praktikum"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("modul-praktikum");
+              }}
+              className="group inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.13em] text-[#722F37]"
+            >
+              <span className="flex size-10 items-center justify-center rounded-full border border-[#722F37]/25 transition-colors group-hover:border-[#722F37] group-hover:bg-[#722F37]/10">
+                <QrCode className="size-4 text-[#722F37]" />
+              </span>
+              <span>Quick Portal · B.304</span>
+            </a>
 
-          <div className="mt-7">
-            <h2 className="text-xl font-bold tracking-tight text-[#722F37]">{p.title}</h2>
-            <p className="mt-1 text-xs font-medium text-[#722F37]/55">{p.code}</p>
-            <p className="mt-4 text-sm leading-relaxed text-[#722F37]/75">{p.description}</p>
-          </div>
-
-          <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-[#722F37]/15 pt-6">
-            {p.metrics.map((m) => (
-              <div key={m.label}>
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#722F37]/50">{m.label}</dt>
-                <dd className="mt-1 text-sm font-semibold text-[#722F37]">{m.val}</dd>
+            {/* Center: 3 Enterprise Ecosystem Marks (gofundme / Cancer Research UK / Medtronic style) */}
+            <div className="hidden md:flex items-center gap-14 lg:gap-20 text-[#722F37]">
+              {/* Logo 1: SAP Alliances with sun-rays flourish */}
+              <div className="relative flex items-center font-extrabold tracking-tight text-xl select-none">
+                <span>sap·alliances</span>
+                <svg
+                  viewBox="0 0 28 14"
+                  className=" -mt-4 -ml-3 w-6 h-3.5 text-[#722F37]"
+                  fill="currentColor"
+                >
+                  <ellipse cx="6" cy="10" rx="1.6" ry="3.2" transform="rotate(-30 6 10)" />
+                  <ellipse cx="14" cy="7" rx="1.6" ry="3.8" />
+                  <ellipse cx="22" cy="10" rx="1.6" ry="3.2" transform="rotate(30 22 10)" />
+                </svg>
               </div>
-            ))}
-          </dl>
+
+              {/* Logo 2: Dotted C-circle + stacked uppercase label */}
+              <div className="flex items-center gap-2.5 select-none">
+                <svg viewBox="0 0 36 36" className="size-9 text-[#722F37]" fill="currentColor">
+                  <circle cx="19" cy="5" r="2.2" />
+                  <circle cx="12" cy="7" r="2.5" />
+                  <circle cx="7" cy="12" r="2.6" />
+                  <circle cx="6" cy="19" r="2.5" />
+                  <circle cx="8" cy="25.5" r="2.4" />
+                  <circle cx="13.5" cy="30" r="2.5" />
+                  <circle cx="20.5" cy="31" r="2.1" />
+                  <circle cx="25.5" cy="8.5" r="1.7" />
+                  <circle cx="15.5" cy="11.5" r="1.9" />
+                  <circle cx="11.5" cy="16.5" r="2.1" />
+                  <circle cx="11.5" cy="22" r="1.9" />
+                  <circle cx="16.5" cy="26" r="1.8" />
+                  <circle cx="25" cy="27.5" r="1.6" />
+                </svg>
+                <div className="flex flex-col text-left leading-[1.05] text-[9.5px] font-black uppercase tracking-[0.06em]">
+                  <span>TOGAF 10</span>
+                  <span>ENTERPRISE</span>
+                  <span>STANDARD</span>
+                </div>
+              </div>
+
+              {/* Logo 3: Clean heavy sans wordmark */}
+              <div className="text-xl font-extrabold tracking-[-0.03em] select-none">
+                Celonis
+              </div>
+            </div>
+
+            {/* Right: Scroll Down */}
+            <a
+              href="#what-we-do"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("what-we-do");
+              }}
+              className="group inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.13em] text-[#722F37]"
+            >
+              <span>Scroll Down</span>
+              <span className="flex size-10 items-center justify-center rounded-full border border-[#722F37]/25 transition-colors group-hover:border-[#722F37] group-hover:bg-[#722F37]/10">
+                <ArrowDown className="size-4 text-[#722F37]" />
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* ===================================================================
+          LOWER FIRST SECTION BLOCK ("What We Do" + 3 Clean Bento Cards)
+         =================================================================== */}
+      <div id="what-we-do" className="bg-[#FAF5EA] py-20 sm:py-24 border-b border-[#722F37]/12">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          {/* Centered Header */}
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-block rounded-lg bg-[#722F37]/10 px-4 py-1.5 text-xs font-bold text-[#722F37]">
+              What We Do
+            </span>
+
+            <h2 className="mt-5 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.03em] text-[#722F37] leading-[1.15]">
+              Membangun Arsitektur &amp; Solusi
+              <br />
+              Sistem Enterprise Terintegrasi
+            </h2>
+
+            <div className="mt-6 flex justify-center">
+              <a
+                href="#tentang-lab"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo("tentang-lab");
+                }}
+                className="group inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#722F37]"
+              >
+                <span>Learn More</span>
+                <span className="flex size-11 items-center justify-center rounded-full border border-[#722F37]/25 transition-all group-hover:border-[#722F37] group-hover:bg-[#722F37] group-hover:text-[#FAF5EA]">
+                  <ArrowUpRight className="size-4" />
+                </span>
+              </a>
+            </div>
+          </div>
+
+          {/* 3 Rounded Bento Cards */}
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {/* Card 1: Make a Donation equivalent -> Enterprise Architecture */}
+            <div className="group flex min-h-[305px] flex-col justify-between rounded-[28px] border border-[#722F37]/15 bg-[#FDFBF6] p-8 transition-all hover:border-[#722F37]/35 hover:shadow-[0_16px_40px_-20px_rgba(114,47,55,0.18)]">
+              <div>
+                <div className="flex size-12 items-center justify-center rounded-full bg-[#EFDFBB]/75">
+                  <span className="flex size-6 items-center justify-center rounded-full bg-[#722F37] text-[#FAF5EA]">
+                    <Layers className="size-3.5" />
+                  </span>
+                </div>
+
+                <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#722F37]">
+                  Enterprise Architecture
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#722F37]/75">
+                  Perancangan blueprint strategis korporat yang menyelaraskan proses bisnis, arsitektur data, aplikasi,
+                  dan infrastruktur teknologi berstandar TOGAF 10.
+                </p>
+              </div>
+
+              <div className="mt-8 flex items-center justify-between pt-2">
+                <div className="flex items-center gap-3">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFDFBB]/60 px-3 py-1.5">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-[#722F37] text-[9px] font-black text-[#FAF5EA]">
+                      T
+                    </span>
+                    <span className="flex size-5 items-center justify-center rounded-full bg-[#8C3C46] text-[9px] font-black text-[#FAF5EA]">
+                      A
+                    </span>
+                    <span className="flex size-5 items-center justify-center rounded-full bg-[#4E1D23] text-[9px] font-black text-[#FAF5EA]">
+                      B
+                    </span>
+                  </div>
+                  <span className="text-xs font-bold text-[#722F37]">Framework Stack</span>
+                </div>
+
+                <a
+                  href="#riset-klaster"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("riset-klaster");
+                  }}
+                  aria-label="Lihat Enterprise Architecture"
+                  className="flex size-11 items-center justify-center rounded-full border border-[#722F37]/20 text-[#722F37] transition-all group-hover:border-[#722F37] group-hover:bg-[#722F37] group-hover:text-[#FAF5EA]"
+                >
+                  <ArrowUpRight className="size-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Card 2: Get Support equivalent -> ERP & Process Mining */}
+            <div className="group flex min-h-[305px] flex-col justify-between rounded-[28px] border border-[#722F37]/15 bg-[#FDFBF6] p-8 transition-all hover:border-[#722F37]/35 hover:shadow-[0_16px_40px_-20px_rgba(114,47,55,0.18)]">
+              <div>
+                <div className="flex size-12 items-center justify-center rounded-full bg-[#EFDFBB]/75 text-[#722F37]">
+                  <HeartHandshake className="size-5" />
+                </div>
+
+                <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#722F37]">
+                  ERP &amp; Process Mining
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#722F37]/75">
+                  Akses laboratorium praktikum SAP S/4HANA &amp; Odoo Enterprise, serta analitik event log otomatis
+                  dengan Celonis dan orkestrasi BPMN 2.0.
+                </p>
+              </div>
+
+              <div className="mt-8 flex items-center justify-between pt-2">
+                <div className="flex items-center gap-3 text-xs font-extrabold text-[#722F37]">
+                  <span>#SAP S/4HANA</span>
+                  <span>#Celonis</span>
+                </div>
+
+                <a
+                  href="#modul-praktikum"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("modul-praktikum");
+                  }}
+                  aria-label="Lihat Modul Praktikum"
+                  className="flex size-11 items-center justify-center rounded-full border border-[#722F37]/20 text-[#722F37] transition-all group-hover:border-[#722F37] group-hover:bg-[#722F37] group-hover:text-[#FAF5EA]"
+                >
+                  <ArrowUpRight className="size-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Card 3: Become a Volunteer equivalent -> Become an Assistant */}
+            <div className="group flex min-h-[305px] flex-col justify-between rounded-[28px] border border-[#722F37]/15 bg-[#FDFBF6] p-8 transition-all hover:border-[#722F37]/35 hover:shadow-[0_16px_40px_-20px_rgba(114,47,55,0.18)]">
+              <div>
+                <div className="flex size-12 items-center justify-center rounded-full bg-[#EFDFBB]/75 text-[#722F37]">
+                  <UserCheck className="size-5" />
+                </div>
+
+                <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#722F37]">
+                  Korps Asisten &amp; Riset
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#722F37]/75">
+                  Bergabung bersama tim asisten Laboratorium Sistem Enterprise untuk membina praktikum mahasiswa,
+                  riset arsitektur TI, dan kolaborasi industri.
+                </p>
+              </div>
+
+              <div className="mt-8 flex items-center justify-between pt-2">
+                <div className="flex items-center gap-3">
+                  <div className="flex -space-x-2.5">
+                    <img
+                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80"
+                      alt="Asisten LSE 1"
+                      className="size-8 rounded-full border-2 border-[#FDFBF6] object-cover"
+                    />
+                    <img
+                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80"
+                      alt="Asisten LSE 2"
+                      className="size-8 rounded-full border-2 border-[#FDFBF6] object-cover"
+                    />
+                    <img
+                      src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80"
+                      alt="Asisten LSE 3"
+                      className="size-8 rounded-full border-2 border-[#FDFBF6] object-cover"
+                    />
+                  </div>
+                  <span className="text-xs font-bold text-[#722F37]">Join Our Team</span>
+                </div>
+
+                <a
+                  href="#tim-asisten"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("tim-asisten");
+                  }}
+                  aria-label="Lihat Tim Asisten"
+                  className="flex size-11 items-center justify-center rounded-full border border-[#722F37]/20 text-[#722F37] transition-all group-hover:border-[#722F37] group-hover:bg-[#722F37] group-hover:text-[#FAF5EA]"
+                >
+                  <ArrowUpRight className="size-4" />
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
