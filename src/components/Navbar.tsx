@@ -58,8 +58,8 @@ export default function Navbar() {
             <ellipse cx="8.5" cy="18" rx="2.6" ry="4.5" stroke="currentColor" strokeWidth="2" />
             <ellipse cx="27.5" cy="18" rx="2.6" ry="4.5" stroke="currentColor" strokeWidth="2" />
           </svg>
-          <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#722F37]">
-            LSE · UNAND
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#722F37]">
+            Laboratory of System Enterprise
           </span>
         </a>
 

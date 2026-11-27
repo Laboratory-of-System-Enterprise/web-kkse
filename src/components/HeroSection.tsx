@@ -20,13 +20,13 @@ export function HeroSection({ onExploreClick, onRecruitmentClick }: HeroSectionP
           TOP HERO BLOCK (Warm Cream to Dutch White Gradient + Pill Headline)
          =================================================================== */}
       <div className="bg-gradient-to-b from-[#FAF5EA] via-[#F4E8CC] to-[#EFDFBB] pt-32 sm:pt-36 lg:pt-40">
-        <div className="mx-auto max-w-6xl px-6 text-center">
+        <div className="mx-auto max-w-7xl px-6 text-center">
           {/* Giant 2-Line Headline with Center Pill Image */}
           <h1 className="mx-auto flex flex-col items-center justify-center font-extrabold tracking-[-0.04em] text-[#722F37]">
-            {/* Line 1: Word + Pill Photo + Word */}
-            <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:gap-x-6 lg:gap-x-8 text-5xl sm:text-7xl md:text-8xl lg:text-[6.6rem] leading-[1.02]">
-              <span>System</span>
-              <span className="relative inline-flex h-16 w-36 sm:h-24 sm:w-52 md:h-28 md:w-64 lg:h-[132px] lg:w-[270px] shrink-0 overflow-hidden rounded-full border-2 border-[#722F37]/15 bg-[#722F37]/10 shadow-[0_14px_34px_-12px_rgba(114,47,55,0.32)] align-middle">
+            {/* Line 1: Laboratory + Pill Photo + of */}
+            <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:gap-x-6 lg:flex-nowrap lg:gap-x-7 text-4xl sm:text-6xl md:text-7xl lg:text-[5.1rem] xl:text-[5.6rem] leading-[1.04]">
+              <span>Laboratory</span>
+              <span className="relative inline-flex h-14 w-32 sm:h-20 sm:w-44 md:h-24 md:w-52 lg:h-[104px] lg:w-[220px] xl:h-[112px] xl:w-[236px] shrink-0 overflow-hidden rounded-full border-2 border-[#722F37]/15 bg-[#722F37]/10 shadow-[0_14px_34px_-12px_rgba(114,47,55,0.32)] align-middle">
                 <img
                   src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=85"
                   alt="Tim Riset Laboratory of System Enterprise"
@@ -34,12 +34,12 @@ export function HeroSection({ onExploreClick, onRecruitmentClick }: HeroSectionP
                 />
                 <span className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-black/10" />
               </span>
-              <span>Lab</span>
+              <span>of</span>
             </span>
 
-            {/* Line 2: Centered Bold Statement */}
-            <span className="mt-1 sm:mt-2 block text-5xl sm:text-7xl md:text-8xl lg:text-[6.6rem] leading-[1.04]">
-              is Enterprise
+            {/* Line 2: System Enterprise */}
+            <span className="mt-1 sm:mt-2 block whitespace-nowrap text-4xl sm:text-6xl md:text-7xl lg:text-[5.1rem] xl:text-[5.6rem] leading-[1.04]">
+              System Enterprise
             </span>
           </h1>
 
