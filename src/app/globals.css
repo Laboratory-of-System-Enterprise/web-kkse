@@ -34,6 +34,17 @@
 
     --radius: 0.85rem;
 
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(var(--card));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+
+    --chart-1: #561C24;
+    --chart-2: #6D2932;
+    --chart-3: #8B3A45;
+    --chart-4: #A34855;
+    --chart-5: #3D141A;
+
     --lse-maroon-deep: #561C24;
     --lse-maroon-rich: #6D2932;
     --lse-sand: #C7B7A3;
@@ -69,6 +80,17 @@
     --border: 350 38% 20%;
     --input: 350 38% 20%;
     --ring: 34 45% 84%;
+
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(var(--card));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+
+    --chart-1: #E8D8C4;
+    --chart-2: #C7B7A3;
+    --chart-3: #8B3A45;
+    --chart-4: #6D2932;
+    --chart-5: #561C24;
   }
 }
 
