@@ -4,33 +4,33 @@
 
 @layer base {
   :root {
-    --background: 34 38% 95%; /* #FAF6F0 / Warm Cream Soft */
-    --foreground: 350 48% 22%; /* #561C24 / Deep Maroon */
+    --background: 42 55% 96%; /* #FAF5EA / Very Soft Dutch Light */
+    --foreground: 353 42% 32%; /* #722F37 / Wine */
 
-    --card: 36 40% 92%; /* #F5EDE3 */
-    --card-foreground: 350 48% 22%;
+    --card: 42 58% 84%; /* #EFDFBB / Dutch White */
+    --card-foreground: 353 42% 32%;
 
-    --popover: 34 38% 95%;
-    --popover-foreground: 350 48% 22%;
+    --popover: 42 55% 96%;
+    --popover-foreground: 353 42% 32%;
 
-    --primary: 350 48% 22%; /* #561C24 */
-    --primary-foreground: 34 45% 84%; /* #E8D8C4 */
+    --primary: 353 42% 32%; /* #722F37 / Wine */
+    --primary-foreground: 42 58% 84%; /* #EFDFBB / Dutch White */
 
-    --secondary: 350 45% 30%; /* #6D2932 */
-    --secondary-foreground: 34 45% 84%;
+    --secondary: 353 40% 40%; /* #8C3C46 / Rich Wine Medium */
+    --secondary-foreground: 42 58% 84%;
 
-    --muted: 33 24% 71%; /* #C7B7A3 */
-    --muted-foreground: 350 30% 36%;
+    --muted: 42 45% 72%; /* #D8C398 / Dutch Sand */
+    --muted-foreground: 353 35% 42%;
 
-    --accent: 34 45% 84%; /* #E8D8C4 */
-    --accent-foreground: 350 48% 22%;
+    --accent: 42 58% 84%; /* #EFDFBB / Dutch White */
+    --accent-foreground: 353 42% 32%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 33 24% 71%; /* #C7B7A3 */
-    --input: 33 24% 71%;
-    --ring: 350 48% 22%;
+    --border: 42 45% 72%; /* #D8C398 */
+    --input: 42 45% 72%;
+    --ring: 353 42% 32%;
 
     --radius: 0.85rem;
 
@@ -39,58 +39,69 @@
     --color-card: hsl(var(--card));
     --color-muted-foreground: hsl(var(--muted-foreground));
 
-    --chart-1: #3b82f6; /* Electric Blue */
-    --chart-2: #10b981; /* Emerald Green */
-    --chart-3: #f59e0b; /* Amber Orange */
-    --chart-4: #8b5cf6; /* Vivid Purple */
-    --chart-5: #ec4899; /* Hot Pink */
+    /* Dutch White & Wine Lanyard Tones */
+    --chart-1: #722F37; /* Wine Signature (#722F37) */
+    --chart-2: #8C3C46; /* Ruby Wine */
+    --chart-3: #A74B56; /* Rose Wine */
+    --chart-4: #D8C398; /* Dutch Sand */
+    --chart-5: #4E1D23; /* Noir Deep Wine */
 
-    --lse-maroon-deep: #561C24;
-    --lse-maroon-rich: #6D2932;
-    --lse-sand: #C7B7A3;
-    --lse-cream: #E8D8C4;
-    --lse-cream-light: #FAF6F0;
+    --lse-wine: #722F37;
+    --lse-wine-deep: #4E1D23;
+    --lse-wine-rich: #722F37;
+    --lse-wine-light: #8C3C46;
+    --lse-dutch-white: #EFDFBB;
+    --lse-dutch-light: #FAF5EA;
+    --lse-dutch-dark: #D8C398;
+
+    /* Backward compatibility aliases */
+    --lse-maroon-deep: #4E1D23;
+    --lse-maroon-rich: #722F37;
+    --lse-sand: #D8C398;
+    --lse-cream: #EFDFBB;
+    --lse-cream-light: #FAF5EA;
   }
 
   .dark {
-    --background: 350 55% 6%; /* #150608 / Luxe Deep Maroon-Night */
-    --foreground: 34 45% 84%; /* #E8D8C4 */
+    --background: 353 50% 7%; /* #1A090C / Deep Wine Night */
+    --foreground: 42 58% 84%; /* #EFDFBB / Dutch White */
 
-    --card: 350 48% 12%; /* #2C1014 */
-    --card-foreground: 34 45% 84%;
+    --card: 353 45% 13%; /* #2E1216 / Wine Card Night */
+    --card-foreground: 42 58% 84%;
 
-    --popover: 350 50% 9%;
-    --popover-foreground: 34 45% 84%;
+    --popover: 353 48% 10%;
+    --popover-foreground: 42 58% 84%;
 
-    --primary: 34 45% 84%; /* #E8D8C4 */
-    --primary-foreground: 350 48% 22%;
+    --primary: 42 58% 84%; /* #EFDFBB / Dutch White */
+    --primary-foreground: 353 42% 32%; /* #722F37 / Wine */
 
-    --secondary: 350 45% 30%; /* #6D2932 */
-    --secondary-foreground: 34 45% 84%;
+    --secondary: 353 42% 32%; /* #722F37 / Wine */
+    --secondary-foreground: 42 58% 84%;
 
-    --muted: 350 35% 18%;
-    --muted-foreground: 33 24% 71%; /* #C7B7A3 */
+    --muted: 353 35% 20%;
+    --muted-foreground: 42 45% 72%; /* #D8C398 / Dutch Sand */
 
-    --accent: 350 45% 30%; /* #6D2932 */
-    --accent-foreground: 34 45% 84%;
+    --accent: 353 40% 28%;
+    --accent-foreground: 42 58% 84%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 350 38% 20%;
-    --input: 350 38% 20%;
-    --ring: 34 45% 84%;
+    --border: 353 38% 22%;
+    --input: 353 38% 22%;
+    --ring: 42 58% 84%;
 
     --color-background: hsl(var(--background));
     --color-foreground: hsl(var(--foreground));
     --color-card: hsl(var(--card));
     --color-muted-foreground: hsl(var(--muted-foreground));
 
-    --chart-1: #3b82f6; /* Electric Blue */
-    --chart-2: #10b981; /* Emerald Green */
-    --chart-3: #f59e0b; /* Amber Orange */
-    --chart-4: #8b5cf6; /* Vivid Purple */
-    --chart-5: #ec4899; /* Hot Pink */
+    /* Dutch White & Wine Lanyard Tones for Dark Mode */
+    --chart-1: #EFDFBB; /* Dutch White (#EFDFBB) */
+    --chart-2: #8C3C46; /* Ruby Wine */
+    --chart-3: #D8C398; /* Dutch Sand */
+    --chart-4: #A74B56; /* Rose Wine */
+    --chart-5: #722F37; /* Wine Signature (#722F37) */
   }
 }
 
@@ -131,15 +142,15 @@
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--lse-cream);
+  background: #EFDFBB;
 }
 .dark ::-webkit-scrollbar-track {
-  background: #150608;
+  background: #1A090C;
 }
 ::-webkit-scrollbar-thumb {
-  background: #6D2932;
+  background: #722F37;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #561C24;
+  background: #4E1D23;
 }

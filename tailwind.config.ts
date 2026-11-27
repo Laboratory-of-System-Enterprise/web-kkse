@@ -51,27 +51,39 @@ const config: Config = {
           5: "var(--chart-5)",
         },
         lse: {
+          wine: {
+            DEFAULT: "#722F37",
+            deep: "#4E1D23",
+            rich: "#722F37",
+            light: "#8C3C46",
+            subtle: "rgba(114, 47, 55, 0.12)",
+          },
+          dutch: {
+            DEFAULT: "#EFDFBB",
+            light: "#FAF5EA",
+            dark: "#D8C398",
+          },
           maroon: {
-            deep: "#561C24",
-            rich: "#6D2932",
-            light: "#8B3A45",
-            subtle: "rgba(109, 41, 50, 0.12)",
+            deep: "#4E1D23",
+            rich: "#722F37",
+            light: "#8C3C46",
+            subtle: "rgba(114, 47, 55, 0.12)",
           },
           sand: {
-            DEFAULT: "#C7B7A3",
-            light: "#DDD3C6",
-            dark: "#A3937E",
+            DEFAULT: "#D8C398",
+            light: "#EADCC2",
+            dark: "#C5A570",
           },
           cream: {
-            DEFAULT: "#E8D8C4",
-            soft: "#F5EDE3",
-            light: "#FAF6F0",
+            DEFAULT: "#EFDFBB",
+            soft: "#F5E9CF",
+            light: "#FAF5EA",
           },
           night: {
-            DEFAULT: "#150608",
-            surface: "#210B0E",
-            card: "#2C1014",
-            border: "#3F181E",
+            DEFAULT: "#1A090C",
+            surface: "#250D11",
+            card: "#2E1216",
+            border: "#441920",
           }
         }
       },

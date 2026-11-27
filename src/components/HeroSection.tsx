@@ -63,16 +63,16 @@ export function HeroSection({ onExploreClick, onRecruitmentClick }: HeroSectionP
   };
 
   return (
-    <section className="relative min-h-[90vh] w-full overflow-hidden border-b border-lse-sand/30 bg-gradient-to-b from-lse-cream-light via-[#FAF6F0] to-lse-cream/40 dark:from-[#110507] dark:via-[#19080B] dark:to-[#150608] pt-12 pb-20">
+    <section className="relative min-h-[90vh] w-full overflow-hidden border-b border-lse-sand/30 bg-gradient-to-b from-lse-cream-light via-[#FAF5EA] to-lse-cream/40 dark:from-[#110507] dark:via-[#19080B] dark:to-[#150608] pt-12 pb-20">
       {/* Background ambient accents */}
       <div className="enterprise-grid-pattern absolute inset-0 opacity-40 pointer-events-none" />
       <div 
         className="pointer-events-none absolute -top-40 -left-40 size-96 rounded-full blur-[140px] opacity-35"
-        style={{ background: "#561C24" }}
+        style={{ background: "#722F37" }}
       />
       <div 
         className="pointer-events-none absolute top-1/3 -right-32 size-96 rounded-full blur-[160px] opacity-30"
-        style={{ background: "#6D2932" }}
+        style={{ background: "#722F37" }}
       />
 
       <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">

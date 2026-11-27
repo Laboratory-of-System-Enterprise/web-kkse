@@ -250,32 +250,32 @@ export default function AssistantTeam() {
   const currentMembers = activeTab === "active" ? activeMembers : alumniMembers;
 
   return (
-    <section id="tim-asisten" className="py-20 bg-gradient-to-b from-[#0F0708] via-[#160B0D] to-[#0F0708] relative border-b border-lse-sand/20">
+    <section id="tim-asisten" className="py-20 bg-gradient-to-b from-[#140608] via-[#1F0A0D] to-[#140608] relative border-b border-[#EFDFBB]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#561C24]/50 border border-[#C7B7A3]/30 text-xs font-semibold text-[#E8D8C4] tracking-wide mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-[#C7B7A3]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#722F37]/50 border border-[#EFDFBB]/30 text-xs font-semibold text-[#EFDFBB] tracking-wide mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-[#EFDFBB]" />
             CORPS ASISTEN LABORATORIUM
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#E8D8C4] tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#EFDFBB] tracking-tight mb-4">
             Tanda Pengenal & Tim Asisten
           </h2>
-          <p className="text-sm sm:text-base text-[#C7B7A3] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#EFDFBB]/80 leading-relaxed">
             Pilih dan interaksikan lanyard ID badge asisten laboratorium di bawah ini. Anda dapat menggeser rel, menarik pita lanyard dengan efek pegas, dan mengklik badge untuk membalikkan informasi profil.
           </p>
         </div>
 
         {/* Tab Controls */}
         <div className="flex justify-center mb-6">
-          <div className="inline-flex p-1.5 rounded-2xl bg-[#220E12] border border-[#561C24] gap-2 shadow-lg">
+          <div className="inline-flex p-1.5 rounded-2xl bg-[#200A0D] border border-[#722F37] gap-2 shadow-lg">
             <button
               onClick={() => setActiveTab("active")}
               className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 ${
                 activeTab === "active"
-                  ? "bg-[#6D2932] text-[#E8D8C4] shadow-md shadow-[#561C24]/50 border border-[#C7B7A3]/40"
-                  : "text-[#C7B7A3] hover:text-[#E8D8C4] hover:bg-[#561C24]/30"
+                  ? "bg-[#722F37] text-[#EFDFBB] shadow-md shadow-[#722F37]/50 border border-[#EFDFBB]/40"
+                  : "text-[#EFDFBB]/70 hover:text-[#EFDFBB] hover:bg-[#722F37]/30"
               }`}
             >
               <Users className="w-4 h-4" />
@@ -285,8 +285,8 @@ export default function AssistantTeam() {
               onClick={() => setActiveTab("alumni")}
               className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 ${
                 activeTab === "alumni"
-                  ? "bg-[#6D2932] text-[#E8D8C4] shadow-md shadow-[#561C24]/50 border border-[#C7B7A3]/40"
-                  : "text-[#C7B7A3] hover:text-[#E8D8C4] hover:bg-[#561C24]/30"
+                  ? "bg-[#722F37] text-[#EFDFBB] shadow-md shadow-[#722F37]/50 border border-[#EFDFBB]/40"
+                  : "text-[#EFDFBB]/70 hover:text-[#EFDFBB] hover:bg-[#722F37]/30"
               }`}
             >
               <Award className="w-4 h-4" />
@@ -296,7 +296,7 @@ export default function AssistantTeam() {
         </div>
 
         {/* Interactive Team Lanyard Rail Component */}
-        <div className="rounded-3xl border border-lse-sand/30 bg-card/60 dark:bg-black/40 shadow-2xl overflow-hidden backdrop-blur-md">
+        <div className="rounded-3xl border border-[#EFDFBB]/20 bg-black/40 shadow-2xl overflow-hidden backdrop-blur-md">
           <TeamLanyardRail
             items={currentMembers}
             autoplay={true}
@@ -307,13 +307,13 @@ export default function AssistantTeam() {
         </div>
 
         {/* Quick Legend / Guide */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-[#C7B7A3]/80">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-[#EFDFBB]/75">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="size-4 text-emerald-400" />
+            <ShieldCheck className="size-4 text-[#EFDFBB]" />
             <span>Barcode & QR Code Terenkripsi Sistem Lab</span>
           </div>
           <div className="flex items-center gap-2">
-            <Mail className="size-4 text-amber-300" />
+            <Mail className="size-4 text-[#EFDFBB]" />
             <span>Kontak & Afiliasi Resmi Universitas Andalas</span>
           </div>
         </div>

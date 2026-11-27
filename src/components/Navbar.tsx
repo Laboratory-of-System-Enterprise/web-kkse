@@ -41,7 +41,7 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-[#0F0708]/90 backdrop-blur-md border-b border-[#561C24]/50 shadow-lg shadow-black/40 py-3"
+          ? "bg-[#0F0708]/90 backdrop-blur-md border-b border-[#722F37]/50 shadow-lg shadow-black/40 py-3"
           : "bg-transparent py-5"
       }`}
     >
@@ -52,14 +52,14 @@ export default function Navbar() {
             href="#"
             className="flex items-center gap-3.5 group focus:outline-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6D2932] via-[#561C24] to-[#3A1218] border border-[#C7B7A3]/30 flex items-center justify-center shadow-md shadow-[#561C24]/30 group-hover:border-[#C7B7A3]/60 transition-colors">
-              <Cpu className="w-5 h-5 text-[#E8D8C4] group-hover:scale-110 transition-transform duration-300" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#722F37] via-[#722F37] to-[#3A1218] border border-[#D8C398]/30 flex items-center justify-center shadow-md shadow-[#722F37]/30 group-hover:border-[#D8C398]/60 transition-colors">
+              <Cpu className="w-5 h-5 text-[#EFDFBB] group-hover:scale-110 transition-transform duration-300" />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm sm:text-base font-bold tracking-tight text-[#E8D8C4] group-hover:text-white transition-colors">
+              <span className="text-sm sm:text-base font-bold tracking-tight text-[#EFDFBB] group-hover:text-white transition-colors">
                 LABORATORY OF SYSTEM ENTERPRISE
               </span>
-              <span className="text-[11px] text-[#C7B7A3] font-medium tracking-wide">
+              <span className="text-[11px] text-[#D8C398] font-medium tracking-wide">
                 Sistem Informasi • Universitas Andalas
               </span>
             </div>
@@ -72,7 +72,7 @@ export default function Navbar() {
                 key={link.name}
                 href={link.href}
                 onClick={(e) => handleScrollTo(e, link.href)}
-                className="px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium text-[#C7B7A3] hover:text-[#E8D8C4] hover:bg-[#561C24]/30 transition-all duration-200"
+                className="px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium text-[#D8C398] hover:text-[#EFDFBB] hover:bg-[#722F37]/30 transition-all duration-200"
               >
                 {link.name}
               </a>
@@ -84,10 +84,10 @@ export default function Navbar() {
             <a
               href="#recruitment"
               onClick={(e) => handleScrollTo(e, "#recruitment")}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs xl:text-sm font-semibold text-[#E8D8C4] bg-gradient-to-r from-[#6D2932] to-[#561C24] hover:from-[#8E3E49] hover:to-[#6D2932] border border-[#C7B7A3]/40 shadow-sm hover:shadow-md hover:shadow-[#561C24]/40 transition-all duration-300 active:scale-95"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs xl:text-sm font-semibold text-[#EFDFBB] bg-gradient-to-r from-[#722F37] to-[#722F37] hover:from-[#8E3E49] hover:to-[#722F37] border border-[#D8C398]/40 shadow-sm hover:shadow-md hover:shadow-[#722F37]/40 transition-all duration-300 active:scale-95"
             >
               <span>Daftar Asisten</span>
-              <ArrowUpRight className="w-4 h-4 text-[#C7B7A3]" />
+              <ArrowUpRight className="w-4 h-4 text-[#D8C398]" />
             </a>
           </div>
 
@@ -95,7 +95,7 @@ export default function Navbar() {
           <div className="flex lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg bg-[#561C24]/40 border border-[#561C24] text-[#E8D8C4] hover:bg-[#6D2932] transition-colors"
+              className="p-2 rounded-lg bg-[#722F37]/40 border border-[#722F37] text-[#EFDFBB] hover:bg-[#722F37] transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
@@ -110,13 +110,13 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#160B0D]/95 backdrop-blur-xl border-b border-[#561C24] px-4 pt-4 pb-6 space-y-2 mt-2 shadow-2xl animate-in slide-in-from-top-2 duration-200">
+        <div className="lg:hidden bg-[#160B0D]/95 backdrop-blur-xl border-b border-[#722F37] px-4 pt-4 pb-6 space-y-2 mt-2 shadow-2xl animate-in slide-in-from-top-2 duration-200">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
               onClick={(e) => handleScrollTo(e, link.href)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-[#C7B7A3] hover:text-[#E8D8C4] hover:bg-[#561C24]/40 transition-colors"
+              className="block px-3 py-2 rounded-lg text-sm font-medium text-[#D8C398] hover:text-[#EFDFBB] hover:bg-[#722F37]/40 transition-colors"
             >
               {link.name}
             </a>
@@ -125,7 +125,7 @@ export default function Navbar() {
             <a
               href="#recruitment"
               onClick={(e) => handleScrollTo(e, "#recruitment")}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#E8D8C4] bg-gradient-to-r from-[#6D2932] to-[#561C24] border border-[#C7B7A3]/40"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#EFDFBB] bg-gradient-to-r from-[#722F37] to-[#722F37] border border-[#D8C398]/40"
             >
               <span>Open Recruitment Asisten</span>
               <ArrowUpRight className="w-4 h-4" />

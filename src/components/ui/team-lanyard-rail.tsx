@@ -85,7 +85,7 @@ const DEFAULT_LABELS: TeamLanyardRailLabels = {
   show: "Show",
 };
 const METAL = "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground, #888) 70%, black), color-mix(in oklab, var(--color-muted-foreground, #888) 22%, white) 38%, var(--color-muted-foreground, #888) 70%, color-mix(in oklab, var(--color-muted-foreground, #888) 65%, black))";
-const PLASTIC = "linear-gradient(180deg, color-mix(in oklab, var(--color-muted-foreground, #888) 30%, var(--color-background, #FAF6F0)), color-mix(in oklab, var(--color-muted-foreground, #888) 72%, var(--color-background, #FAF6F0)))";
+const PLASTIC = "linear-gradient(180deg, color-mix(in oklab, var(--color-muted-foreground, #888) 30%, var(--color-background, #FAF5EA)), color-mix(in oklab, var(--color-muted-foreground, #888) 72%, var(--color-background, #FAF5EA)))";
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
@@ -676,7 +676,7 @@ export function TeamLanyardRail({
     const center = size.carousel ? (active ?? L.carouselIndex) : null;
     const { xs, total } = layoutTargets(size.width, size.W, size.carousel, center, count);
     L.cyclic = total > 0;
-    const fresh = s.x.length !== count || s.carousel !== size.carousel;
+    const fresh = s.x.length !== count || s.carousel !== size.carousel || s.x.some((v) => v === undefined || Number.isNaN(v));
     s.carousel = size.carousel;
     for (let i = 0; i < count; i++) {
       const tx = (xs[i] ?? 0) + (size.carousel ? pointer.current.swipe : 0);
@@ -690,16 +690,20 @@ export function TeamLanyardRail({
       s.tz[i] = front ? 0 : REST_Z[i % REST_Z.length] ?? 0;
       s.tl[i] = front ? 1 : 0;
       s.tp[i] = flipped === i ? 1 : 0;
-      if (fresh) {
+      if (fresh || s.x[i] === undefined || Number.isNaN(s.x[i])) {
         s.x[i] = tx; s.vx[i] = 0; s.px[i] = 0; s.sw[i] = 0; s.vsw[i] = 0; s.beta[i] = 0; s.st[i] = 0; s.vst[i] = 0;
         s.ry[i] = s.tr[i] ?? 0; s.vry[i] = 0; s.rz[i] = s.tz[i] ?? 0; s.vrz[i] = 0;
         s.lift[i] = s.tl[i] ?? 0; s.vlift[i] = 0; s.pop[i] = s.tp[i] ?? 0; s.vpop[i] = 0;
       }
     }
     for (const key of ["x", "vx", "px", "tx", "sw", "vsw", "beta", "ry", "vry", "tr", "rz", "vrz", "tz", "lift", "vlift", "tl", "pop", "vpop", "tp", "st", "vst"] as const) s[key].length = count;
-    if (fresh) for (let i = 0; i < count; i++) paint(i);
+    for (let i = 0; i < count; i++) paint(i);
     kick();
   }, [size, active, flipped, count, paint, kick]);
+
+  React.useEffect(() => {
+    if (size.width > 0) snap();
+  }, [size.width, snap]);
 
   React.useEffect(() => { if (reduced) kick(); }, [reduced, kick]);
 
@@ -948,6 +952,7 @@ export function TeamLanyardRail({
   const centerIndex = size.carousel ? (active ?? live.current.carouselIndex) : null;
   const line1 = person ? `${person.name} — ${person.role}` : caption;
   const line2 = person ? (showingBack ? labels.back : labels.flip) : "";
+  const { xs: staticXs } = layoutTargets(size.width || 1200, W, size.carousel, centerIndex, count);
 
   return (
     <section
@@ -1012,7 +1017,7 @@ export function TeamLanyardRail({
               ref={(node) => { slots.current[i] = node; }}
               data-lanyard={i}
               className={`pointer-events-none absolute left-0 top-0 ${tone}`}
-              style={{ width: W, height: g.height, zIndex: isFlipped ? 40 : isActive ? 30 : 10 + i, transform: `translate3d(${((sim.current.x[i] ?? 0) - W / 2).toFixed(2)}px,0,0)` }}
+              style={{ width: W, height: g.height, zIndex: isFlipped ? 40 : isActive ? 30 : 10 + i, transform: `translate3d(${(((sim.current.x[i] ?? (staticXs[i] ?? (W * (i + 0.6))))) - W / 2).toFixed(2)}px,0,0)` }}
             >
               <span aria-hidden="true" className="absolute block rounded-full" style={{ left: W / 2 - 4.5 * g.u, top: g.railY - g.ring, width: 9 * g.u, height: g.ring * 2, border: `${Math.max(1.6, 2.2 * g.u).toFixed(2)}px solid color-mix(in oklab, var(--color-muted-foreground) 45%, white)`, boxShadow: "inset 1px 0 0 color-mix(in oklab, black 25%, transparent), 1px 1px 2px color-mix(in oklab, black 20%, transparent)" }} />
               <span ref={(node) => { swings.current[i] = node; }} data-swing className="absolute inset-0 block" style={{ transformOrigin: `${W / 2}px ${g.pivotY}px` }}>

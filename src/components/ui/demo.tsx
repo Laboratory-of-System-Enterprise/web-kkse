@@ -96,7 +96,7 @@ export const LANYARD_DEMO_TEAM: LanyardMember[] = [
 
 export default function TeamLanyardRailDemo({ autoplay = true }: { autoplay?: boolean }) {
   return (
-    <div data-lanyard-demo className="flex min-h-svh w-full items-center justify-center bg-[#0a0a0c] text-white dark">
+    <div data-lanyard-demo className="flex min-h-svh w-full items-center justify-center bg-[#1A090C] text-[#EFDFBB] dark">
       <TeamLanyardRail
         items={LANYARD_DEMO_TEAM}
         eyebrow="Meet the team · Eight people"
