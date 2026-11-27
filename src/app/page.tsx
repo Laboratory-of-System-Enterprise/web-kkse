@@ -22,7 +22,7 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-x-clip">
       <Navbar />
       <main className="flex-1">
         <HeroSection 

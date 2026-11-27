@@ -21,7 +21,7 @@
     </filter>
   </defs>
 
-  <!-- Outer Shadow & Gold Rim -->
+  <!-- Outer Shadow &amp; Gold Rim -->
   <circle cx="250" cy="250" r="230" fill="url(#goldRim)" filter="url(#shadow)"/>
   
   <!-- Outer Rim Ring -->
@@ -56,7 +56,7 @@
     <line x1="30" y1="24" x2="30" y2="32" stroke="#EFDFBB" stroke-width="2"/>
     <line x1="70" y1="24" x2="70" y2="32" stroke="#EFDFBB" stroke-width="2"/>
     
-    <!-- Layer 2: Data & App -->
+    <!-- Layer 2: Data &amp; App -->
     <rect x="8" y="32" width="38" height="14" rx="4" fill="#EFDFBB"/>
     <text x="27" y="42" font-family="Arial, sans-serif" font-size="7" font-weight="bold" fill="#722F37" text-anchor="middle">DATA</text>
     <rect x="54" y="32" width="38" height="14" rx="4" fill="#EFDFBB"/>

@@ -31,7 +31,7 @@
   <circle cx="250" cy="250" r="135" fill="url(#noirWineGrad)" stroke="#EFDFBB" stroke-width="4"/>
   <circle cx="250" cy="250" r="128" fill="none" stroke="#D8C398" stroke-width="1.5" stroke-opacity="0.6"/>
 
-  <!-- Corps LSE Official Coat of Arms & Jacket Emblem -->
+  <!-- Corps LSE Official Coat of Arms &amp; Jacket Emblem -->
   <g fill="#EFDFBB" transform="translate(170, 160) scale(1.6)">
     <!-- Shield Outline -->
     <path d="M50 18 Q30 20 22 36 Q22 66 50 82 Q78 66 78 36 Q70 20 50 18 Z" fill="none" stroke="#D8C398" stroke-width="2.5"/>
@@ -58,7 +58,7 @@
   <path id="textArcTop5" d="M 95 250 A 155 155 0 0 1 405 250" fill="none"/>
   <text font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" fill="#722F37" letter-spacing="3.5">
     <textPath href="#textArcTop5" startOffset="50%" text-anchor="middle">
-      INAUGURASI & SERAH TERIMA JAS LAB
+      INAUGURASI &amp; SERAH TERIMA JAS LAB
     </textPath>
   </text>
 

@@ -143,7 +143,7 @@ const CSS =
   // multiply by the background: a no-op on a light theme, lights-off on a dark one
   ".dsh-dim{position:absolute;inset:0;background:var(--color-background);mix-blend-mode:multiply;opacity:.72;pointer-events:none}" +
   ".dsh-root:focus-visible{outline:2px solid var(--color-primary);outline-offset:-4px}" +
-  ".dsh-canvas{position:absolute;left:50%;top:50%;width:960px;height:520px;transform:translate(-50%,-50%) scale(var(--dsh-s,1));transform-origin:50% 50%}" +
+  ".dsh-canvas{position:absolute;left:50%;top:calc(50% + 40px);width:960px;height:520px;transform:translate(-50%,-50%) scale(var(--dsh-s,1));transform-origin:50% 50%}" +
   ".dsh-arc{position:absolute;left:0;top:0;width:960px;height:520px;overflow:visible;pointer-events:none}" +
   ".dsh-btn{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer}" +
   ".dsh-btn:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:10px}" +
@@ -170,24 +170,24 @@ const CSS =
   ".dsh-acts .dsh-btn{display:flex;align-items:center;gap:9px;padding:4px 0}" +
   ".dsh-acts .dsh-ico{width:13px;height:13px}" +
   ".dsh-acts .dsh-fill{fill:currentColor;stroke:none}" +
-  ".dsh-card{position:absolute;left:722px;top:137px;width:223px;padding:18px 20px 20px;border-radius:20px;" +
+  ".dsh-card{position:absolute;left:722px;top:96px;width:223px;padding:18px 20px 20px;border-radius:20px;" +
   "background:color-mix(in oklab,var(--color-background) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);" +
   "box-shadow:0 1px 0 color-mix(in oklab,var(--color-foreground) 6%,transparent) inset,0 18px 40px -24px rgba(0,0,0,.25)}" +
-  ".dsh-tabs{display:flex;justify-content:space-between;padding:0 6px 0 20px;font-size:12px;margin-bottom:20px}" +
+  ".dsh-tabs{display:flex;justify-content:space-between;white-space:nowrap;gap:8px;padding:0 4px;font-size:12px;margin-bottom:14px}" +
   ".dsh-tab{color:var(--color-muted-foreground);font-weight:500;padding:3px 0}" +
   ".dsh-tab[aria-selected=true]{color:var(--color-foreground);font-weight:600}" +
   ".dsh-bodies{display:grid}" +
   ".dsh-body{grid-area:1/1;visibility:hidden}" +
-  ".dsh-rate{position:relative;height:62px;margin:0 0 14px 6px}" +
+  ".dsh-rate{position:relative;height:62px;margin:0 0 10px 6px}" +
   ".dsh-badge{position:absolute;left:0;top:0;width:46px;height:62px;border-radius:10px}" +
-  ".dsh-badge svg{position:absolute;left:17px;bottom:9px;width:12px;height:12px;fill:var(--color-foreground);opacity:.8}" +
-  ".dsh-num{position:absolute;left:10px;top:4px;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1}" +
-  ".dsh-chef{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0}" +
+  ".dsh-badge svg{position:absolute;left:17px;bottom:9px;width:12px;height:12px;fill:#EFDFBB;opacity:.8}" +
+  ".dsh-num{color:#EFDFBB;position:absolute;left:10px;top:4px;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1}" +
+  ".dsh-chef{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}" +
   ".dsh-kit{font-size:10.5px;color:var(--color-muted-foreground);margin:3px 0 12px}" +
-  ".dsh-desc{font-size:12.5px;line-height:1.38;margin:0;min-height:52px}" +
+  ".dsh-desc{font-size:11.5px;line-height:1.38;margin:0;min-height:48px}" +
   ".dsh-ing{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none;min-height:52px}" +
   ".dsh-ing li{font-size:11px;padding:4px 9px;border-radius:99px;background:color-mix(in oklab,var(--color-foreground) 7%,transparent)}" +
-  ".dsh-react{display:flex;gap:12px;margin-top:20px}" +
+  ".dsh-react{display:flex;gap:12px;margin-top:12px}" +
   ".dsh-like{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 10px;border-radius:99px;font-size:10.5px;" +
   "background:color-mix(in oklab,var(--color-foreground) 6%,transparent);transition:background .25s}" +
   ".dsh-meh{width:34px;height:34px;display:grid;place-items:center;border-radius:99px;background:color-mix(in oklab,var(--color-foreground) 6%,transparent)}" +
@@ -280,7 +280,7 @@ export function DishOrbitCarousel({
     if (!el) return
     const fit = () => {
       const w = el.clientWidth
-      const h = el.clientHeight
+      const h = el.clientHeight - 90
       el.style.setProperty("--dsh-s", String(Math.min(w / 960, h / 520, 1.6)))
     }
     fit()

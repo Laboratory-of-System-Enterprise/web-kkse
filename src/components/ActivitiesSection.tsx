@@ -148,12 +148,12 @@ export default function ActivitiesSection() {
       <div className="relative w-full">
         <DishOrbitCarousel
           dishes={lseActivities}
-          height="88vh"
-          loop={true}
+          height="100svh"
+          loop={false}
           playLabel="Lihat Dokumentasi"
           orderLabel="Daftar / Ikuti Agenda"
-          tabOverviewLabel="Ringkasan Acara"
-          tabDetailsLabel="Silabus & Output"
+          tabOverviewLabel="Ringkasan"
+          tabDetailsLabel="Silabus"
           onPlay={handleDocumentation}
           onOrder={handleRegister}
           className="bg-transparent"
