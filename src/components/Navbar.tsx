@@ -4,13 +4,12 @@ import * as React from "react";
 import { Menu, X, ArrowUpRight, Cpu } from "lucide-react";
 
 const navLinks = [
-  { name: "Beranda", href: "#" },
-  { name: "Tentang Lab", href: "#tentang-lab" },
-  { name: "Riset & Klaster", href: "#riset-klaster" },
+  { name: "Tentang", href: "#tentang-lab" },
+  { name: "Riset", href: "#riset-klaster" },
   { name: "Kegiatan", href: "#kegiatan-lab" },
   { name: "Praktikum", href: "#modul-praktikum" },
-  { name: "Proyek Enterprise", href: "#proyek" },
-  { name: "Tim Asisten", href: "#tim-asisten" },
+  { name: "Proyek", href: "#proyek" },
+  { name: "Tim", href: "#tim-asisten" },
   { name: "Kontak", href: "#kontak" },
 ];
 
@@ -19,18 +18,16 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   React.useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href.startsWith("#") && href.length > 1) {
       e.preventDefault();
-      const targetId = href.replace("#", "");
-      const target = document.getElementById(targetId);
+      const target = document.getElementById(href.replace("#", ""));
       if (target) {
         target.scrollIntoView({ behavior: "smooth" });
         setMobileMenuOpen(false);
@@ -40,98 +37,76 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-[#EFDFBB]/95 backdrop-blur-md border-b border-[#722F37]/20 shadow-md shadow-[#722F37]/5 py-3"
-          : "bg-transparent py-5"
+      className={`fixed inset-x-0 top-0 z-50 bg-[#EFDFBB] transition-all duration-300 ${
+        isScrolled ? "border-b border-[#722F37]/15 py-3" : "border-b border-transparent py-5"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Brand Logo & Name */}
-          <a
-            href="#"
-            className="flex items-center gap-3.5 group focus:outline-none"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#722F37] border border-[#722F37]/30 flex items-center justify-center shadow-md shadow-[#722F37]/20 group-hover:scale-105 transition-transform">
-              <Cpu className="w-5 h-5 text-[#EFDFBB]" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm sm:text-base font-bold tracking-tight text-[#722F37] transition-colors">
-                LABORATORY OF SYSTEM ENTERPRISE
-              </span>
-              <span className="text-[11px] text-[#722F37]/75 font-medium tracking-wide">
-                Sistem Informasi • Universitas Andalas
-              </span>
-            </div>
-          </a>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6">
+        <a href="#" className="flex shrink-0 items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-[#722F37]">
+            <Cpu className="size-[18px] text-[#EFDFBB]" />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="whitespace-nowrap text-sm font-bold tracking-tight text-[#722F37]">
+              Laboratory of System Enterprise
+            </span>
+            <span className="whitespace-nowrap text-[11px] text-[#722F37]/60">
+              Sistem Informasi · Universitas Andalas
+            </span>
+          </span>
+        </a>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleScrollTo(e, link.href)}
-                className="px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold text-[#722F37]/80 hover:text-[#722F37] hover:bg-[#722F37]/10 transition-all duration-200"
-              >
-                {link.name}
-              </a>
-            ))}
-          </nav>
-
-          {/* Right Action Button */}
-          <div className="hidden lg:flex items-center gap-3">
-            <a
-              href="#recruitment"
-              onClick={(e) => handleScrollTo(e, "#recruitment")}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs xl:text-sm font-semibold text-[#EFDFBB] bg-[#722F37] hover:bg-[#8A3A44] border border-[#722F37] shadow-sm hover:shadow-md hover:shadow-[#722F37]/25 transition-all duration-300 active:scale-95"
-            >
-              <span>Daftar Asisten</span>
-              <ArrowUpRight className="w-4 h-4 text-[#EFDFBB]" />
-            </a>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="flex lg:hidden">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg bg-white/80 border border-[#722F37]/30 text-[#722F37] hover:bg-white transition-colors"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#160B0D]/95 backdrop-blur-xl border-b border-[#722F37] px-4 pt-4 pb-6 space-y-2 mt-2 shadow-2xl animate-in slide-in-from-top-2 duration-200">
+        <nav className="hidden items-center gap-7 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
               onClick={(e) => handleScrollTo(e, link.href)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-[#D8C398] hover:text-[#EFDFBB] hover:bg-[#722F37]/40 transition-colors"
+              className="whitespace-nowrap text-sm font-medium text-[#722F37]/70 transition-colors hover:text-[#722F37]"
             >
               {link.name}
             </a>
           ))}
-          <div className="pt-3 border-t border-[#3A1218]">
+        </nav>
+
+        <a
+          href="#recruitment"
+          onClick={(e) => handleScrollTo(e, "#recruitment")}
+          className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#722F37] px-4 py-2 text-sm font-semibold text-[#EFDFBB] transition-colors hover:bg-[#582229] lg:inline-flex"
+        >
+          Daftar Asisten
+          <ArrowUpRight className="size-4" />
+        </a>
+
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="rounded-lg border border-[#722F37]/30 p-2 text-[#722F37] lg:hidden"
+          aria-label="Toggle navigation menu"
+        >
+          {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
+      </div>
+
+      {mobileMenuOpen && (
+        <div className="mt-3 space-y-1 border-t border-[#722F37]/15 bg-[#EFDFBB] px-6 pb-6 pt-4 lg:hidden">
+          {navLinks.map((link) => (
             <a
-              href="#recruitment"
-              onClick={(e) => handleScrollTo(e, "#recruitment")}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#EFDFBB] bg-gradient-to-r from-[#722F37] to-[#722F37] border border-[#D8C398]/40"
+              key={link.name}
+              href={link.href}
+              onClick={(e) => handleScrollTo(e, link.href)}
+              className="block rounded-lg px-3 py-2 text-sm font-medium text-[#722F37] hover:bg-[#722F37]/10"
             >
-              <span>Open Recruitment Asisten</span>
-              <ArrowUpRight className="w-4 h-4" />
+              {link.name}
             </a>
-          </div>
+          ))}
+          <a
+            href="#recruitment"
+            onClick={(e) => handleScrollTo(e, "#recruitment")}
+            className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-[#722F37] px-4 py-2.5 text-sm font-semibold text-[#EFDFBB]"
+          >
+            Daftar Asisten
+            <ArrowUpRight className="size-4" />
+          </a>
         </div>
       )}
     </header>

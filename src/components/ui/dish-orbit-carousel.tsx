@@ -148,7 +148,7 @@ const CSS =
   ".dsh-btn{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer}" +
   ".dsh-btn:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:10px}" +
   ".dsh-ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}" +
-  ".dsh-top{position:absolute;left:800px;top:52px;display:flex;gap:14px}" +
+  ".dsh-top{display:none;position:absolute;left:800px;top:52px;display:flex;gap:14px}" +
   ".dsh-top .dsh-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}" +
   ".dsh-pager{position:absolute;left:76px;top:172px;display:flex;flex-direction:column;align-items:center;gap:7px}" +
   ".dsh-dot{width:14px;height:10px;display:grid;place-items:center}" +
@@ -179,9 +179,9 @@ const CSS =
   ".dsh-bodies{display:grid}" +
   ".dsh-body{grid-area:1/1;visibility:hidden}" +
   ".dsh-rate{position:relative;height:62px;margin:0 0 10px 6px}" +
-  ".dsh-badge{position:absolute;left:0;top:0;width:46px;height:62px;border-radius:10px}" +
-  ".dsh-badge svg{position:absolute;left:17px;bottom:9px;width:12px;height:12px;fill:#EFDFBB;opacity:.8}" +
-  ".dsh-num{color:#EFDFBB;position:absolute;left:10px;top:4px;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1}" +
+  ".dsh-badge{position:absolute;left:0;top:0;width:64px;height:62px;border-radius:12px}" +
+  ".dsh-badge svg{position:absolute;left:26px;bottom:8px;width:12px;height:12px;fill:#EFDFBB;opacity:.8}" +
+  ".dsh-num{color:#EFDFBB;position:absolute;left:11px;top:6px;font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1}" +
   ".dsh-chef{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}" +
   ".dsh-kit{font-size:10.5px;color:var(--color-muted-foreground);margin:3px 0 12px}" +
   ".dsh-desc{font-size:11.5px;line-height:1.38;margin:0;min-height:48px}" +
@@ -472,7 +472,7 @@ export function DishOrbitCarousel({
 
       <div className="dsh-canvas">
         <svg className="dsh-arc" viewBox="0 0 960 520" aria-hidden="true">
-          <path ref={arcRef} style={{ opacity: 0.34 }} />
+          <path ref={arcRef} style={{ opacity: 0.2 }} />
         </svg>
 
         <div className="dsh-top">

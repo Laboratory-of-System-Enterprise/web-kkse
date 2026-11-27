@@ -129,23 +129,22 @@ export default function ActivitiesSection() {
   };
 
   return (
-    <section id="kegiatan-lab" className="relative bg-gradient-to-b from-[#FAF5EA] via-[#EFDFBB] to-[#FAF5EA] border-b border-[#722F37]/15">
+    <section id="kegiatan-lab" className="relative border-t border-[#722F37]/15 bg-[#EFDFBB]">
       {/* Section Header */}
-      <div className="pt-20 pb-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#722F37]/10 border border-[#722F37]/25 text-xs font-semibold text-[#722F37] tracking-wide mb-4">
-          <Sparkles className="w-3.5 h-3.5 text-[#722F37]" />
-          AGENDA & AKTIVITAS LABORATORIUM
-        </div>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#722F37] tracking-tight mb-4">
-          Dinamika Kegiatan & Eksplorasi Riset
+      <div className="mx-auto max-w-6xl px-6 pb-4 pt-28">
+        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
+          Agenda Laboratorium
+        </span>
+        <h2 className="mt-4 text-4xl font-extrabold tracking-tight text-[#722F37] lg:text-5xl">
+          Kegiatan Kami
         </h2>
-        <p className="text-base sm:text-lg text-[#722F37]/80 leading-relaxed max-w-3xl mx-auto">
-          Geser atau scroll tampilan orbit interaktif di bawah untuk menjelajahi ragam agenda unggulan Laboratory of System Enterprise — mulai dari workshop TOGAF, simulasi ERP, hingga inaugurasi korps asisten.
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-[#722F37]/75">
+          Scroll untuk menjelajahi agenda unggulan LSE, dari workshop TOGAF dan bootcamp ERP hingga inaugurasi asisten.
         </p>
       </div>
 
       {/* Orbit Carousel Display */}
-      <div className="relative w-full">
+      <div className="relative -mt-24 w-full">
         <DishOrbitCarousel
           dishes={lseActivities}
           height="100svh"
@@ -160,18 +159,6 @@ export default function ActivitiesSection() {
         />
       </div>
 
-      {/* Subtle Bottom Instruction */}
-      <div className="pb-16 pt-6 flex items-center justify-center gap-4 text-xs font-medium text-[#722F37]/75">
-        <span className="flex items-center gap-1.5">
-          <Calendar className="w-4 h-4 text-[#722F37]" />
-          Agenda Terbuka untuk Mahasiswa SI & Mitra
-        </span>
-        <span className="hidden sm:inline">•</span>
-        <span className="flex items-center gap-1.5">
-          <Award className="w-4 h-4 text-[#722F37]" />
-          Sertifikasi Resmi Terverifikasi Laboratorium
-        </span>
-      </div>
     </section>
   );
 }
