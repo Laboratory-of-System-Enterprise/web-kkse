@@ -440,10 +440,12 @@ export default function TigerTearReveal({
           Hidden until the crack finishes and the paper begins parting
          =============================================================== */}
       <div
-        className="relative z-10 h-full w-full overflow-hidden"
+        className="relative z-10 h-full w-full overflow-hidden will-change-transform"
         style={{
           opacity: s.open > 0.005 ? 1 : 0,
           visibility: s.open > 0.005 ? "visible" : "hidden",
+          transform: `scale(${enterScale.toFixed(4)})`,
+          transformOrigin: "center center",
         }}
       >
         {children}
