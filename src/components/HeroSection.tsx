@@ -9,7 +9,7 @@ interface HeroSectionProps {
   onRecruitmentClick?: () => void;
 }
 
-const HERO_IMAGE = "/images/foto-bersama-asisten-nobg.png?v=3";
+const HERO_IMAGE = "/images/foto-bersama-asisten-nobg.png?v=4";
 
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
   const scrollTo = (id: string) => {
@@ -40,18 +40,17 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           />
 
           {/* =============================================================
-              TRANSPARENT CUTOUT GROUP PHOTO (Blends 100% with Dutch White)
+              TRANSPARENT CUTOUT GROUP PHOTO (Zero blur overlay, zero drop-shadow filter)
              ============================================================= */}
           <div className="absolute inset-0 flex items-end justify-center pt-14">
             <img
               src={HERO_IMAGE}
               alt="Foto Bersama Asisten Laboratory of System Enterprise"
-              className="max-h-[90vh] w-auto max-w-[96vw] object-contain object-bottom drop-shadow-[0_18px_36px_rgba(78,29,35,0.16)]"
+              className="max-h-[88vh] w-auto max-w-[94vw] object-contain object-bottom"
               decoding="async"
               fetchPriority="high"
             />
-            {/* Soft bottom vignette so the headline at the lower edge is crisp */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#240B0F]/88 via-[#4E1D23]/45 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#1E080C]/70 via-[#1E080C]/20 to-transparent" />
           </div>
 
           {/* =============================================================
