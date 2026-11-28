@@ -287,11 +287,14 @@ export default function AssistantTeam() {
           items={currentMembers}
           autoplay={true}
           interval={3500}
-          caption="Geser rel ke kiri atau kanan, tarik pita lanyard, atau klik kartu tanda pengenal"
+          caption="Geser rel ke kiri atau kanan, tarik pita lanyard, atau klik kartu untuk melihat detail asisten"
           labels={{
-            flip: "Klik atau tekan Enter untuk membalik kartu",
+            flip: "Klik kartu untuk melihat detail asisten",
             back: "Klik lagi atau tekan Esc untuk kembali",
             show: "Tampilkan",
+            front: "Depan",
+            faceBack: "Belakang",
+            close: "Tutup",
           }}
         />
       </div>

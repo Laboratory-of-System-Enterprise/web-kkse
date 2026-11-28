@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 export interface LanyardLink {
   label: string;
@@ -35,6 +36,12 @@ export interface TeamLanyardRailLabels {
   back: string;
   /** Prefix of the carousel dots on narrow screens. */
   show: string;
+  /** Modal front tab label. */
+  front?: string;
+  /** Modal back tab label. */
+  faceBack?: string;
+  /** Modal close button label. */
+  close?: string;
 }
 
 export interface TeamLanyardRailProps extends React.ComponentProps<"section"> {
@@ -55,6 +62,7 @@ export interface TeamLanyardRailProps extends React.ComponentProps<"section"> {
   /** Badge turned to its back (controlled). */
   flipped?: number | null;
   onFlippedChange?: (index: number | null) => void;
+  onOpenChange?: (index: number | null) => void;
   labels?: TeamLanyardRailLabels;
 }
 
@@ -390,6 +398,7 @@ export function TeamLanyardRail({
   onActiveChange,
   flipped: flippedProp,
   onFlippedChange,
+  onOpenChange,
   labels = DEFAULT_LABELS,
   className,
   ...rest
@@ -410,6 +419,9 @@ export function TeamLanyardRail({
   const [size, setSize] = React.useState({ width: 0, W: MAX_W, carousel: false });
   const [innerActive, setInnerActive] = React.useState(null as number | null);
   const [innerFlipped, setInnerFlipped] = React.useState(null as number | null);
+  const [openIndex, setOpenIndex] = React.useState(null as number | null);
+  const [lifted, setLifted] = React.useState(null as number | null);
+  const returnFocus = React.useRef(null as number | null);
   const [focusIndex, setFocusIndex] = React.useState(0);
   const [reduced, setReduced] = React.useState(false);
   const [playing, setPlaying] = React.useState(autoplay);
@@ -419,10 +431,10 @@ export function TeamLanyardRail({
   const active = valid(activeProp !== undefined ? activeProp : innerActive);
   const flipped = valid(flippedProp !== undefined ? flippedProp : innerFlipped);
   const geo = React.useMemo(() => geometry(size.W, items), [size.W, items]);
-  const live = React.useRef({ active, flipped, size, geo, reduced, count, carouselIndex: 0, cyclic: false, activeControlled: false, flippedControlled: false });
-  live.current = { ...live.current, active, flipped, size, geo, reduced, count, activeControlled: activeProp !== undefined, flippedControlled: flippedProp !== undefined };
-  const callbacks = React.useRef({ onActiveChange, onFlippedChange });
-  callbacks.current = { onActiveChange, onFlippedChange };
+  const live = React.useRef({ active, flipped, openIndex: null as number | null, size, geo, reduced, count, carouselIndex: 0, cyclic: false, activeControlled: false, flippedControlled: false });
+  live.current = { ...live.current, active, flipped, openIndex, size, geo, reduced, count, activeControlled: activeProp !== undefined, flippedControlled: flippedProp !== undefined };
+  const callbacks = React.useRef({ onActiveChange, onFlippedChange, onOpenChange });
+  callbacks.current = { onActiveChange, onFlippedChange, onOpenChange };
 
   const setActive = React.useCallback((index: number | null) => {
     const L = live.current;
@@ -735,8 +747,15 @@ export function TeamLanyardRail({
 
   const stop = React.useCallback(() => setPlaying(false), []);
 
+  React.useLayoutEffect(() => {
+    if (openIndex !== null || lifted !== null || returnFocus.current === null) return;
+    const index = returnFocus.current;
+    returnFocus.current = null;
+    buttons.current[index]?.focus({ preventScroll: true });
+  }, [openIndex, lifted]);
+
   React.useEffect(() => {
-    if (!playing || reduced || count === 0 || !ready) return;
+    if (!playing || reduced || count === 0 || !ready || openIndex !== null) return;
     let timer = 0;
     function front(index: number) {
       setActive(index);
@@ -749,7 +768,7 @@ export function TeamLanyardRail({
     const current = live.current.active;
     timer = current === null ? window.setTimeout(() => front(0), FIRST_DELAY) : window.setTimeout(() => flip(current), FLIP_DELAY);
     return () => window.clearTimeout(timer);
-  }, [playing, reduced, count, ready, interval, setActive, setFlipped]);
+  }, [playing, reduced, count, ready, interval, openIndex, setActive, setFlipped]);
 
   React.useEffect(() => {
     if (flipped === null) return;
@@ -763,12 +782,25 @@ export function TeamLanyardRail({
     return () => document.removeEventListener("keydown", onKey);
   }, [flipped, setFlipped]);
 
-  const toggle = React.useCallback((index: number) => {
+  const openDetail = React.useCallback((index: number) => {
     stop();
-    const next = live.current.flipped === index ? null : index;
-    if (next !== null) setActive(index);
-    setFlipped(next);
+    setFlipped(null);
+    setActive(index);
+    setOpenIndex(index);
+    callbacks.current.onOpenChange?.(index);
   }, [stop, setActive, setFlipped]);
+
+  const sourceRect = React.useCallback(() => (openIndex === null ? null : flips.current[openIndex]?.getBoundingClientRect() ?? null), [openIndex]);
+  const onLift = React.useCallback((lift: boolean) => setLifted(lift ? openIndex : null), [openIndex]);
+  const onDetailClose = React.useCallback(() => {
+    const index = openIndex;
+    if (index === null) return;
+    returnFocus.current = index;
+    setOpenIndex(null);
+    callbacks.current.onOpenChange?.(null);
+    impulse(index, index % 2 ? 24 : -24);
+    tug(index, 70);
+  }, [openIndex, impulse, tug]);
 
   const retarget = () => {
     const s = sim.current;
@@ -925,7 +957,7 @@ export function TeamLanyardRail({
     }
     if (cancelled || p.mode || p.index < 0) return;
     stop();
-    if ((p.kind !== "mouse" || L.size.carousel) && L.active !== p.index) setActive(p.index);
+    if (p.kind !== "mouse" && L.active !== p.index) setActive(p.index);
     else pendingOpen.current = p.index;
   };
 
@@ -1094,7 +1126,7 @@ export function TeamLanyardRail({
                   <span ref={(node) => { cords.current[i] = node; }} className="absolute block w-[1.5px] bg-foreground/60" style={{ left: W / 2 - 0.75, top: reelTop + g.reel * 0.82, height: g.cordRest, transformOrigin: "50% 0" }} />
                 </span>
                 <span ref={(node) => { hangs.current[i] = node; }} data-hang className="absolute left-0 block" style={{ top: clipTop, width: W, height: cardOffset + g.H, transformOrigin: `${W / 2}px 0px` }}>
-                  <span aria-hidden="true" className="absolute left-0 block" style={{ top: cardOffset, width: W, height: g.H, filter: `blur(${Math.max(4, 8 * g.u).toFixed(1)}px)` }}>
+                  <span aria-hidden="true" className="absolute left-0 block" style={{ top: cardOffset, width: W, height: g.H, filter: `blur(${Math.max(4, 8 * g.u).toFixed(1)}px)`, visibility: lifted === i ? "hidden" : undefined }}>
                     <span ref={(node) => { shadows.current[i] = node; }} data-shadow className="absolute inset-0 block rounded-[10px] bg-black/25 dark:bg-black/70" />
                   </span>
                   <button
@@ -1106,11 +1138,11 @@ export function TeamLanyardRail({
                     tabIndex={i === (active ?? focusIndex) ? 0 : -1}
                     aria-label={`${item.name}, ${item.role}`}
                     aria-describedby={`${uid}-caption`}
-                    aria-pressed={isFlipped}
+                    aria-pressed={openIndex === i}
                     className="pointer-events-auto absolute left-0 cursor-pointer rounded-[0.85em] p-0 text-left outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                    style={{ top: cardOffset, width: W, height: g.H, fontSize: base }}
-                    onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); setActive(i); } }}
-                    onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) toggle(i); }}
+                    style={{ top: cardOffset, width: W, height: g.H, fontSize: base, visibility: lifted === i ? "hidden" : undefined }}
+                    onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0 && openIndex === null) { stop(); setActive(i); } }}
+                    onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) openDetail(i); }}
                   >
                     <span ref={(node) => { flips.current[i] = node; }} data-flip className="absolute inset-0 block [transform-style:preserve-3d]" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST_Y[i % REST_Y.length] ?? 0}deg)` }}>
                       <BadgeFaces item={item} tone={tone} />
@@ -1179,7 +1211,261 @@ export function TeamLanyardRail({
         </div>
         {action}
       </div>
+
+      {openIndex !== null && items[openIndex] && (
+        <BadgeDetail
+          uid={uid}
+          item={items[openIndex]}
+          tone={TONES[((items[openIndex].tone ?? (openIndex % 5) + 1) - 1) % TONES.length] ?? TONES[0]}
+          index={openIndex}
+          total={count}
+          labels={labels}
+          reduced={reduced}
+          source={sourceRect}
+          onLift={onLift}
+          onClose={onDetailClose}
+        />
+      )}
     </section>
+  );
+}
+
+function fitBadgeWidth() {
+  if (typeof window === "undefined") return 260;
+  const wide = window.innerWidth >= 768;
+  const maxW = wide ? Math.min(310, window.innerWidth * 0.34) : window.innerWidth * 0.72;
+  const maxH = wide ? Math.min(480, window.innerHeight * 0.64) : window.innerHeight * 0.44;
+  return clamp(Math.min(maxW, maxH / RATIO), 190, 310);
+}
+
+function BadgeDetail({ uid, item, tone, index, total, labels, reduced, source, onLift, onClose }: {
+  uid: string;
+  item: LanyardMember;
+  tone: string;
+  index: number;
+  total: number;
+  labels: TeamLanyardRailLabels;
+  reduced: boolean;
+  source: () => DOMRect | null;
+  onLift: (lifted: boolean) => void;
+  onClose: () => void;
+}) {
+  const dialogRef = React.useRef(null as HTMLDivElement | null);
+  const figureRef = React.useRef(null as HTMLDivElement | null);
+  const spinRef = React.useRef(null as HTMLDivElement | null);
+  const closeRef = React.useRef(null as HTMLButtonElement | null);
+  const [side, setSide] = React.useState("front" as "front" | "back");
+  const [shown, setShown] = React.useState(false);
+  const [w, setW] = React.useState(() => fitBadgeWidth());
+  const angle = React.useRef({ value: 0, target: 0, velocity: 0, raf: 0, last: 0, dragging: false, startX: 0, startAngle: 0 });
+  const closing = React.useRef(false);
+  const titleId = `${uid}-detail-title`;
+  const frontLabel = labels.front ?? "Depan";
+  const backLabel = labels.faceBack ?? "Belakang";
+  const closeLabel = labels.close ?? "Tutup";
+
+  React.useEffect(() => {
+    const onResize = () => setW(fitBadgeWidth());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const spin = React.useCallback(() => {
+    const a = angle.current;
+    const node = spinRef.current;
+    const loop = (now: number) => {
+      const dt = a.last ? Math.min(0.1, (now - a.last) / 1000) : 1 / 60;
+      a.last = now;
+      const sub = Math.ceil(dt / 0.012);
+      for (let k = 0; k < sub; k++) {
+        const accel = -90 * (a.value - a.target) - 2 * Math.sqrt(90) * 0.82 * a.velocity;
+        a.velocity += (accel * dt) / sub;
+        a.value += (a.velocity * dt) / sub;
+      }
+      if (node) node.style.transform = `rotateY(${a.value.toFixed(2)}deg)`;
+      if (Math.abs(a.value - a.target) < 0.05 && Math.abs(a.velocity) < 0.05) { a.value = a.target; if (node) node.style.transform = `rotateY(${a.value}deg)`; a.raf = 0; a.last = 0; return; }
+      a.raf = requestAnimationFrame(loop);
+    };
+    if (reduced) { a.value = a.target; if (node) node.style.transform = `rotateY(${a.value}deg)`; return; }
+    if (!a.raf) a.raf = requestAnimationFrame(loop);
+  }, [reduced]);
+
+  const turnTo = React.useCallback((next: "front" | "back") => {
+    const a = angle.current;
+    const base = Math.round(a.value / 360) * 360;
+    a.target = base + (next === "back" ? 180 : 0);
+    if (Math.abs(a.target - a.value) > 180) a.target -= 360 * Math.sign(a.target - a.value);
+    setSide(next);
+    spin();
+  }, [spin]);
+
+  React.useLayoutEffect(() => {
+    const figure = figureRef.current;
+    const from = source();
+    closeRef.current?.focus({ preventScroll: true });
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    let animation = null as Animation | null;
+    if (figure && from && !reduced && from.width > 0) {
+      const to = figure.getBoundingClientRect();
+      const scale = from.width / to.width;
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+      const lift = Math.min(90, Math.abs(dy) * 0.25 + 30);
+      onLift(true);
+      animation = figure.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+        { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - lift}px) scale(${((scale + 1) / 2) * 1.03}) rotate(${dx > 0 ? -2.5 : 2.5}deg)`, offset: 0.5 },
+        { transform: "none" },
+      ], { duration: 680, easing: "cubic-bezier(.22,.85,.3,1)" });
+    } else onLift(true);
+    const raf = requestAnimationFrame(() => setShown(true));
+    const spinState = angle.current;
+    return () => { cancelAnimationFrame(raf); animation?.cancel(); document.body.style.overflow = overflow; cancelAnimationFrame(spinState.raf); spinState.raf = 0; onLift(false); };
+  }, [source, reduced, onLift]);
+
+  const dismiss = React.useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    setShown(false);
+    const figure = figureRef.current;
+    const to = source();
+    if (!figure || !to || reduced || to.width === 0) { onClose(); return; }
+    const from = figure.getBoundingClientRect();
+    const scale = to.width / from.width;
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const animation = figure.animate([
+      { transform: "none" },
+      { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 30}px) scale(${(scale + 1) / 2})`, offset: 0.55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+    ], { duration: 560, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+    animation.onfinish = () => onClose();
+  }, [source, reduced, onClose]);
+
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog || dialog.contains(event.target as Node)) return;
+      if (event.key === "Escape") { event.preventDefault(); dismiss(); }
+      else if (event.key === "ArrowLeft" || event.key === "ArrowRight") turnTo(side === "front" ? "back" : "front");
+      else if (event.key === "Tab") { const first = dialog.querySelector("button"); if (first) { event.preventDefault(); first.focus(); } }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [dismiss, turnTo, side]);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape") { event.preventDefault(); dismiss(); return; }
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); turnTo(side === "front" ? "back" : "front"); return; }
+    if (event.key !== "Tab") return;
+    const controls = [...(dialogRef.current?.querySelectorAll("button, a") ?? [])].filter((node) => !(node as HTMLButtonElement).disabled);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); (last as HTMLElement).focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); (first as HTMLElement).focus(); }
+  };
+
+  const h = w * RATIO;
+  const base = w / EM;
+  const tags = item.tags ?? [];
+  const links = item.links ?? [];
+
+  return createPortal(
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-6 text-foreground" onKeyDown={onKeyDown}>
+      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
+      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/80 outline-none transition-[opacity,color,background-color] duration-300 hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
+        {closeLabel}
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
+      </button>
+      <div className="relative grid w-full max-w-4xl items-center justify-items-center gap-8 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-12">
+        <div ref={figureRef} data-figure className="relative" style={{ width: w, height: h, fontSize: base }}>
+          <div aria-hidden="true" className="absolute inset-x-[10%] -bottom-[5%] h-[12%] rounded-[50%] bg-black opacity-[0.2] blur-xl dark:opacity-60" />
+          <div
+            data-spin-area
+            className={`absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing ${tone}`}
+            style={{ perspective: "1600px" }}
+            onPointerDown={(event) => {
+              const a = angle.current;
+              a.dragging = true;
+              a.startX = event.clientX;
+              a.startAngle = a.value;
+              cancelAnimationFrame(a.raf);
+              a.raf = 0;
+              a.last = 0;
+              try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
+            }}
+            onPointerMove={(event) => {
+              const a = angle.current;
+              if (!a.dragging) return;
+              a.value = clamp(a.startAngle + (event.clientX - a.startX) * 0.45, a.startAngle - 220, a.startAngle + 220);
+              if (spinRef.current) spinRef.current.style.transform = `rotateY(${a.value.toFixed(2)}deg)`;
+            }}
+            onPointerUp={() => {
+              const a = angle.current;
+              if (!a.dragging) return;
+              a.dragging = false;
+              const facing = ((a.value % 360) + 360) % 360;
+              turnTo(facing > 90 && facing < 270 ? "back" : "front");
+            }}
+            onPointerCancel={() => { angle.current.dragging = false; turnTo(side); }}
+          >
+            <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
+              <BadgeFaces item={item} tone={tone} />
+            </div>
+          </div>
+        </div>
+
+        <div className={`flex flex-col gap-3.5 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+          <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">
+            {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            {item.team ? ` · ${item.team}` : ""}
+          </p>
+          <h3 id={titleId} className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{item.name}</h3>
+          <p className="text-sm font-medium text-muted-foreground">{item.role}</p>
+          {item.bio && <p className="text-sm leading-relaxed text-foreground/85">{item.bio}</p>}
+          {tags.length > 0 && (
+            <ul className="flex flex-wrap justify-center gap-2 pt-1 md:justify-start">
+              {tags.map((tag) => (
+                <li key={tag} className="rounded-full border border-border bg-card/85 px-3 py-1 text-xs font-medium text-foreground/80">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+          {links.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-2 pt-1 md:justify-start">
+              {links.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground transition hover:bg-primary hover:text-primary-foreground"
+                >
+                  <LinkIcon label={link.label} />
+                  <span>{link.label}</span>
+                </a>
+              ))}
+            </div>
+          )}
+          <div role="group" aria-label={`${frontLabel} / ${backLabel}`} className="mt-2 inline-flex justify-center gap-6 md:justify-start">
+            {(["front", "back"] as const).map((face) => (
+              <button
+                key={face}
+                type="button"
+                aria-pressed={side === face}
+                onClick={() => turnTo(face)}
+                className={`relative rounded-[3px] pb-1.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-reduce:transition-none ${side === face ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {face === "front" ? frontLabel : backLabel}
+                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-px origin-left bg-foreground transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
