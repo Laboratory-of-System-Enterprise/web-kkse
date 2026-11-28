@@ -32,9 +32,9 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       height="100svh"
       hint={false}
     >
-      {/* Outer Frame (#EFDFBB Dutch White slim bezel around the rounded hero canvas) */}
-      <div className="h-screen w-full bg-[#EFDFBB] p-1 sm:p-[5px]">
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[16px] sm:rounded-[20px] bg-[#1A080B]">
+      {/* Full-Screen Hero Canvas (Edge-to-Edge) */}
+      <div className="h-screen w-full bg-[#1A080B]">
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#1A080B]">
           {/* =============================================================
               BACKGROUND PHOTO (Foto Bersama Asisten Lab)
              ============================================================= */}
