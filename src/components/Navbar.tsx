@@ -21,35 +21,19 @@ export default function Navbar() {
     const handleScroll = () => {
       const vh = window.innerHeight || 800;
       const y = window.scrollY;
-      // HeroSection track is 260vh tall (160vh of scroll distance).
-      // Zoom completes around 0.54 * 160vh = ~0.86 * vh.
-      if (y < vh * 0.82) {
-        setNavStage("hidden");
-      } else if (y < vh * 1.65) {
-        setNavStage("hero");
-      } else {
-        setNavStage("solid");
-      }
-    };
-    const onHeroProgress = (e: Event) => {
-      const p = (e as CustomEvent<number>).detail;
-      const vh = window.innerHeight || 800;
-      if (window.scrollY >= vh * 1.65) {
-        setNavStage("solid");
-      } else if (p < 0.52) {
+      // Stay hidden during the initial TigerTearReveal poster & rip, then appear as solid Dutch White navbar
+      if (y < vh * 1.45) {
         setNavStage("hidden");
       } else {
-        setNavStage("hero");
+        setNavStage("solid");
       }
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
-    window.addEventListener("lse-hero-progress", onHeroProgress as EventListener);
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
-      window.removeEventListener("lse-hero-progress", onHeroProgress as EventListener);
     };
   }, []);
 
