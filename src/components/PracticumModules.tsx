@@ -57,7 +57,7 @@ const practicumCourses: PracticumCourse[] = [
       "Kolaborasi Proses & Orkestrasi Alur Kerja Antar-Unit Organisasi",
       "Pemetaan & Analisis Proses Eksisting (As-Is) serta Identifikasi Bottleneck",
       "Perancangan Ulang Proses Bisnis Target (To-Be) & Analisis Nilai Tambah",
-      "Simulasi Kinerja Proses Bisnis (WaktuSiklus, Utilisasi Sumber Daya & Efisiensi)",
+      "Simulasi Kinerja Proses Bisnis (Waktu Siklus, Utilisasi Sumber Daya & Efisiensi)",
     ],
     outcomes: [
       "Mampu memodelkan proses bisnis kompleks secara bebas error sesuai standar BPMN 2.0",

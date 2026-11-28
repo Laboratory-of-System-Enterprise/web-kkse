@@ -68,51 +68,42 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Keilmuan & Sertifikasi */}
+          {/* Col 4: Praktikum yang Diampu */}
           <div className="space-y-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-[#722F37]">
-              Standar & Aliansi
+              Praktikum yang Diampu
             </h4>
             <ul className="space-y-2 text-xs">
               <li className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-[#722F37]" />
-                <span className="font-medium">TOGAF 10 Certified Curriculum</span>
+                <Shield className="w-3.5 h-3.5 text-[#722F37] shrink-0" />
+                <a href="#modul-praktikum" className="font-medium hover:underline">
+                  Enterprise Resource Planning (ERP)
+                </a>
               </li>
               <li className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-[#722F37]" />
-                <span className="font-medium">SAP University Alliances Member</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-[#722F37]" />
-                <span className="font-medium">Celonis Academic Alliance Partner</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-[#722F37]" />
-                <span className="font-medium">Camunda Certified BPMN 2.0</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-[#722F37]" />
-                <span className="font-medium">Akreditasi Unggul LAM INFOKOM</span>
+                <Shield className="w-3.5 h-3.5 text-[#722F37] shrink-0" />
+                <a href="#modul-praktikum" className="font-medium hover:underline">
+                  Manajemen Proses Bisnis (MPB)
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Col 5: Sistem & Status */}
+          {/* Col 5: Kemitraan & Kolaborasi */}
           <div className="space-y-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-[#722F37]">
-              Status Infrastruktur
+              Peluang Kemitraan
             </h4>
-            <div className="p-3.5 rounded-xl bg-white/80 border border-[#722F37]/20 space-y-2 shadow-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-bold text-[11px] text-[#722F37]">Proxmox Cluster: Operational</span>
-              </div>
-              <p className="text-[10px] text-[#722F37]/75 font-medium">
-                Uptime: 99.98% • Latency: 4ms
+            <div className="p-4 rounded-xl bg-white/80 border border-[#722F37]/20 space-y-2.5 shadow-xs">
+              <p className="text-[11px] text-[#722F37]/85 leading-relaxed">
+                Terbuka untuk kolaborasi workshop, studi kasus, maupun kunjungan akademik bersama LSE.
               </p>
-              <p className="text-[10px] text-[#722F37]/75 font-medium">
-                Next.js Fullstack Serverless API: Active
-              </p>
+              <a
+                href="#kontak"
+                className="inline-block rounded-lg bg-[#722F37] px-3 py-1.5 text-[11px] font-bold text-[#FAF5EA] hover:bg-[#582229] transition-colors"
+              >
+                Ajukan Kemitraan →
+              </a>
             </div>
 
             <div className="pt-2 flex items-center gap-3">

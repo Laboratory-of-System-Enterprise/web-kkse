@@ -36,7 +36,7 @@ const lseActivities: Dish[] = [
     alt: "Bootcamp ERP SAP S/4HANA & Odoo Enterprise",
     rating: 4.9,
     chef: "Siti Rahma Azzahra",
-    kitchen: "Kadiv ERP Implementation • SAP Alliances",
+    kitchen: "Kadiv ERP Implementation • Room B.304",
     description: "Simulasi alur transaksi bisnis lintas fungsi terintegrasi secara realtime: Procurement, Material Management, Sales, dan Financial Accounting.",
     likes: 215,
     ingredients: [
@@ -58,7 +58,7 @@ const lseActivities: Dish[] = [
     alt: "Process Mining Hackfest Celonis & Camunda",
     rating: 4.8,
     chef: "Fadhil Muhammad Rizky",
-    kitchen: "Kadiv BPMN & Process Mining • Celonis Alliance",
+    kitchen: "Kadiv BPMN & Process Mining • Room B.304",
     description: "Eksplorasi data event log sistem korporat untuk rekonstruksi alur proses faktual, deteksi bottleneck otomatis, serta eksekusi workflow BPMN 2.0.",
     likes: 196,
     ingredients: [
@@ -81,7 +81,7 @@ const lseActivities: Dish[] = [
     rating: 5.0,
     chef: "Daffa Anaqi Ali",
     kitchen: "Koordinator Asisten • Kemitraan Eksternal",
-    description: "Kunjungan riset dan studi banding tata kelola sistem enterprise langsung ke pusat operasional BUMN dan perusahaan multinasional mitra LSE.",
+    description: "Kunjungan riset dan studi banding tata kelola sistem enterprise ke pusat operasional industri untuk memperluas wawasan praktik nyata.",
     likes: 242,
     ingredients: [
       "Studi Banding Korporat",
