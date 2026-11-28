@@ -46,15 +46,15 @@ export function HeroSection({ onExploreClick, onRecruitmentClick }: HeroSectionP
           {/* Centered Dual CTA Row */}
           <div className="mt-10 sm:mt-12 flex flex-wrap items-center justify-center gap-6">
             <a
-              href="#recruitment"
+              href="#kegiatan-lab"
               onClick={(e) => {
                 e.preventDefault();
                 if (onRecruitmentClick) onRecruitmentClick();
-                else scrollTo("recruitment");
+                else scrollTo("kegiatan-lab");
               }}
               className="inline-flex items-center justify-center rounded-full bg-[#722F37] px-9 py-4 text-[11px] font-bold uppercase tracking-[0.15em] text-[#FAF5EA] shadow-sm transition-all hover:bg-[#582229] hover:scale-[1.02] active:scale-[0.98]"
             >
-              Daftar Asisten
+              Kegiatan Lab
             </a>
 
             <a

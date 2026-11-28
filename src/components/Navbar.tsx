@@ -88,11 +88,11 @@ export default function Navbar() {
             <Phone className="size-4" />
           </a>
           <a
-            href="#recruitment"
-            onClick={(e) => handleScrollTo(e, "#recruitment")}
+            href="#kontak"
+            onClick={(e) => handleScrollTo(e, "#kontak")}
             className="inline-flex items-center justify-center rounded-full border border-[#722F37]/25 px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#722F37] transition-all hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
           >
-            Daftar Asisten
+            Hubungi Lab
           </a>
         </div>
 
@@ -128,11 +128,11 @@ export default function Navbar() {
               <Phone className="size-4" />
             </a>
             <a
-              href="#recruitment"
-              onClick={(e) => handleScrollTo(e, "#recruitment")}
+              href="#kontak"
+              onClick={(e) => handleScrollTo(e, "#kontak")}
               className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#722F37] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FAF5EA]"
             >
-              Daftar Asisten
+              Hubungi Lab
               <ArrowUpRight className="size-4" />
             </a>
           </div>

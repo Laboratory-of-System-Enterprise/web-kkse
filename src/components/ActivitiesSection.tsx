@@ -124,7 +124,7 @@ export default function ActivitiesSection() {
   };
 
   const handleRegister = (item: Dish, index: number) => {
-    const el = document.getElementById("recruitment");
+    const el = document.getElementById("kontak");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 

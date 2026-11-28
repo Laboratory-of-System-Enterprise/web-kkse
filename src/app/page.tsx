@@ -9,7 +9,6 @@ import ActivitiesSection from "@/components/ActivitiesSection";
 import PracticumModules from "@/components/PracticumModules";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import AssistantTeam from "@/components/AssistantTeam";
-import RecruitmentSection from "@/components/RecruitmentSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 
@@ -27,7 +26,7 @@ export default function Home() {
       <main className="flex-1">
         <HeroSection 
           onExploreClick={() => handleScrollToSection("tentang-lab")}
-          onRecruitmentClick={() => handleScrollToSection("recruitment")}
+          onRecruitmentClick={() => handleScrollToSection("kegiatan-lab")}
         />
         <AboutSection />
         <ResearchTracks />
@@ -35,7 +34,6 @@ export default function Home() {
         <PracticumModules />
         <ProjectShowcase />
         <AssistantTeam />
-        <RecruitmentSection />
         <ContactSection />
       </main>
       <Footer />

@@ -58,10 +58,10 @@ export default function Footer() {
             <ul className="space-y-2">
               <li><a href="#tentang-lab" className="hover:text-[#582229] hover:underline transition-colors">Tentang Laboratorium</a></li>
               <li><a href="#riset-klaster" className="hover:text-[#582229] hover:underline transition-colors">Klaster Keilmuan</a></li>
+              <li><a href="#kegiatan-lab" className="hover:text-[#582229] hover:underline transition-colors">Agenda & Kegiatan</a></li>
               <li><a href="#modul-praktikum" className="hover:text-[#582229] hover:underline transition-colors">Modul & Silabus Praktikum</a></li>
               <li><a href="#proyek" className="hover:text-[#582229] hover:underline transition-colors">Portofolio Proyek Terapan</a></li>
               <li><a href="#tim-asisten" className="hover:text-[#582229] hover:underline transition-colors">Tim Asisten & Alumni</a></li>
-              <li><a href="#recruitment" className="hover:text-[#582229] hover:underline transition-colors">Open Recruitment</a></li>
             </ul>
           </div>
 
