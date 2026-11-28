@@ -9,7 +9,7 @@ interface HeroSectionProps {
   onRecruitmentClick?: () => void;
 }
 
-const HERO_IMAGE = "/images/foto-bersama-asisten-hd.jpg";
+const HERO_IMAGE = "/images/foto-bersama-asisten-hd.jpg?v=2";
 
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
   const scrollTo = (id: string) => {
@@ -28,21 +28,23 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       hint={false}
     >
       {/* Full-Screen Hero Canvas (Edge-to-Edge) */}
-      <div className="h-screen w-full bg-[#FAF5EA]">
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FAF5EA]">
+      <div className="h-screen w-full bg-[#ECEEF1]">
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#E5E7EB] via-[#F2F3F5] to-[#F7F7F8]">
           {/* =============================================================
               BACKGROUND PHOTO (Foto Bersama Asisten Lab LSE)
+              Uses object-contain on matching studio backdrop so browser
+              never over-zooms/stretches the photo and keeps 100% sharpness
              ============================================================= */}
-          <div className="absolute inset-0">
+          <div className="absolute inset-0 flex items-center justify-center">
             <img
               src={HERO_IMAGE}
               alt="Foto Bersama Asisten Laboratory of System Enterprise"
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-contain object-center"
               decoding="async"
               fetchPriority="high"
             />
-            {/* Subtle bottom vignette only so all assistants' faces remain bright & crystal clear */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E080C]/80 via-[#1E080C]/20 to-transparent" />
+            {/* Subtle bottom vignette only at the very bottom for title contrast */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#1E080C]/80 via-[#1E080C]/30 to-transparent" />
           </div>
 
           {/* =============================================================
