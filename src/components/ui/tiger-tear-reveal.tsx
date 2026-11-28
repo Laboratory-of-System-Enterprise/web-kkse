@@ -289,41 +289,43 @@ export default function TigerTearReveal({
     const onWheel = (e: WheelEvent) => {
       const now = performance.now()
 
-      // Case 1: Tear is not yet complete (currentP < 1) -> lock scroll at top and drive tear!
+      // Case 1: Tear is not yet complete (currentP < 1) -> lock scroll at top and drive tear proportionally!
       if (currentP < 0.999) {
         e.preventDefault()
         if (window.scrollY > 0) window.scrollTo(0, 0)
 
-        const delta = e.deltaY
-        if (delta > 0) {
-          // Advance tear; once past 0.24, commit all the way to 1 so the tear always finishes cleanly
-          targetP = clamp01(targetP + Math.max(0.14, Math.min(0.35, delta * 0.002)))
-          if (targetP >= 0.24) targetP = 1
-        } else if (delta < 0) {
-          targetP = clamp01(targetP + Math.max(-0.35, Math.min(-0.1, delta * 0.002)))
-          if (targetP <= 0.72) targetP = 0
-        }
+        // Normalize wheel delta (deltaMode 1 = lines, 2 = pages, 0 = pixels)
+        const pixelDelta =
+          e.deltaMode === 1 ? e.deltaY * 36 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY
+
+        // Strictly proportional to user's scroll (~1800px total scroll distance for full 0..1 tear)
+        // Clamped per single event so one giant mouse flick doesn't skip the crack phase
+        const stepDelta = Math.max(-0.18, Math.min(0.18, pixelDelta * 0.00055))
+        targetP = clamp01(targetP + stepDelta)
         startLoop()
         return
       }
 
-      // Case 2: Tear JUST finished within the last 420ms -> absorb leftover fast-scroll inertia
+      // Case 2: Tear JUST finished within the last 360ms -> absorb leftover fast-scroll inertia
       // so the user lands squarely on Section 1 + Navbar before scrolling to Section 2!
-      if (e.deltaY > 0 && now - completedAt < 420) {
+      if (e.deltaY > 0 && now - completedAt < 360) {
         e.preventDefault()
         if (window.scrollY > 0) window.scrollTo(0, 0)
         return
       }
 
-      // Case 3: User is at the top of Section 1 (scrollY <= 2) and scrolls UP -> close the torn paper back!
+      // Case 3: User is at the top of Section 1 (scrollY <= 2) and scrolls UP -> close the torn paper proportionally!
       if (window.scrollY <= 2 && e.deltaY < 0) {
-        if (now - arrivedTopAt < 260) {
+        if (now - arrivedTopAt < 220) {
           e.preventDefault()
           return
         }
         e.preventDefault()
+        const pixelDelta =
+          e.deltaMode === 1 ? e.deltaY * 36 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY
+        const stepDelta = Math.max(-0.18, Math.min(-0.01, pixelDelta * 0.00055))
         completedAt = 0
-        targetP = 0
+        targetP = clamp01(currentP + stepDelta)
         startLoop()
       }
     }
@@ -331,13 +333,9 @@ export default function TigerTearReveal({
     const onScroll = () => {
       const now = performance.now()
       // Prevent native scrollbar drag from skipping past Section 1 while the tear is still playing
-      if (currentP < 0.999 || (now - completedAt < 420 && completedAt > 0)) {
+      if (currentP < 0.999 || (now - completedAt < 360 && completedAt > 0)) {
         if (window.scrollY > 0) {
           window.scrollTo(0, 0)
-        }
-        if (currentP < 0.999 && targetP < 1) {
-          targetP = 1
-          startLoop()
         }
       }
       if (window.scrollY <= 2 && currentP >= 0.999) {
@@ -352,12 +350,14 @@ export default function TigerTearReveal({
       const upKeys = ["ArrowUp", "PageUp", "Home"]
       if (currentP < 0.999 && downKeys.includes(e.key)) {
         e.preventDefault()
-        targetP = 1
+        const jump = e.key === "ArrowDown" ? 0.12 : 0.35
+        targetP = clamp01(targetP + jump)
         startLoop()
-      } else if (window.scrollY <= 2 && currentP >= 0.999 && upKeys.includes(e.key)) {
+      } else if (window.scrollY <= 2 && currentP > 0 && upKeys.includes(e.key)) {
         e.preventDefault()
         completedAt = 0
-        targetP = 0
+        const jump = e.key === "ArrowUp" ? 0.12 : e.key === "Home" ? 1 : 0.35
+        targetP = clamp01(targetP - jump)
         startLoop()
       }
     }
@@ -368,30 +368,27 @@ export default function TigerTearReveal({
 
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 0) return
-      const dy = touchY - e.touches[0].clientY
+      const currentY = e.touches[0].clientY
+      const dy = touchY - currentY
+      touchY = currentY
       const now = performance.now()
 
       if (currentP < 0.999) {
         e.preventDefault()
-        if (dy > 12) {
-          targetP = 1
-          startLoop()
-        } else if (dy < -12) {
-          targetP = 0
-          startLoop()
-        }
+        targetP = clamp01(targetP + dy * 0.0014)
+        startLoop()
         return
       }
 
-      if (dy > 0 && now - completedAt < 420) {
+      if (dy > 0 && now - completedAt < 360) {
         e.preventDefault()
         return
       }
 
-      if (window.scrollY <= 2 && dy < -18) {
+      if (window.scrollY <= 2 && dy < 0) {
         e.preventDefault()
         completedAt = 0
-        targetP = 0
+        targetP = clamp01(targetP + dy * 0.0014)
         startLoop()
       }
     }
