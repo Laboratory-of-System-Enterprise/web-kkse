@@ -47,6 +47,8 @@ export interface PictureRailGalleryProps extends React.ComponentProps<"section">
   autoplay?: boolean;
   /** Milliseconds each print stays lit during autoplay. */
   interval?: number;
+  /** Layout mode: "auto" switches to carousel on narrow viewports; "carousel" always enables horizontal sliding. */
+  mode?: "auto" | "carousel" | "rail";
   /** Lit print. Pass a number or null to control it; leave it undefined to let the gallery manage it. */
   active?: number | null;
   onActiveChange?: (index: number | null) => void;
@@ -62,7 +64,7 @@ const MARGIN = 0.05;
 const EDGE = 36;
 const RAIL_MIN_UNIT = 90;
 const RAIL_MAX_UNIT = 150;
-const CAROUSEL_MAX_UNIT = 128;
+const CAROUSEL_MAX_UNIT = 188;
 const LIFT_SCALE = 0.06;
 /**
  * Chromium rasterizes a layer under a rotated perspective transform at about 1 CSS px, so a lifted print went soft on
@@ -140,13 +142,13 @@ function shapeOf(item: PictureRailItem): Shape {
 
 type Layout = { width: number; unit: number; carousel: boolean; railTop: number; railT: number; pivotY: number; tops: number[]; stageH: number };
 
-function layoutFor(shapes: Shape[], drops: number[], width: number): Layout {
+function layoutFor(shapes: Shape[], drops: number[], width: number, mode: "auto" | "carousel" | "rail" = "auto"): Layout {
   const n = shapes.length;
   const sumW = shapes.reduce((sum, s) => sum + s.w, 0);
   const maxW = shapes.reduce((m, s) => Math.max(m, s.w), 0);
   const fit = n ? (width - 2 * EDGE) / (sumW + Math.max(0, n - 1) * GAP + 2 * BREATH + maxW * (LIFT_GROW - 1)) : RAIL_MAX_UNIT;
-  const carousel = fit < RAIL_MIN_UNIT;
-  const unit = carousel ? clamp(width * 0.2, 92, CAROUSEL_MAX_UNIT) : Math.min(RAIL_MAX_UNIT, fit);
+  const carousel = mode === "carousel" ? true : mode === "rail" ? false : fit < RAIL_MIN_UNIT;
+  const unit = carousel ? clamp(width * 0.18, 96, CAROUSEL_MAX_UNIT) : Math.min(RAIL_MAX_UNIT, fit);
   const railTop = 6;
   const railT = Math.round(clamp(unit * 0.11, 9, 16));
   const pivotY = railTop + railT + Math.round(unit * 0.045) + 2;
@@ -248,6 +250,7 @@ export function PictureRailGallery({
   action,
   autoplay = false,
   interval = 2600,
+  mode = "auto",
   active: activeProp,
   onActiveChange,
   onOpenChange,
@@ -273,8 +276,8 @@ export function PictureRailGallery({
   const shapes = React.useMemo(() => items.map(shapeOf), [items]);
   const drops = React.useMemo(() => items.map((item) => item.drop ?? 0), [items]);
   const [width, setWidth] = React.useState(0);
-  const layout = React.useMemo(() => layoutFor(shapes, drops, width), [shapes, drops, width]);
-  const [activeState, setActiveState] = React.useState(null as number | null);
+  const layout = React.useMemo(() => layoutFor(shapes, drops, width, mode), [shapes, drops, width, mode]);
+  const [activeState, setActiveState] = React.useState<number | null>(() => (mode === "carousel" && count > 0 ? Math.floor(count / 2) : null));
   const requested = React.useRef(undefined as number | null | undefined);
   const raw = controlled ? (activeProp ?? null) : activeState;
   const current = raw !== null && raw >= 0 && raw < count ? raw : null;
@@ -609,7 +612,9 @@ export function PictureRailGallery({
       if (!p.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(event.clientY - p.y)) {
         p.moved = true;
         stop();
-        if (stage.isConnected) stage.setPointerCapture(event.pointerId);
+        if (stage.isConnected) {
+          try { stage.setPointerCapture(event.pointerId); } catch {}
+        }
         if (!lay.carousel && p.index >= 0) {
           s.drag = p.index;
           s.grab = event.clientX - stage.getBoundingClientRect().left - (s.x[p.index] ?? 0);
@@ -659,7 +664,9 @@ export function PictureRailGallery({
     if (p.id !== event.pointerId) return;
     const s = sim.current;
     const stage = stageRef.current;
-    if (stage?.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    if (stage?.hasPointerCapture(event.pointerId)) {
+      try { stage.releasePointerCapture(event.pointerId); } catch {}
+    }
     pointer.current = { ...p, id: -1 };
     if (s.drag >= 0) {
       // Let go mid-motion and the print slides on; stop first and it stays where the hand left it.
@@ -674,7 +681,14 @@ export function PictureRailGallery({
     if (p.moved && lay.carousel) {
       const dx = event.clientX - p.x;
       const from = live.current.active ?? live.current.carouselIndex;
-      const step = Math.abs(dx) > 40 || Math.abs(p.v) > 0.45 ? (dx < 0 ? 1 : -1) : 0;
+      const pitch = Math.max(120, ((live.current.shapes[from]?.w ?? 1.4) + GAP) * lay.unit);
+      let step = 0;
+      if (Math.abs(dx) > 36) {
+        const rawSteps = Math.round(-dx / pitch);
+        step = rawSteps !== 0 ? rawSteps : (dx < 0 ? 1 : -1);
+      } else if (Math.abs(p.v) > 0.35) {
+        step = p.v < 0 ? 1 : -1;
+      }
       pointer.current.swipe = 0;
       const next = clamp(from + step, 0, live.current.count - 1);
       live.current.carouselIndex = next;
@@ -704,6 +718,23 @@ export function PictureRailGallery({
     slots.current[next]?.focus({ preventScroll: true });
   };
 
+  const wheelStamp = React.useRef(0);
+  const stepCarousel = React.useCallback((delta: number) => {
+    stop();
+    const from = current ?? live.current.carouselIndex;
+    const next = clamp(from + delta, 0, count - 1);
+    setFocusIndex(next);
+    choose(next);
+  }, [choose, count, current, stop]);
+
+  const onWheel = (event: React.WheelEvent) => {
+    if (!layout.carousel || Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 22) return;
+    const now = performance.now();
+    if (now - wheelStamp.current < 320) return;
+    wheelStamp.current = now;
+    stepCarousel(event.deltaX > 0 ? 1 : -1);
+  };
+
   const currentItem = current === null ? null : items[current];
   const byline = currentItem ? [[currentItem.artist, currentItem.year].filter(Boolean).join(", "), currentItem.tag].filter(Boolean).join(" · ") : "";
   const U = layout.unit;
@@ -731,12 +762,13 @@ export function PictureRailGallery({
         data-stage
         role="group"
         aria-label={heading ?? "Picture rail"}
-        className="relative mt-5 w-full touch-pan-y select-none"
+        className={`relative mt-5 w-full touch-pan-y select-none ${layout.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={{ height: layout.stageH, overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
         onPointerUp={(event) => finishPointer(event, false)}
         onPointerCancel={(event) => finishPointer(event, true)}
+        onWheel={onWheel}
         onPointerLeave={(event) => {
           if (event.pointerType !== "mouse" || pointer.current.id >= 0 || layout.carousel) return;
           for (let i = 0; i < count; i++) sim.current.tty[i] = 0;
@@ -831,10 +863,30 @@ export function PictureRailGallery({
       </div>
 
       {layout.carousel && count > 1 && (
-        <div className="relative z-10 mt-1 flex justify-center gap-1.5" role="group" aria-label={heading ?? "Prints"}>
-          {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={item.title} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
-          ))}
+        <div className="relative z-10 mt-1 flex items-center justify-center gap-3" role="group" aria-label={heading ?? "Prints"}>
+          <button
+            type="button"
+            aria-label="Geser ke kiri"
+            disabled={(carouselIndex ?? 0) <= 0}
+            onClick={() => stepCarousel(-1)}
+            className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-card/80 text-foreground transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
+          </button>
+          <div className="flex items-center gap-1.5">
+            {items.map((item, i) => (
+              <button key={item.id} type="button" aria-label={item.title} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Geser ke kanan"
+            disabled={(carouselIndex ?? 0) >= count - 1}
+            onClick={() => stepCarousel(1)}
+            className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-card/80 text-foreground transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 3 5 5-5 5" /></svg>
+          </button>
         </div>
       )}
 

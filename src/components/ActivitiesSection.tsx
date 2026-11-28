@@ -105,16 +105,16 @@ export default function ActivitiesSection() {
     <PictureRailGallery
       id="kegiatan-lab"
       items={lseActivities}
+      mode="carousel"
       eyebrow="Agenda Laboratorium"
       heading="Kegiatan Laboratorium"
-      caption="Arahkan kursor, geser, atau klik bingkai foto untuk melihat dokumentasi kegiatan Laboratory of System Enterprise."
-      autoplay
-      interval={3000}
+      caption="Geser bingkai ke kiri atau kanan, gunakan panah, atau klik foto yang aktif untuk melihat detail kegiatan."
+      autoplay={false}
       labels={{
         front: "Foto",
         back: "Catatan",
         close: "Tutup",
-        open: "Klik untuk melihat",
+        open: "Klik bingkai untuk melihat",
       }}
       className="border-t border-[#722F37]/15 py-14 sm:py-20"
     />
