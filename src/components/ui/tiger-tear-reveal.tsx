@@ -68,10 +68,10 @@ export function smooth(a: number, b: number, x: number) {
 /** One progress value (0..1) drives the crack, full-screen tear opening, and depth entry. */
 export function stages(p: number) {
   return {
-    crack: smooth(0.01, 0.2, p), // Phase 1 (0.01..0.20): crack shoots across ENTERPRISE while paper is whole
-    open: smooth(0.2, 0.98, p), // Phase 2 (0.20..0.98): paper splits and pulls completely off top & bottom
-    enter: smooth(0.2, 0.96, p), // Revealed section zooms gently forward (0.94 -> 1.0)
-    shake: smooth(0.14, 0.21, p) * (1 - smooth(0.22, 0.32, p)), // subtle jolt right as the paper gives way
+    crack: smooth(0.01, 0.18, p), // Phase 1 (0.01..0.18): crack shoots across ENTERPRISE while paper is whole
+    open: smooth(0.18, 1.0, p), // Phase 2 (0.18..1.00): paper splits and clears the viewport right at p = 1.0
+    enter: smooth(0.18, 1.0, p), // Revealed section zooms forward (0.92 -> 1.0) finishing at the exact same instant
+    shake: smooth(0.13, 0.19, p) * (1 - smooth(0.2, 0.3, p)), // subtle jolt right as the paper gives way
   }
 }
 
@@ -94,13 +94,13 @@ export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500
 
 /**
  * Where each half goes as the tear opens.
- * At open = 1, both halves pull completely past the top and bottom edges of any screen.
+ * Calibrated to the SVG viewBox (y: 17..539, tear line cy=318) so the last torn
+ * paper teeth exit the top & bottom of the viewport at the EXACT instant open === 1.0.
  */
 export function pieceMotion(open: number) {
-  const travel = open * (0.72 + 0.28 * open)
   return {
-    top: { dx: -24 * travel, dy: -560 * travel, rot: -3.2 * open },
-    bottom: { dx: 26 * travel, dy: 560 * travel, rot: 2.6 * open },
+    top: { dx: -18 * open, dy: -355 * open, rot: -2.4 * open },
+    bottom: { dx: 20 * open, dy: 295 * open, rot: 2.0 * open },
   }
 }
 
@@ -228,16 +228,15 @@ export default function TigerTearReveal({
       return
     }
 
-    let currentP = window.scrollY > 40 ? 1 : 0
+    let currentP = window.scrollY > 10 ? 1 : 0
     let targetP = currentP
     let rafId = 0
-    let completedAt = currentP >= 1 ? performance.now() - 1000 : 0
     let arrivedTopAt = 0
     let touchY = 0
 
     const broadcast = (p: number) => {
       setPState(p)
-      const openNow = smooth(0.2, 0.98, p)
+      const openNow = smooth(0.18, 1.0, p)
       window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: openNow }))
     }
 
@@ -247,15 +246,13 @@ export default function TigerTearReveal({
       rafId = 0
       const diff = targetP - currentP
       if (Math.abs(diff) > 0.0004) {
-        // Speed cap guarantees that even on an instant 5000px scroll flick,
-        // the crack phase (0..0.20) and paper rip phase (0.20..1.0) ALWAYS play smoothly in full!
-        const isCracking = currentP < 0.2 && targetP > currentP
-        const maxStep = isCracking ? 0.014 : 0.022
-        const damped = diff * 0.14
+        const isCracking = currentP < 0.18 && targetP > currentP
+        const maxStep = isCracking ? 0.018 : 0.032
+        const damped = diff * 0.22
         const step =
           diff > 0
-            ? Math.min(maxStep, Math.max(0.004, damped))
-            : Math.max(-maxStep * 1.2, Math.min(-0.004, damped))
+            ? Math.min(maxStep, Math.max(0.005, damped))
+            : Math.max(-maxStep * 1.2, Math.min(-0.005, damped))
 
         if (Math.abs(diff) <= Math.abs(step)) {
           currentP = targetP
@@ -263,21 +260,17 @@ export default function TigerTearReveal({
           currentP = clamp01(currentP + step)
         }
 
-        if (currentP >= 0.999 && completedAt === 0) {
+        if (currentP >= 0.996) {
           currentP = 1
-          completedAt = performance.now()
-        } else if (currentP < 0.98) {
-          completedAt = 0
+          targetP = 1
         }
 
         broadcast(currentP)
-        rafId = requestAnimationFrame(tick)
-      } else {
-        currentP = targetP
-        if (currentP >= 0.999 && completedAt === 0) {
-          currentP = 1
-          completedAt = performance.now()
+        if (Math.abs(targetP - currentP) > 0.0004) {
+          rafId = requestAnimationFrame(tick)
         }
+      } else {
+        currentP = targetP >= 0.996 ? 1 : targetP
         broadcast(currentP)
       }
     }
@@ -289,42 +282,31 @@ export default function TigerTearReveal({
     const onWheel = (e: WheelEvent) => {
       const now = performance.now()
 
-      // Case 1: Tear is not yet complete (currentP < 1) -> lock scroll at top and drive tear proportionally!
+      // Case 1: Tear is still visible on screen (currentP < 1) -> drive tear proportionally;
+      // the exact instant the paper edges exit the screen (currentP === 1), native scrolling takes over!
       if (currentP < 0.999) {
         e.preventDefault()
         if (window.scrollY > 0) window.scrollTo(0, 0)
 
-        // Normalize wheel delta (deltaMode 1 = lines, 2 = pages, 0 = pixels)
         const pixelDelta =
           e.deltaMode === 1 ? e.deltaY * 36 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY
 
-        // Strictly proportional to user's scroll (~1800px total scroll distance for full 0..1 tear)
-        // Clamped per single event so one giant mouse flick doesn't skip the crack phase
-        const stepDelta = Math.max(-0.18, Math.min(0.18, pixelDelta * 0.00055))
+        const stepDelta = Math.max(-0.22, Math.min(0.22, pixelDelta * 0.00075))
         targetP = clamp01(targetP + stepDelta)
         startLoop()
         return
       }
 
-      // Case 2: Tear JUST finished within the last 360ms -> absorb leftover fast-scroll inertia
-      // so the user lands squarely on Section 1 + Navbar before scrolling to Section 2!
-      if (e.deltaY > 0 && now - completedAt < 360) {
-        e.preventDefault()
-        if (window.scrollY > 0) window.scrollTo(0, 0)
-        return
-      }
-
-      // Case 3: User is at the top of Section 1 (scrollY <= 2) and scrolls UP -> close the torn paper proportionally!
+      // Case 2: User is at the top of Section 1 (scrollY <= 2) and scrolls UP -> bring the torn paper back!
       if (window.scrollY <= 2 && e.deltaY < 0) {
-        if (now - arrivedTopAt < 220) {
+        if (now - arrivedTopAt < 160) {
           e.preventDefault()
           return
         }
         e.preventDefault()
         const pixelDelta =
           e.deltaMode === 1 ? e.deltaY * 36 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY
-        const stepDelta = Math.max(-0.18, Math.min(-0.01, pixelDelta * 0.00055))
-        completedAt = 0
+        const stepDelta = Math.max(-0.22, Math.min(-0.01, pixelDelta * 0.00075))
         targetP = clamp01(currentP + stepDelta)
         startLoop()
       }
@@ -332,8 +314,7 @@ export default function TigerTearReveal({
 
     const onScroll = () => {
       const now = performance.now()
-      // Prevent native scrollbar drag from skipping past Section 1 while the tear is still playing
-      if (currentP < 0.999 || (now - completedAt < 360 && completedAt > 0)) {
+      if (currentP < 0.999) {
         if (window.scrollY > 0) {
           window.scrollTo(0, 0)
         }
@@ -350,13 +331,12 @@ export default function TigerTearReveal({
       const upKeys = ["ArrowUp", "PageUp", "Home"]
       if (currentP < 0.999 && downKeys.includes(e.key)) {
         e.preventDefault()
-        const jump = e.key === "ArrowDown" ? 0.12 : 0.35
+        const jump = e.key === "ArrowDown" ? 0.14 : 0.38
         targetP = clamp01(targetP + jump)
         startLoop()
       } else if (window.scrollY <= 2 && currentP > 0 && upKeys.includes(e.key)) {
         e.preventDefault()
-        completedAt = 0
-        const jump = e.key === "ArrowUp" ? 0.12 : e.key === "Home" ? 1 : 0.35
+        const jump = e.key === "ArrowUp" ? 0.14 : e.key === "Home" ? 1 : 0.38
         targetP = clamp01(targetP - jump)
         startLoop()
       }
@@ -371,24 +351,17 @@ export default function TigerTearReveal({
       const currentY = e.touches[0].clientY
       const dy = touchY - currentY
       touchY = currentY
-      const now = performance.now()
 
       if (currentP < 0.999) {
         e.preventDefault()
-        targetP = clamp01(targetP + dy * 0.0014)
+        targetP = clamp01(targetP + dy * 0.0016)
         startLoop()
-        return
-      }
-
-      if (dy > 0 && now - completedAt < 360) {
-        e.preventDefault()
         return
       }
 
       if (window.scrollY <= 2 && dy < 0) {
         e.preventDefault()
-        completedAt = 0
-        targetP = clamp01(targetP + dy * 0.0014)
+        targetP = clamp01(targetP + dy * 0.0016)
         startLoop()
       }
     }

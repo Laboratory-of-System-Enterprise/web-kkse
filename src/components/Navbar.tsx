@@ -25,7 +25,8 @@ export default function Navbar() {
 
     const onTearOpen = (e: Event) => {
       const openVal = (e as CustomEvent<number>).detail;
-      if (window.scrollY > 30 || openVal >= 0.65) {
+      // Reveal Navbar right as the top torn paper half clears the top edge of the viewport (openVal >= 0.88)
+      if (window.scrollY > 10 || openVal >= 0.88) {
         setNavStage("solid");
       } else {
         setNavStage("hidden");
