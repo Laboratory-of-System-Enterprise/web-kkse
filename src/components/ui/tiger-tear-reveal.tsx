@@ -81,7 +81,7 @@ export function stages(p: number) {
  * The tear, left to right across the whole sheet: a slight rising diagonal,
  * a slow wander, fine fibres and the odd big tooth. `x` always increases.
  */
-export function tearLine(seed = 11, from = -1200, to = 2200, step = 9, cx = 500, cy = 318, angle = -6): Pt[] {
+export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500, cy = 318, angle = -6): Pt[] {
   const r = rng(seed)
   const slope = Math.tan((angle * Math.PI) / 180)
   const out: Pt[] = []
@@ -268,6 +268,8 @@ export default function TigerTearReveal({
       if (Math.abs(p - lastP) > 1e-4) {
         lastP = p
         setPState(p)
+        const openNow = smooth(0.14, 0.88, p)
+        window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: openNow }))
       }
       if (Math.abs(target - p) > 1e-4) {
         raf = requestAnimationFrame(tick)
@@ -341,11 +343,13 @@ export default function TigerTearReveal({
       >
         {/* ===============================================================
             LAYER 1 (UNDERNEATH THE PAPER): THE REVEALED FIRST SECTION
-            As the paper tears apart, the user enters this section + Navbar
+            Completely hidden before the paper starts tearing open (s.open <= 0.01)
            =============================================================== */}
         <div
           className="absolute inset-0 z-10 h-full w-full overflow-hidden will-change-transform"
           style={{
+            opacity: s.open > 0.01 ? 1 : 0,
+            visibility: s.open > 0.01 ? "visible" : "hidden",
             transform: `scale(${enterScale.toFixed(4)})`,
             transformOrigin: "center center",
           }}
@@ -355,7 +359,6 @@ export default function TigerTearReveal({
 
         {/* ===============================================================
             LAYER 2 (FRONT PAPER POSTER): RIPS APART ON SCROLL
-            z-[60] sits above the fixed Navbar (z-50) until torn away!
            =============================================================== */}
         {s.open < 0.995 && (
           <svg
@@ -363,7 +366,7 @@ export default function TigerTearReveal({
             preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label={(tagline ? tagline + ". " : "") + word}
-            className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
+            className="pointer-events-none absolute inset-0 z-30 h-full w-full"
             style={{
               overflow: "visible",
               display: "block",

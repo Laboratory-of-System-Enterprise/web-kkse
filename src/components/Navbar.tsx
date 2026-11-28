@@ -14,18 +14,37 @@ const navLinks = [
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  // navStage: "hidden" (during initial knockout text & zoom), "hero" (over the revealed image section 1), "solid" (on subsequent sections)
-  const [navStage, setNavStage] = React.useState<"hidden" | "hero" | "solid">("solid");
+  const [navStage, setNavStage] = React.useState<"hidden" | "hero" | "solid">("hidden");
 
   React.useEffect(() => {
-    const handleScroll = () => {
-      // Navbar sits at z-50; the tearing paper poster sits at z-[60] above it and physically uncovers the Navbar as the top half rips upward!
-      setNavStage("solid");
+    const updateFromScroll = () => {
+      const vh = window.innerHeight || 800;
+      // Stay completely hidden at scroll=0 and during the first half of the paper tear
+      if (window.scrollY < vh * 0.75) {
+        setNavStage("hidden");
+      } else {
+        setNavStage("solid");
+      }
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    const onTearOpen = (e: Event) => {
+      const openVal = (e as CustomEvent<number>).detail;
+      const vh = window.innerHeight || 800;
+      if (window.scrollY >= vh * 1.35 || openVal >= 0.58) {
+        setNavStage("solid");
+      } else {
+        setNavStage("hidden");
+      }
+    };
+
+    updateFromScroll();
+    window.addEventListener("scroll", updateFromScroll, { passive: true });
+    window.addEventListener("resize", updateFromScroll, { passive: true });
+    window.addEventListener("lse-tear-open", onTearOpen as EventListener);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", updateFromScroll);
+      window.removeEventListener("resize", updateFromScroll);
+      window.removeEventListener("lse-tear-open", onTearOpen as EventListener);
     };
   }, []);
 
