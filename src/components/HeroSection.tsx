@@ -16,8 +16,8 @@ export function HeroSection(_props: HeroSectionProps) {
       paper="#EFDFBB"
       ink="#722F37"
       taglineColor="#4E1D23"
-      eyeColor="#f0a526"
-      furColor="#d9832c"
+      eyeColor="#E8C988"
+      furColor="#240B0F"
       height="100svh"
       scrollDistance="160svh"
       hint={true}
