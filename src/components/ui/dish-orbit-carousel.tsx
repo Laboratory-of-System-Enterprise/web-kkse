@@ -18,25 +18,30 @@ gsap.registerPlugin(ScrollTrigger)
  */
 
 export type Dish = {
-  /** The thin first title line, e.g. "Char grill". */
+  /** The thin first title line, e.g. "Asistensi Praktikum". */
   title: string
-  /** The heavy second title line, e.g. "Ribeye". */
+  /** The heavy second title line, e.g. "ERP & MPB". */
   subtitle: string
-  /** Plate photo, ideally a top-down cut-out (transparent PNG/WebP), square. */
+  /** Activity photo (square or landscape; automatically cropped into a circle). */
   image: string
   alt?: string
-  /** Small line above the title. Defaults to "#n Most loved dish". */
+  /** Small line above the title. Defaults to "#n Agenda LSE". */
   eyebrow?: string
   /** Two-line label under the thumbnail. Defaults to title + subtitle. */
   label?: string
+  /** Numeric badge fallback (e.g. 4.9) if badgeText is not provided. */
   rating: number
+  /** Custom badge text shown inside the accent square (e.g. "01", "02"). */
+  badgeText?: string
+  /** Small caption inside the bottom pill instead of "likes" if desired. */
+  footerTag?: string
   chef: string
-  /** Kitchen or restaurant, under the chef's name. */
+  /** Role / location line under the title/host. */
   kitchen?: string
   description: string
   likes: number
   ingredients?: string[]
-  /** Badge and band colour: hex or rgb(), so the band can morph between dishes. */
+  /** Badge and band colour: hex or rgb(), so the band can morph between slides. */
   accent: string
 }
 
@@ -158,15 +163,15 @@ const CSS =
   ".dsh-dot{transition:height .45s cubic-bezier(.3,.7,.2,1)}" +
   ".dsh-plates{position:absolute;left:130px;top:82px;width:245px;height:245px;touch-action:pan-y}" +
   ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
-  ".dsh-orbit>img{display:block;width:245px;height:245px;max-width:none;object-fit:contain;user-select:none;-webkit-user-drag:none;" +
-  "filter:drop-shadow(0 16px 22px rgba(0,0,0,.2)) drop-shadow(0 3px 5px rgba(0,0,0,.12))}" +
-  ".dsh-head{position:absolute;left:388px;top:96px;width:330px;height:150px}" +
+  ".dsh-orbit>img{display:block;width:245px;height:245px;max-width:none;border-radius:9999px;object-fit:cover;border:5px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
+  "filter:drop-shadow(0 16px 22px rgba(78,29,35,.22)) drop-shadow(0 3px 5px rgba(78,29,35,.14))}" +
+  ".dsh-head{position:absolute;left:392px;top:96px;width:308px;height:150px}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
-  ".dsh-eye{font-size:12.5px;font-weight:600;letter-spacing:.01em;margin:0 0 4px 2px}" +
-  ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1;text-transform:uppercase;margin:0}" +
+  ".dsh-eye{font-size:12px;font-weight:600;letter-spacing:.04em;margin:0 0 4px 2px}" +
+  ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1.04;text-transform:uppercase;margin:0}" +
   ".dsh-t1{font-weight:200;letter-spacing:-.015em;margin-top:6px}" +
   ".dsh-t2{font-weight:800;letter-spacing:-.025em;margin-top:6px;color:color-mix(in oklab,var(--color-foreground) 86%,transparent)}" +
-  ".dsh-acts{position:absolute;left:396px;top:280px;display:flex;gap:44px;font-size:12.5px;font-weight:500}" +
+  ".dsh-acts{position:absolute;left:394px;top:276px;display:flex;gap:28px;font-size:12px;font-weight:600}" +
   ".dsh-acts .dsh-btn{display:flex;align-items:center;gap:9px;padding:4px 0}" +
   ".dsh-acts .dsh-ico{width:13px;height:13px}" +
   ".dsh-acts .dsh-fill{fill:currentColor;stroke:none}" +
@@ -202,7 +207,7 @@ const CSS =
   ".dsh-th{width:" + ITEM + "px;height:122px;display:flex;justify-content:center;padding-top:3px}" +
   ".dsh-th .dsh-btn{width:80px;height:116px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:9px;transition:background .45s}" +
   ".dsh-th .dsh-btn[aria-current]{background:color-mix(in oklab,var(--color-background) 62%,transparent);box-shadow:0 10px 24px -16px rgba(0,0,0,.3)}" +
-  ".dsh-th img{width:56px;height:56px;max-width:none;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));transition:transform .45s}" +
+  ".dsh-th img{width:56px;height:56px;max-width:none;border-radius:9999px;object-fit:cover;border:2px solid #FAF5EA;filter:drop-shadow(0 4px 6px rgba(78,29,35,.18));transition:transform .45s}" +
   ".dsh-th .dsh-btn[aria-current] img{transform:scale(1.06)}" +
   ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:500;color:color-mix(in oklab,var(--color-foreground) 78%,transparent);max-width:78px}" +
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
@@ -500,22 +505,32 @@ export function DishOrbitCarousel({
         <div className="dsh-head" aria-live="polite">
           {dishes.map((d, i) => (
             <div key={i} ref={(el) => { heads.current[i] = el }} className="dsh-hd" aria-hidden={i !== index}>
-              <p className="dsh-eye">{d.eyebrow ?? "#" + (i + 1) + " Most loved dish"}</p>
+              <p className="dsh-eye">{d.eyebrow ?? "#" + (i + 1) + " Agenda LSE"}</p>
               <h2 style={{ margin: 0, font: "inherit" }}>
-                <span className="dsh-t1" style={{ fontSize: fitSize(d.title.length, 56, 330, 0.56) + "px" }}>{d.title}</span>
-                <span className="dsh-t2" style={{ fontSize: fitSize(d.subtitle.length, 62, 320, 0.64) + "px" }}>{d.subtitle}</span>
+                <span className="dsh-t1" style={{ fontSize: fitSize(d.title.length, 44, 295, 0.62) + "px" }}>{d.title}</span>
+                <span className="dsh-t2" style={{ fontSize: fitSize(d.subtitle.length, 50, 295, 0.68) + "px" }}>{d.subtitle}</span>
               </h2>
             </div>
           ))}
         </div>
 
         <div className="dsh-acts">
-          <button type="button" className="dsh-btn" onClick={() => dish && onPlay?.(dish, index)}>{Icon.play}{playLabel}</button>
+          <button
+            type="button"
+            className="dsh-btn"
+            onClick={() => {
+              setTab((t) => (t === "overview" ? "ingredients" : "overview"))
+              if (dish) onPlay?.(dish, index)
+            }}
+          >
+            {Icon.play}
+            {tab === "overview" ? playLabel : tabOverviewLabel}
+          </button>
           <button type="button" className="dsh-btn" onClick={() => dish && onOrder?.(dish, index)}>{Icon.order}{orderLabel}</button>
         </div>
 
         <div className="dsh-card">
-          <div className="dsh-tabs" role="tablist" aria-label="Dish details">
+          <div className="dsh-tabs" role="tablist" aria-label="Detail kegiatan">
             {["overview", "ingredients"].map((t) => (
               <button key={t} type="button" role="tab" className="dsh-btn dsh-tab" aria-selected={tab === t} onClick={() => setTab(t)}>
                 {t === "overview" ? tabOverviewLabel : tabDetailsLabel}
@@ -527,9 +542,15 @@ export function DishOrbitCarousel({
               <div key={i} ref={(el) => { bodies.current[i] = el }} className="dsh-body" aria-hidden={i !== index}>
                 <div className="dsh-rate">
                   <div className="dsh-badge" style={{ background: d.accent }}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+                    {d.badgeText ? (
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16" stroke="#722F37" strokeWidth="1.5" /></svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+                    )}
                   </div>
-                  <span className="dsh-num" aria-label={"Rated " + d.rating.toFixed(1) + " out of 5"}>{d.rating.toFixed(1)}</span>
+                  <span className="dsh-num" aria-label={d.badgeText ? "Kegiatan " + d.badgeText : "Rated " + d.rating.toFixed(1) + " out of 5"}>
+                    {d.badgeText ?? d.rating.toFixed(1)}
+                  </span>
                 </div>
                 <p className="dsh-chef">{d.chef}</p>
                 <p className="dsh-kit">{d.kitchen ?? " "}</p>
@@ -539,14 +560,22 @@ export function DishOrbitCarousel({
                   <ul className="dsh-ing">{d.ingredients.map((x) => <li key={x}>{x}</li>)}</ul>
                 )}
                 <div className="dsh-react">
-                  <button type="button" className="dsh-btn dsh-like" aria-pressed={!!liked[i]} tabIndex={i === index ? 0 : -1}
-                    onClick={() => { setLiked((s) => ({ ...s, [i]: !s[i] })); setDisliked((s) => ({ ...s, [i]: false })) }}>
-                    {Icon.up}{d.likes + (liked[i] ? 1 : 0)} likes
-                  </button>
-                  <button type="button" className="dsh-btn dsh-meh" aria-pressed={!!disliked[i]} aria-label="Not for me" tabIndex={i === index ? 0 : -1}
-                    onClick={() => { setDisliked((s) => ({ ...s, [i]: !s[i] })); setLiked((s) => ({ ...s, [i]: false })) }}>
-                    {Icon.down}
-                  </button>
+                  {d.footerTag ? (
+                    <span className="dsh-like" style={{ cursor: "default" }}>
+                      {d.footerTag}
+                    </span>
+                  ) : (
+                    <>
+                      <button type="button" className="dsh-btn dsh-like" aria-pressed={!!liked[i]} tabIndex={i === index ? 0 : -1}
+                        onClick={() => { setLiked((s) => ({ ...s, [i]: !s[i] })); setDisliked((s) => ({ ...s, [i]: false })) }}>
+                        {Icon.up}{d.likes + (liked[i] ? 1 : 0)} suka
+                      </button>
+                      <button type="button" className="dsh-btn dsh-meh" aria-pressed={!!disliked[i]} aria-label="Kurang tertarik" tabIndex={i === index ? 0 : -1}
+                        onClick={() => { setDisliked((s) => ({ ...s, [i]: !s[i] })); setLiked((s) => ({ ...s, [i]: false })) }}>
+                        {Icon.down}
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
