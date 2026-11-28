@@ -68,22 +68,13 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
-        {/* Left Brand: Striped Circle Emblem + Condensed Uppercase Name */}
+        {/* Left Brand: Official LSE Logo + Condensed Uppercase Name */}
         <a href="#" className="flex shrink-0 items-center gap-3 group">
-          <svg
-            viewBox="0 0 32 32"
-            className={`size-7 transition-transform duration-300 group-hover:scale-105 ${
-              isHeroOverlay ? "text-[#EFDFBB]" : "text-[#722F37]"
-            }`}
-            fill="currentColor"
-          >
-            <rect x="4" y="10" width="2.2" height="12" rx="1.1" />
-            <rect x="8" y="6" width="2.2" height="20" rx="1.1" />
-            <rect x="12" y="4" width="2.2" height="24" rx="1.1" />
-            <rect x="16" y="4" width="2.2" height="24" rx="1.1" />
-            <rect x="20" y="6" width="2.2" height="20" rx="1.1" />
-            <rect x="24" y="10" width="2.2" height="12" rx="1.1" />
-          </svg>
+          <img
+            src="/images/lse-logo.png"
+            alt="Logo Laboratory of System Enterprise"
+            className="size-9 object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-sm"
+          />
           <span
             className={`text-base sm:text-lg uppercase tracking-[0.03em] leading-none transition-colors ${
               isHeroOverlay ? "text-[#EFDFBB]" : "text-[#722F37]"

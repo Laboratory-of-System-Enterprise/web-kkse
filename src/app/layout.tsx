@@ -6,10 +6,15 @@ export const metadata: Metadata = {
   title: "Laboratory of System Enterprise (LSE) | Jurusan Sistem Informasi",
   description: "Website profil resmi Laboratory of System Enterprise (LSE). Pusat riset arsitektur enterprise korporasi, implementasi ERP (SAP S/4HANA & Odoo), dan inovasi proses bisnis BPMN.",
   keywords: ["Laboratory of System Enterprise", "LSE", "Sistem Enterprise", "ERP", "SAP S/4HANA", "Odoo", "BPMN", "TOGAF", "Sistem Informasi"],
+  icons: {
+    icon: "/images/lse-logo.png",
+    shortcut: "/images/lse-logo.png",
+    apple: "/images/lse-logo.png",
+  },
   openGraph: {
     title: "Laboratory of System Enterprise (LSE)",
     description: "Pusat keunggulan riset arsitektur enterprise & otomasi sistem terintegrasi.",
-    images: ["/images/jacket-front.png"],
+    images: ["/images/lse-logo.png"],
   }
 };
 

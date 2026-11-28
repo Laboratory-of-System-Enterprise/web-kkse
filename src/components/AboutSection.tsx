@@ -64,8 +64,12 @@ export default function AboutSection() {
         <div className="mb-16 p-8 rounded-3xl bg-[#722F37] text-[#EFDFBB] border border-[#722F37] shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
           <div className="flex flex-col lg:flex-row items-center gap-8 relative z-10">
-            <div className="w-20 h-20 rounded-2xl bg-[#EFDFBB] border border-[#EFDFBB]/40 flex items-center justify-center shrink-0 shadow-lg text-[#722F37]">
-              <Shirt className="w-10 h-10" />
+            <div className="w-24 h-24 rounded-2xl bg-[#FAF5EA] border border-[#EFDFBB]/40 flex items-center justify-center shrink-0 shadow-lg p-3">
+              <img
+                src="/images/lse-logo.png"
+                alt="Logo Resmi Laboratory of System Enterprise"
+                className="w-full h-full object-contain drop-shadow-sm"
+              />
             </div>
             <div className="space-y-3 flex-1 text-center lg:text-left">
               <div className="inline-block px-3 py-1 rounded-md bg-white/20 border border-white/30 text-xs font-semibold text-[#EFDFBB]">

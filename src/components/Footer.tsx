@@ -14,9 +14,13 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#722F37]/15">
           {/* Col 1 & 2: Brand & Identity */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#722F37] flex items-center justify-center text-[#EFDFBB] shadow-sm">
-                <Cpu className="w-5 h-5" />
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-white/90 border border-[#722F37]/20 flex items-center justify-center p-1.5 shadow-sm">
+                <img
+                  src="/images/lse-logo.png"
+                  alt="Logo Laboratory of System Enterprise"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <span className="font-bold text-sm tracking-tight text-[#722F37] block">

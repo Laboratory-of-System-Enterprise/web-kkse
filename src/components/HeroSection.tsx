@@ -79,9 +79,16 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2 lg:gap-16">
           {/* Left Column */}
           <div className="flex flex-col items-start">
-            <span className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#722F37]/65">
-              Jurusan Sistem Informasi · Universitas Andalas · Room B.304
-            </span>
+            <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/80 px-4 py-1.5 shadow-xs">
+              <img
+                src="/images/lse-logo.png"
+                alt="Logo LSE"
+                className="size-5 object-contain"
+              />
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#722F37]/80">
+                Jurusan Sistem Informasi · Universitas Andalas · Room B.304
+              </span>
+            </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.06] tracking-tight text-[#722F37]">
               Laboratory of
