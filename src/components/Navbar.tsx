@@ -18,15 +18,10 @@ export default function Navbar() {
 
   React.useEffect(() => {
     const updateFromScroll = () => {
-      if (window.scrollY > 30) {
-        setNavStage("solid");
-      }
-    };
-
-    const onTearOpen = (e: Event) => {
-      const openVal = (e as CustomEvent<number>).detail;
-      // Show Navbar the exact instant the paper tear completes (openVal >= 0.98)
-      if (window.scrollY > 5 || openVal >= 0.98) {
+      const vh = window.innerHeight || 800;
+      // Section 1 has its own integrated NavSav-style top notch navigation bar.
+      // Show the fixed sticky Navbar once the user scrolls down past Section 1 into Section 2!
+      if (window.scrollY > vh * 0.78) {
         setNavStage("solid");
       } else {
         setNavStage("hidden");
@@ -36,11 +31,9 @@ export default function Navbar() {
     updateFromScroll();
     window.addEventListener("scroll", updateFromScroll, { passive: true });
     window.addEventListener("resize", updateFromScroll, { passive: true });
-    window.addEventListener("lse-tear-open", onTearOpen as EventListener);
     return () => {
       window.removeEventListener("scroll", updateFromScroll);
       window.removeEventListener("resize", updateFromScroll);
-      window.removeEventListener("lse-tear-open", onTearOpen as EventListener);
     };
   }, []);
 
