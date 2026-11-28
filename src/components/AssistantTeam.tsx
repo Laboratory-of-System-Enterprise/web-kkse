@@ -39,7 +39,7 @@ const activeMembers: LanyardMember[] = [
     bio: "Memimpin koordinasi asistensi laboratorium, praktikum Enterprise Resource Planning, dan program pembinaan asisten.",
     tags: ["Koordinator", "Odoo ERP", "Manajemen Lab"],
     links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
-    tone: 2,
+    tone: 1,
     drop: 20,
   },
   {
@@ -51,7 +51,7 @@ const activeMembers: LanyardMember[] = [
     bio: "Spesialisasi konfigurasi alur rantai pasok, pengadaan, dan modul sistem ERP terpadu.",
     tags: ["ERP Modules", "Supply Chain", "Praktikum ERP"],
     links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
-    tone: 3,
+    tone: 1,
     drop: 0,
   },
   {
@@ -63,7 +63,7 @@ const activeMembers: LanyardMember[] = [
     bio: "Fokus pada pemodelan notasi BPMN 2.0, simulasi alur kerja bisnis, dan identifikasi bottleneck operasional.",
     tags: ["BPMN 2.0", "Process Mining", "Praktikum MPB"],
     links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
-    tone: 4,
+    tone: 1,
     drop: 13,
   },
   {
@@ -75,7 +75,7 @@ const activeMembers: LanyardMember[] = [
     bio: "Mengelola penyusunan modul praktikum, pembaruan studi kasus bisnis, dan kajian tematik sistem enterprise.",
     tags: ["Riset Sistem", "Kurikulum", "Studi Kasus"],
     links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
-    tone: 5,
+    tone: 1,
     drop: 22,
   },
   {
@@ -87,7 +87,7 @@ const activeMembers: LanyardMember[] = [
     bio: "Menyiapkan environment praktikum ERP berbasis kontainer dan integrasi antar-modul sistem laboratorium.",
     tags: ["Integrasi API", "Environment Lab", "Odoo"],
     links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
-    tone: 2,
+    tone: 1,
     drop: 4,
   },
   {
@@ -111,7 +111,7 @@ const activeMembers: LanyardMember[] = [
     bio: "Mengatur anggaran program kerja laboratorium, inventaris perangkat asistensi, dan dukungan kegiatan workshop.",
     tags: ["Inventaris", "Logistik", "Manajemen Lab"],
     links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
-    tone: 3,
+    tone: 1,
     drop: 9,
   },
   ...[
@@ -142,7 +142,7 @@ const activeMembers: LanyardMember[] = [
       bio: `Asisten aktif Laboratory of System Enterprise dengan fokus pendampingan pada ${m.focus}.`,
       tags: [m.focus, `Angkatan ${m.cohort}`, "Korps Asisten"],
       links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
-      tone: (((num - 1) % 5) + 1) as 1 | 2 | 3 | 4 | 5,
+      tone: 1,
       drop: DROPS[num % DROPS.length],
     };
   }),
@@ -168,7 +168,7 @@ const alumniMembers: LanyardMember[] = [
     image: PORTRAITS[6],
     bio: "Merancang keselarasan arsitektur bisnis dan tata kelola sistem informasi berbasis kerangka enterprise.",
     tags: ["TOGAF", "Arsitektur", "Alumni 2022"],
-    tone: 2,
+    tone: 1,
     drop: 20,
   },
   {
@@ -179,7 +179,7 @@ const alumniMembers: LanyardMember[] = [
     image: PORTRAITS[1],
     bio: "Berpengalaman dalam optimalisasi proses pengadaan dan integrasi rantai pasok sistem perusahaan.",
     tags: ["SCM", "ERP Logistics", "Alumni 2021"],
-    tone: 3,
+    tone: 1,
     drop: 0,
   },
   {
@@ -190,7 +190,7 @@ const alumniMembers: LanyardMember[] = [
     image: PORTRAITS[2],
     bio: "Menganalisis transformasi alur bisnis digital dan pemetaan kebutuhan pengguna lintas departemen.",
     tags: ["Business Analyst", "BPMN", "Alumni 2022"],
-    tone: 4,
+    tone: 1,
     drop: 13,
   },
   ...[
@@ -220,7 +220,7 @@ const alumniMembers: LanyardMember[] = [
       image: PORTRAITS[(idx + 3) % PORTRAITS.length],
       bio: `Purna asisten Laboratory of System Enterprise angkatan ${m.year} dengan fokus keahlian pada ${m.focus}.`,
       tags: [m.focus, `Alumni ${m.year}`, "Purna Asisten"],
-      tone: (((num - 1) % 5) + 1) as 1 | 2 | 3 | 4 | 5,
+      tone: 1,
       drop: DROPS[num % DROPS.length],
     };
   }),
