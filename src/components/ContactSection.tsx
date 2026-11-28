@@ -29,7 +29,7 @@ const partnershipOpportunities = [
   {
     title: "Kunjungan Akademik & Studi Banding",
     description:
-      "Kunjungan silaturahmi, diskusi kurikulum praktikum, dan benchmarking tata kelola laboratorium di Ruang B.304 FTI Universitas Andalas.",
+      "Kunjungan silaturahmi, diskusi kurikulum praktikum, dan benchmarking tata kelola laboratorium bersama tim Laboratory of System Enterprise.",
     icon: Users,
   },
 ];
@@ -136,10 +136,10 @@ export default function ContactSection() {
                   <MapPin className="size-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#722F37]">Lokasi Ruangan</h4>
+                  <h4 className="text-sm font-bold text-[#722F37]">Lokasi</h4>
                   <p className="mt-1 text-xs leading-relaxed text-[#722F37]/80">
-                    Laboratory of System Enterprise, Ruang B.304, Lantai 3, Gedung B Fakultas
-                    Teknologi Informasi, Universitas Andalas, Kampus Limau Manis, Padang 25163.
+                    Laboratory of System Enterprise, Departemen Sistem Informasi, Fakultas
+                    Teknologi Informasi, Universitas Andalas, Kampus Limau Manis, Padang.
                   </p>
                 </div>
               </div>

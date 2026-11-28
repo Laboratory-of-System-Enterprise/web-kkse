@@ -173,7 +173,7 @@ export default function PracticumModules() {
 
             <div className="inline-flex items-center gap-2.5 self-start rounded-xl border border-[#722F37]/20 bg-[#EFDFBB]/60 px-4 py-2.5 text-xs font-semibold text-[#722F37]">
               <Terminal className="size-4 shrink-0" />
-              <span>Ruang Praktikum B.304</span>
+              <span>Laboratorium Sistem Enterprise</span>
             </div>
           </div>
 

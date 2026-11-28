@@ -90,9 +90,6 @@ export default function Footer() {
                 <Mail className="h-4 w-4 shrink-0" />
                 <span>Ajukan Kemitraan</span>
               </a>
-              <p className="text-[12px] leading-relaxed text-[#EFDFBB]/70">
-                Ruang B.304, Gedung FTI Universitas Andalas
-              </p>
             </div>
           </div>
 

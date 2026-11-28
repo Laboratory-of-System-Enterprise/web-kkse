@@ -16,7 +16,7 @@ export async function GET() {
     timeline: [
       { step: 1, title: "Pendaftaran Online & Berkas", date: "Periode Berjalan" },
       { step: 2, title: "Uji Teknis & Pemodelan Sistem", date: "Gelombang Terjadwal" },
-      { step: 3, title: "Wawancara Komprehensif", date: "Gedung B FTI Ruang B.304" },
+      { step: 3, title: "Wawancara Komprehensif", date: "Kampus Limau Manis, Universitas Andalas" },
       { step: 4, title: "Inagurasi & Penyerahan Jas Lab", date: "Awal Semester" },
     ],
   });

@@ -11,7 +11,7 @@ const lseActivities: PictureRailItem[] = [
   {
     id: "asistensi-praktikum",
     title: "Asistensi Praktikum ERP & MPB",
-    artist: "Divisi Praktikum LSE · Ruang B.304",
+    artist: "Divisi Praktikum LSE · Sistem Informasi Unand",
     year: "Semester Aktif",
     image:
       "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
@@ -23,13 +23,13 @@ const lseActivities: PictureRailItem[] = [
     details: [
       "Pendampingan praktikum mahasiswa Sistem Informasi dalam konfigurasi modul ERP serta pemodelan dan analisis Manajemen Proses Bisnis.",
       "Praktikum ERP & MPB · BPMN 2.0",
-      "Ruang B.304 · Sistem Informasi Unand",
+      "Sistem Informasi · Universitas Andalas",
     ],
   },
   {
     id: "upgrading-internal",
     title: "Upgrading Internal Korps Asisten",
-    artist: "Pengurus Harian LSE · Ruang B.304",
+    artist: "Pengurus Harian LSE · Internal Lab",
     year: "Pembinaan SDM",
     image:
       "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
