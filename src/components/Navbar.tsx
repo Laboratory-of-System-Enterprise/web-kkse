@@ -18,19 +18,14 @@ export default function Navbar() {
 
   React.useEffect(() => {
     const updateFromScroll = () => {
-      const vh = window.innerHeight || 800;
-      // Stay completely hidden at scroll=0 and during the first half of the paper tear
-      if (window.scrollY < vh * 0.75) {
-        setNavStage("hidden");
-      } else {
+      if (window.scrollY > 30) {
         setNavStage("solid");
       }
     };
 
     const onTearOpen = (e: Event) => {
       const openVal = (e as CustomEvent<number>).detail;
-      const vh = window.innerHeight || 800;
-      if (window.scrollY >= vh * 1.35 || openVal >= 0.58) {
+      if (window.scrollY > 30 || openVal >= 0.65) {
         setNavStage("solid");
       } else {
         setNavStage("hidden");

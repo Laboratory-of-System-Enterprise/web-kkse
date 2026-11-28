@@ -3,12 +3,17 @@
 import * as React from "react"
 
 /**
- * Paper Tear Portal Reveal:
- * Starts as a clean full-screen poster ("LABORATORY OF SYSTEM / ENTERPRISE").
- * As the user scrolls, a crack runs across the middle of the word and the
- * Dutch White paper sheet tears in two, pulling all the way off the top and
- * bottom of the viewport to physically uncover the website section and Navbar
- * underneath, with a subtle forward zoom-in depth effect as you enter the tear.
+ * Paper Tear Portal Reveal (Scroll-Gated Edition):
+ * - Starts as a full-screen Dutch White poster ("LABORATORY OF SYSTEM / ENTERPRISE")
+ *   with no navbar and no buttons.
+ * - No matter how fast the user scrolls, the page scroll is locked at the top
+ *   until the crack phase and full paper-rip animation complete at a smooth,
+ *   controlled cinematic speed.
+ * - As the paper tears in two and clears the top & bottom of the viewport,
+ *   Section 1 and the Navbar are revealed underneath.
+ * - Leftover wheel momentum from a fast scroll flick is absorbed for 400ms
+ *   upon completion so the user always lands cleanly on Section 1 before
+ *   subsequent scrolling moves down to the next sections.
  */
 
 export interface TigerTearRevealProps {
@@ -24,13 +29,13 @@ export interface TigerTearRevealProps {
   taglineColor?: string
   /** Font stack for the word. It is stretched to a fixed width, so any bold face fits. */
   fontFamily?: string
-  /** Height of the pinned stage. A definite length, never a percentage. */
+  /** Height of the revealed section. */
   height?: string
-  /** Extra scroll distance the tear plays over, on top of `height`. */
+  /** Unused legacy prop kept for compatibility. */
   scrollDistance?: string
   /** 0..1. Drive the tear yourself instead of from scroll (1 = fully torn). */
   progress?: number
-  /** Show the "scroll" hint before the tear starts. */
+  /** Show the minimalist scroll indicator before the tear starts. */
   hint?: boolean
   /** Extra root class names. */
   className?: string
@@ -60,20 +65,13 @@ export function smooth(a: number, b: number, x: number) {
   return t * t * (3 - 2 * t)
 }
 
-/** How far through the pinned scroll we are: 0 at the top, 1 when the stage lets go. */
-export function scrollProgress(top: number, height: number, viewport: number) {
-  const range = height - viewport
-  if (range <= 0) return top <= 0 ? 1 : 0
-  return clamp01(-top / range)
-}
-
-/** One scroll value drives the crack, full-screen tear opening, and depth entry. */
+/** One progress value (0..1) drives the crack, full-screen tear opening, and depth entry. */
 export function stages(p: number) {
   return {
-    crack: smooth(0.02, 0.14, p), // a crack runs out from the middle of the word while the paper is still whole
-    open: smooth(0.14, 0.88, p), // the sheet tears and pulls completely off top & bottom
-    enter: smooth(0.14, 0.86, p), // the revealed section behind zooms gently forward (0.93 -> 1.0)
-    shake: smooth(0.11, 0.16, p) * (1 - smooth(0.18, 0.26, p)), // the jolt of the rip
+    crack: smooth(0.01, 0.2, p), // Phase 1 (0.01..0.20): crack shoots across ENTERPRISE while paper is whole
+    open: smooth(0.2, 0.98, p), // Phase 2 (0.20..0.98): paper splits and pulls completely off top & bottom
+    enter: smooth(0.2, 0.96, p), // Revealed section zooms gently forward (0.94 -> 1.0)
+    shake: smooth(0.14, 0.21, p) * (1 - smooth(0.22, 0.32, p)), // subtle jolt right as the paper gives way
   }
 }
 
@@ -99,8 +97,7 @@ export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500
  * At open = 1, both halves pull completely past the top and bottom edges of any screen.
  */
 export function pieceMotion(open: number) {
-  // Slight acceleration curve so it starts tearing intimately, then clears the viewport cleanly
-  const travel = open * (0.75 + 0.25 * open)
+  const travel = open * (0.72 + 0.28 * open)
   return {
     top: { dx: -24 * travel, dy: -560 * travel, rot: -3.2 * open },
     bottom: { dx: 26 * travel, dy: 560 * travel, rot: 2.6 * open },
@@ -173,14 +170,14 @@ function Half({
   const clip = id + "-" + side
   return (
     <g transform={transform}>
-      {/* the half's realistic drop shadow cast onto the revealed section below */}
+      {/* Realistic drop shadow cast onto the revealed section below */}
       {open > 0 ? (
         <path
           d={d(line, false)}
           fill="none"
           stroke="#2A0E12"
-          strokeOpacity={0.38 * Math.min(1, open * 4) * (1 - open * 0.4)}
-          strokeWidth={26}
+          strokeOpacity={0.36 * Math.min(1, open * 4) * (1 - open * 0.45)}
+          strokeWidth={24}
           transform={"translate(0 " + (up ? 12 : -12) + ")"}
           filter={"url(#" + id + "-soft)"}
         />
@@ -203,18 +200,6 @@ function Half({
 
 // ---------------------------------------------------------------- component
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = React.useState(false)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReduced(mq.matches)
-    const h = (e: MediaQueryListEvent) => setReduced(e.matches)
-    mq.addEventListener("change", h)
-    return () => mq.removeEventListener("change", h)
-  }, [])
-  return reduced
-}
-
 export default function TigerTearReveal({
   word = "ENTERPRISE",
   tagline = "LABORATORY OF SYSTEM",
@@ -223,81 +208,217 @@ export default function TigerTearReveal({
   taglineColor = "#4E1D23",
   fontFamily = '"Anton", Impact, "Bebas Neue", "Oswald", "Arial Narrow", "Arial Black", sans-serif',
   height = "100svh",
-  scrollDistance = "140svh",
   progress,
   hint = true,
   className = "",
   children,
 }: TigerTearRevealProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
-  const stageRef = React.useRef<HTMLDivElement | null>(null)
-  const reduced = usePrefersReducedMotion()
   const id = "ttr" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const line = React.useMemo(() => tearLine(), [])
   const [pState, setPState] = React.useState<number>(progress ?? 0)
 
   const controlled = progress !== undefined
-  const cfg = React.useRef({ progress, controlled, reduced })
-  cfg.current = { progress, controlled, reduced }
 
   React.useEffect(() => {
-    const root = rootRef.current
-    const stage = stageRef.current
-    if (!root || !stage) return
-    let raf = 0
-    let visible = true
-    let p = cfg.current.progress ?? 0
-    let lastP = -1
+    if (controlled) {
+      const cp = clamp01(progress ?? 0)
+      setPState(cp)
+      window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: smooth(0.2, 0.98, cp) }))
+      return
+    }
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible && !raf) raf = requestAnimationFrame(tick)
-    })
-    io.observe(root)
+    let currentP = window.scrollY > 40 ? 1 : 0
+    let targetP = currentP
+    let rafId = 0
+    let completedAt = currentP >= 1 ? performance.now() - 1000 : 0
+    let arrivedTopAt = 0
+    let touchY = 0
 
-    function tick() {
-      raf = 0
-      if (!visible) return
-      const c = cfg.current
-      const target = c.controlled
-        ? clamp01(c.progress ?? 0)
-        : scrollProgress(root!.getBoundingClientRect().top, root!.offsetHeight, stage!.offsetHeight)
-      p = c.reduced ? (target > 0.3 ? 1 : 0) : p + (target - p) * 0.15
-      if (Math.abs(target - p) < 0.0004) p = target
+    const broadcast = (p: number) => {
+      setPState(p)
+      const openNow = smooth(0.2, 0.98, p)
+      window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: openNow }))
+    }
 
-      if (Math.abs(p - lastP) > 1e-4) {
-        lastP = p
-        setPState(p)
-        const openNow = smooth(0.14, 0.88, p)
-        window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: openNow }))
-      }
-      if (Math.abs(target - p) > 1e-4) {
-        raf = requestAnimationFrame(tick)
+    broadcast(currentP)
+
+    const tick = () => {
+      rafId = 0
+      const diff = targetP - currentP
+      if (Math.abs(diff) > 0.0004) {
+        // Speed cap guarantees that even on an instant 5000px scroll flick,
+        // the crack phase (0..0.20) and paper rip phase (0.20..1.0) ALWAYS play smoothly in full!
+        const isCracking = currentP < 0.2 && targetP > currentP
+        const maxStep = isCracking ? 0.014 : 0.022
+        const damped = diff * 0.14
+        const step =
+          diff > 0
+            ? Math.min(maxStep, Math.max(0.004, damped))
+            : Math.max(-maxStep * 1.2, Math.min(-0.004, damped))
+
+        if (Math.abs(diff) <= Math.abs(step)) {
+          currentP = targetP
+        } else {
+          currentP = clamp01(currentP + step)
+        }
+
+        if (currentP >= 0.999 && completedAt === 0) {
+          currentP = 1
+          completedAt = performance.now()
+        } else if (currentP < 0.98) {
+          completedAt = 0
+        }
+
+        broadcast(currentP)
+        rafId = requestAnimationFrame(tick)
+      } else {
+        currentP = targetP
+        if (currentP >= 0.999 && completedAt === 0) {
+          currentP = 1
+          completedAt = performance.now()
+        }
+        broadcast(currentP)
       }
     }
 
-    const onScrollOrResize = () => {
-      if (!raf) raf = requestAnimationFrame(tick)
+    const startLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick)
     }
 
-    raf = requestAnimationFrame(tick)
-    window.addEventListener("scroll", onScrollOrResize, { passive: true })
-    window.addEventListener("resize", onScrollOrResize, { passive: true })
+    const onWheel = (e: WheelEvent) => {
+      const now = performance.now()
+
+      // Case 1: Tear is not yet complete (currentP < 1) -> lock scroll at top and drive tear!
+      if (currentP < 0.999) {
+        e.preventDefault()
+        if (window.scrollY > 0) window.scrollTo(0, 0)
+
+        const delta = e.deltaY
+        if (delta > 0) {
+          // Advance tear; once past 0.24, commit all the way to 1 so the tear always finishes cleanly
+          targetP = clamp01(targetP + Math.max(0.14, Math.min(0.35, delta * 0.002)))
+          if (targetP >= 0.24) targetP = 1
+        } else if (delta < 0) {
+          targetP = clamp01(targetP + Math.max(-0.35, Math.min(-0.1, delta * 0.002)))
+          if (targetP <= 0.72) targetP = 0
+        }
+        startLoop()
+        return
+      }
+
+      // Case 2: Tear JUST finished within the last 420ms -> absorb leftover fast-scroll inertia
+      // so the user lands squarely on Section 1 + Navbar before scrolling to Section 2!
+      if (e.deltaY > 0 && now - completedAt < 420) {
+        e.preventDefault()
+        if (window.scrollY > 0) window.scrollTo(0, 0)
+        return
+      }
+
+      // Case 3: User is at the top of Section 1 (scrollY <= 2) and scrolls UP -> close the torn paper back!
+      if (window.scrollY <= 2 && e.deltaY < 0) {
+        if (now - arrivedTopAt < 260) {
+          e.preventDefault()
+          return
+        }
+        e.preventDefault()
+        completedAt = 0
+        targetP = 0
+        startLoop()
+      }
+    }
+
+    const onScroll = () => {
+      const now = performance.now()
+      // Prevent native scrollbar drag from skipping past Section 1 while the tear is still playing
+      if (currentP < 0.999 || (now - completedAt < 420 && completedAt > 0)) {
+        if (window.scrollY > 0) {
+          window.scrollTo(0, 0)
+        }
+        if (currentP < 0.999 && targetP < 1) {
+          targetP = 1
+          startLoop()
+        }
+      }
+      if (window.scrollY <= 2 && currentP >= 0.999) {
+        if (arrivedTopAt === 0) arrivedTopAt = now
+      } else if (window.scrollY > 15) {
+        arrivedTopAt = 0
+      }
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const downKeys = ["ArrowDown", "PageDown", " "]
+      const upKeys = ["ArrowUp", "PageUp", "Home"]
+      if (currentP < 0.999 && downKeys.includes(e.key)) {
+        e.preventDefault()
+        targetP = 1
+        startLoop()
+      } else if (window.scrollY <= 2 && currentP >= 0.999 && upKeys.includes(e.key)) {
+        e.preventDefault()
+        completedAt = 0
+        targetP = 0
+        startLoop()
+      }
+    }
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) touchY = e.touches[0].clientY
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 0) return
+      const dy = touchY - e.touches[0].clientY
+      const now = performance.now()
+
+      if (currentP < 0.999) {
+        e.preventDefault()
+        if (dy > 12) {
+          targetP = 1
+          startLoop()
+        } else if (dy < -12) {
+          targetP = 0
+          startLoop()
+        }
+        return
+      }
+
+      if (dy > 0 && now - completedAt < 420) {
+        e.preventDefault()
+        return
+      }
+
+      if (window.scrollY <= 2 && dy < -18) {
+        e.preventDefault()
+        completedAt = 0
+        targetP = 0
+        startLoop()
+      }
+    }
+
+    window.addEventListener("wheel", onWheel, { passive: false })
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("keydown", onKeyDown)
+    window.addEventListener("touchstart", onTouchStart, { passive: true })
+    window.addEventListener("touchmove", onTouchMove, { passive: false })
+
     return () => {
-      cancelAnimationFrame(raf)
-      io.disconnect()
-      window.removeEventListener("scroll", onScrollOrResize)
-      window.removeEventListener("resize", onScrollOrResize)
+      cancelAnimationFrame(rafId)
+      window.removeEventListener("wheel", onWheel)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("keydown", onKeyDown)
+      window.removeEventListener("touchstart", onTouchStart)
+      window.removeEventListener("touchmove", onTouchMove)
     }
-  }, [])
+  }, [controlled, progress])
 
   const s = stages(pState)
-  const shake = reduced ? 0 : Math.sin(pState * 900) * 5 * s.shake
+  const shake = Math.sin(pState * 900) * 5 * s.shake
   const crackReach = s.crack * 620
   const crack = line.filter(([x]) => Math.abs(x - CX) <= crackReach)
 
-  // Subtle camera zoom-in on the revealed section behind the tear (0.93 -> 1.0)
-  const enterScale = 0.93 + 0.07 * s.enter
+  // Subtle camera zoom-in on the revealed section behind the tear (0.94 -> 1.0)
+  const enterScale = 0.94 + 0.06 * s.enter
 
   const sheet = (
     <>
@@ -330,114 +451,117 @@ export default function TigerTearReveal({
   return (
     <section
       ref={rootRef}
-      className={"relative w-full " + className}
+      className={"relative w-full overflow-hidden " + className}
       style={{
-        height: controlled ? height : "calc(" + height + " + " + scrollDistance + ")",
-        background: "#FAF5EA",
+        height,
+        background: "#EFDFBB",
       }}
     >
+      {/* ===============================================================
+          LAYER 1 (UNDERNEATH THE PAPER): THE REVEALED FIRST SECTION
+          Hidden until the crack finishes and the paper begins parting
+         =============================================================== */}
       <div
-        ref={stageRef}
-        className="sticky top-0 w-full overflow-hidden"
-        style={{ height }}
+        className="relative z-10 h-full w-full overflow-hidden will-change-transform"
+        style={{
+          opacity: s.open > 0.005 ? 1 : 0,
+          visibility: s.open > 0.005 ? "visible" : "hidden",
+          transform: `scale(${enterScale.toFixed(4)})`,
+          transformOrigin: "center center",
+        }}
       >
-        {/* ===============================================================
-            LAYER 1 (UNDERNEATH THE PAPER): THE REVEALED FIRST SECTION
-            Completely hidden before the paper starts tearing open (s.open <= 0.01)
-           =============================================================== */}
-        <div
-          className="absolute inset-0 z-10 h-full w-full overflow-hidden will-change-transform"
+        {children}
+      </div>
+
+      {/* ===============================================================
+          LAYER 2 (FIXED FULL-SCREEN PAPER CURTAIN):
+          Stays locked over the viewport until the crack + tear finishes!
+         =============================================================== */}
+      {s.open < 0.998 && (
+        <svg
+          viewBox={FRAME}
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label={(tagline ? tagline + ". " : "") + word}
+          className="pointer-events-none fixed inset-0 z-[60] h-screen w-screen"
           style={{
-            opacity: s.open > 0.01 ? 1 : 0,
-            visibility: s.open > 0.01 ? "visible" : "hidden",
-            transform: `scale(${enterScale.toFixed(4)})`,
-            transformOrigin: "center center",
+            overflow: "visible",
+            display: "block",
           }}
         >
-          {children}
-        </div>
+          <defs>
+            <linearGradient id={id + "-curl-top"} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#FAF5EA" />
+              <stop offset="1" stopColor="#D8C398" />
+            </linearGradient>
+            <linearGradient id={id + "-curl-bottom"} x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stopColor="#FAF5EA" />
+              <stop offset="1" stopColor="#D8C398" />
+            </linearGradient>
+            <filter id={id + "-soft"} x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+          </defs>
 
-        {/* ===============================================================
-            LAYER 2 (FRONT PAPER POSTER): RIPS APART ON SCROLL
-           =============================================================== */}
-        {s.open < 0.995 && (
-          <svg
-            viewBox={FRAME}
-            preserveAspectRatio="xMidYMid meet"
-            role="img"
-            aria-label={(tagline ? tagline + ". " : "") + word}
-            className="pointer-events-none absolute inset-0 z-30 h-full w-full"
-            style={{
-              overflow: "visible",
-              display: "block",
-            }}
-          >
-            <defs>
-              <linearGradient id={id + "-curl-top"} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#FAF5EA" />
-                <stop offset="1" stopColor="#D8C398" />
-              </linearGradient>
-              <linearGradient id={id + "-curl-bottom"} x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stopColor="#FAF5EA" />
-                <stop offset="1" stopColor="#D8C398" />
-              </linearGradient>
-              <filter id={id + "-soft"} x="-20%" y="-50%" width="140%" height="200%">
-                <feGaussianBlur stdDeviation="10" />
-              </filter>
-            </defs>
+          <g transform={"translate(" + shake.toFixed(2) + " " + (shake * 0.4).toFixed(2) + ")"}>
+            {/* Whole sheet during the crack phase (s.open === 0), then two halves parting */}
+            {s.open > 0 ? (
+              <>
+                <Half id={id} side="top" line={line} open={s.open}>
+                  {sheet}
+                </Half>
+                <Half id={id} side="bottom" line={line} open={s.open}>
+                  {sheet}
+                </Half>
+              </>
+            ) : (
+              sheet
+            )}
 
-            <g transform={"translate(" + shake.toFixed(2) + " " + (shake * 0.4).toFixed(2) + ")"}>
-              {/* Whole sheet before tear, then two halves pulling apart to reveal the page underneath */}
-              {s.open > 0 ? (
-                <>
-                  <Half id={id} side="top" line={line} open={s.open}>
-                    {sheet}
-                  </Half>
-                  <Half id={id} side="bottom" line={line} open={s.open}>
-                    {sheet}
-                  </Half>
-                </>
-              ) : (
-                sheet
-              )}
-
-              {/* The initial crack running across the middle ONLY while the sheet is still whole (s.open === 0) */}
-              {s.crack > 0 && s.open <= 0.001 && crack.length > 1 ? (
-                <path
-                  d={d(crack, false)}
-                  fill="none"
-                  stroke="#3B1419"
-                  strokeWidth={2}
-                  strokeLinejoin="bevel"
-                />
-              ) : null}
-            </g>
-          </svg>
-        )}
-
-        {hint && !controlled && s.open < 0.25 ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-7 z-40 flex flex-col items-center gap-1.5"
-            style={{ color: ink, opacity: Math.max(0, 0.55 - s.crack * 3.2) }}
-          >
-            {/* Minimalist Mouse Capsule with Gliding Wheel Dot */}
-            <div
-              className="flex h-7 w-[18px] items-start justify-center rounded-full border p-1"
-              style={{ borderColor: ink }}
-            >
-              <span
-                className="block h-1.5 w-1 rounded-full animate-bounce motion-reduce:animate-none"
-                style={{ background: ink }}
+            {/* The initial crack running across the middle ONLY while the sheet is still whole (s.open === 0) */}
+            {s.crack > 0 && s.open <= 0.001 && crack.length > 1 ? (
+              <path
+                d={d(crack, false)}
+                fill="none"
+                stroke="#3B1419"
+                strokeWidth={2.2}
+                strokeLinejoin="bevel"
               />
-            </div>
-            {/* Subtle Fine Downward Chevron */}
-            <svg viewBox="0 0 12 7" className="h-1.5 w-2.5 opacity-75" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M1 1l5 5 5-5" />
-            </svg>
+            ) : null}
+          </g>
+        </svg>
+      )}
+
+      {hint && !controlled && s.open < 0.15 ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 bottom-7 z-[65] flex flex-col items-center gap-1.5"
+          style={{ color: ink, opacity: Math.max(0, 0.55 - s.crack * 3.2) }}
+        >
+          {/* Minimalist Mouse Capsule with Gliding Wheel Dot */}
+          <div
+            className="flex h-7 w-[18px] items-start justify-center rounded-full border p-1"
+            style={{ borderColor: ink }}
+          >
+            <span
+              className="block h-1.5 w-1 rounded-full animate-bounce motion-reduce:animate-none"
+              style={{ background: ink }}
+            />
           </div>
-        ) : null}
-      </div>
+          {/* Subtle Fine Downward Chevron */}
+          <svg
+            viewBox="0 0 12 7"
+            className="h-1.5 w-2.5 opacity-75"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M1 1l5 5 5-5" />
+          </svg>
+        </div>
+      ) : null}
     </section>
   )
 }
