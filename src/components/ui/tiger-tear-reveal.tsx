@@ -70,10 +70,10 @@ export function scrollProgress(top: number, height: number, viewport: number) {
 /** One scroll value drives the crack, full-screen tear opening, and depth entry. */
 export function stages(p: number) {
   return {
-    crack: smooth(0.02, 0.16, p), // a crack runs out from the middle of the word
+    crack: smooth(0.02, 0.14, p), // a crack runs out from the middle of the word while the paper is still whole
     open: smooth(0.14, 0.88, p), // the sheet tears and pulls completely off top & bottom
-    enter: smooth(0.14, 0.86, p), // the revealed section behind zooms gently forward (0.92 -> 1.0)
-    shake: smooth(0.12, 0.18, p) * (1 - smooth(0.22, 0.32, p)), // the jolt of the rip
+    enter: smooth(0.14, 0.86, p), // the revealed section behind zooms gently forward (0.93 -> 1.0)
+    shake: smooth(0.11, 0.16, p) * (1 - smooth(0.18, 0.26, p)), // the jolt of the rip
   }
 }
 
@@ -401,15 +401,14 @@ export default function TigerTearReveal({
                 sheet
               )}
 
-              {/* The initial crack running across the middle of ENTERPRISE */}
-              {s.crack > 0 && s.open < 0.15 && crack.length > 1 ? (
+              {/* The initial crack running across the middle ONLY while the sheet is still whole (s.open === 0) */}
+              {s.crack > 0 && s.open <= 0.001 && crack.length > 1 ? (
                 <path
                   d={d(crack, false)}
                   fill="none"
                   stroke="#3B1419"
-                  strokeWidth={2.4}
+                  strokeWidth={2}
                   strokeLinejoin="bevel"
-                  opacity={1 - s.open / 0.15}
                 />
               ) : null}
             </g>
