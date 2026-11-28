@@ -1020,18 +1020,29 @@ export function TeamLanyardRail({
         }}
         onKeyDown={onKeyDown}
       >
-        <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-0 z-0" style={{ top: g.railY - g.railR, height: g.railR * 2 }}>
+        <div aria-hidden="true" data-rail className="pointer-events-none absolute left-4 right-4 z-0" style={{ top: g.railY - g.railR, height: g.railR * 2 }}>
           <div className="absolute inset-x-0 h-3 rounded-full bg-foreground/10 blur-[5px]" style={{ top: g.railR * 2 + 2 }} />
           <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(to bottom, color-mix(in oklab, var(--color-muted-foreground) 35%, white) 0%, white 20%, color-mix(in oklab, var(--color-muted-foreground) 70%, white) 40%, var(--color-muted-foreground) 64%, color-mix(in oklab, var(--color-muted-foreground) 55%, black) 100%)", boxShadow: "0 1px 0 color-mix(in oklab, var(--color-foreground) 18%, transparent)" }} />
           <div className="absolute inset-0 rounded-full opacity-40 mix-blend-overlay" style={{ background: "repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in oklab, white 40%, transparent) 2px 3px, transparent 3px 7px)" }} />
-          {!size.carousel && [0, 1].map((side) => (
-            <div key={side} className="absolute top-1/2 h-7 w-4 -translate-y-1/2 rounded-[3px]" style={{ [side ? "right" : "left"]: 6, background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 60%, white), var(--color-muted-foreground) 55%, color-mix(in oklab, var(--color-muted-foreground) 60%, black))", boxShadow: "0 3px 6px color-mix(in oklab, var(--color-foreground) 18%, transparent)" }}>
+          {[0, 1].map((side) => (
+            <div key={side} className="absolute top-1/2 z-10 h-7 w-4 -translate-y-1/2 rounded-[3px]" style={{ [side ? "right" : "left"]: 0, background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 60%, white), var(--color-muted-foreground) 55%, color-mix(in oklab, var(--color-muted-foreground) 60%, black))", boxShadow: "0 3px 6px color-mix(in oklab, var(--color-foreground) 18%, transparent)" }}>
               <span className="absolute left-1/2 top-1 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
               <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
             </div>
           ))}
         </div>
 
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={
+            size.carousel
+              ? {
+                  WebkitMaskImage: "linear-gradient(90deg, transparent 32px, black 84px, black calc(100% - 84px), transparent calc(100% - 32px))",
+                  maskImage: "linear-gradient(90deg, transparent 32px, black 84px, black calc(100% - 84px), transparent calc(100% - 32px))",
+                }
+              : undefined
+          }
+        >
         {items.map((item, i) => {
           const tone = TONES[((item.tone ?? (i % 5) + 1) - 1) % TONES.length] ?? TONES[0];
           const isActive = active === i;
@@ -1138,13 +1149,7 @@ export function TeamLanyardRail({
             </div>
           );
         })}
-
-        {size.carousel && (
-          <>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-50 w-12 bg-gradient-to-r from-background from-25% to-transparent" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-50 w-12 bg-gradient-to-l from-background from-25% to-transparent" />
-          </>
-        )}
+        </div>
       </div>
 
       {size.carousel && count > 1 && (
