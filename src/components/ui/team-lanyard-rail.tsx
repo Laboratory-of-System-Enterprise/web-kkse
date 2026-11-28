@@ -417,7 +417,7 @@ export function TeamLanyardRail({
   const linkLayers = React.useRef([] as (HTMLDivElement | null)[]);
   const sim = React.useRef(emptySim());
   const [size, setSize] = React.useState({ width: 0, W: MAX_W, carousel: false });
-  const [innerActive, setInnerActive] = React.useState(null as number | null);
+  const [innerActive, setInnerActive] = React.useState(0 as number | null);
   const [innerFlipped, setInnerFlipped] = React.useState(null as number | null);
   const [openIndex, setOpenIndex] = React.useState(null as number | null);
   const [lifted, setLifted] = React.useState(null as number | null);
@@ -798,9 +798,8 @@ export function TeamLanyardRail({
     returnFocus.current = index;
     setOpenIndex(null);
     callbacks.current.onOpenChange?.(null);
-    impulse(index, index % 2 ? 24 : -24);
-    tug(index, 70);
-  }, [openIndex, impulse, tug]);
+    impulse(index, index % 2 ? 12 : -12);
+  }, [openIndex, impulse]);
 
   const retarget = () => {
     const s = sim.current;
@@ -851,8 +850,9 @@ export function TeamLanyardRail({
       const dx = event.clientX - p.x;
       const dy = event.clientY - p.y;
       if (!p.mode && Math.hypot(dx, dy) > 8) {
-        if (Math.abs(dy) > Math.abs(dx)) p.mode = dy > 0 && p.index >= 0 ? "pull" : "none";
-        else p.mode = L.size.carousel ? "swipe" : p.index >= 0 && !L.reduced ? "drag" : "none";
+        if (Math.abs(dy) > Math.abs(dx) * 1.4 && dy > 14 && p.index >= 0) p.mode = "pull";
+        else if (Math.abs(dx) >= Math.abs(dy)) p.mode = L.size.carousel ? "swipe" : p.index >= 0 && !L.reduced ? "drag" : "none";
+        else p.mode = "none";
         if (p.mode !== "none") {
           stop();
           if (stage.isConnected) {
@@ -897,8 +897,8 @@ export function TeamLanyardRail({
     p.hoverX = event.clientX;
     p.hoverT = now;
     if (L.size.carousel) {
-      const center = L.active ?? L.carouselIndex;
-      if (hit !== null && hit === center && L.active !== hit) { stop(); setActive(hit); }
+      if (hit !== null && hit !== p.hoverHit) impulse(hit, clamp(-hoverV * 14, -14, 14));
+      p.hoverHit = hit ?? -1;
       return;
     }
     if (hit !== null && hit !== p.hoverHit) impulse(hit, clamp(-hoverV * 22, -24, 24));
@@ -1126,7 +1126,7 @@ export function TeamLanyardRail({
                   <span ref={(node) => { cords.current[i] = node; }} className="absolute block w-[1.5px] bg-foreground/60" style={{ left: W / 2 - 0.75, top: reelTop + g.reel * 0.82, height: g.cordRest, transformOrigin: "50% 0" }} />
                 </span>
                 <span ref={(node) => { hangs.current[i] = node; }} data-hang className="absolute left-0 block" style={{ top: clipTop, width: W, height: cardOffset + g.H, transformOrigin: `${W / 2}px 0px` }}>
-                  <span aria-hidden="true" className="absolute left-0 block" style={{ top: cardOffset, width: W, height: g.H, filter: `blur(${Math.max(4, 8 * g.u).toFixed(1)}px)`, visibility: lifted === i ? "hidden" : undefined }}>
+                  <span aria-hidden="true" className="absolute left-0 block" style={{ top: cardOffset, width: W, height: g.H, filter: `blur(${Math.max(4, 8 * g.u).toFixed(1)}px)` }}>
                     <span ref={(node) => { shadows.current[i] = node; }} data-shadow className="absolute inset-0 block rounded-[10px] bg-black/25 dark:bg-black/70" />
                   </span>
                   <button
@@ -1140,7 +1140,7 @@ export function TeamLanyardRail({
                     aria-describedby={`${uid}-caption`}
                     aria-pressed={openIndex === i}
                     className="pointer-events-auto absolute left-0 cursor-pointer rounded-[0.85em] p-0 text-left outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                    style={{ top: cardOffset, width: W, height: g.H, fontSize: base, visibility: lifted === i ? "hidden" : undefined }}
+                    style={{ top: cardOffset, width: W, height: g.H, fontSize: base }}
                     onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0 && openIndex === null) { stop(); setActive(i); } }}
                     onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) openDetail(i); }}
                   >
@@ -1273,18 +1273,15 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     let animation = null as Animation | null;
-    if (figure && from && !reduced && from.width > 0) {
+    if (figure && !reduced) {
       const to = figure.getBoundingClientRect();
-      const scale = from.width / to.width;
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-      const lift = Math.min(90, Math.abs(dy) * 0.25 + 30);
+      const dx = from && from.width > 0 ? (from.left + from.width / 2 - (to.left + to.width / 2)) * 0.45 : 0;
+      const dy = from && from.width > 0 ? (from.top + from.height / 2 - (to.top + to.height / 2)) * 0.45 : 20;
       onLift(true);
       animation = figure.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-        { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - lift}px) scale(${((scale + 1) / 2) * 1.03}) rotate(${dx > 0 ? -2.5 : 2.5}deg)`, offset: 0.5 },
-        { transform: "none" },
-      ], { duration: 680, easing: "cubic-bezier(.22,.85,.3,1)" });
+        { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.76)` },
+        { opacity: 1, transform: "none" },
+      ], { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
     } else onLift(true);
     const raf = requestAnimationFrame(() => setShown(true));
     return () => { cancelAnimationFrame(raf); animation?.cancel(); document.body.style.overflow = overflow; onLift(false); };
@@ -1296,16 +1293,14 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
     setShown(false);
     const figure = figureRef.current;
     const to = source();
-    if (!figure || !to || reduced || to.width === 0) { onClose(); return; }
+    if (!figure || reduced) { onClose(); return; }
     const from = figure.getBoundingClientRect();
-    const scale = to.width / from.width;
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const dx = to && to.width > 0 ? (to.left + to.width / 2 - (from.left + from.width / 2)) * 0.35 : 0;
+    const dy = to && to.width > 0 ? (to.top + to.height / 2 - (from.top + from.height / 2)) * 0.35 : 16;
     const animation = figure.animate([
-      { transform: "none" },
-      { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 30}px) scale(${(scale + 1) / 2})`, offset: 0.55 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-    ], { duration: 560, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+      { opacity: 1, transform: "none" },
+      { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.84)` },
+    ], { duration: 280, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
     animation.onfinish = () => onClose();
   }, [source, reduced, onClose]);
 
@@ -1337,8 +1332,8 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
 
   return createPortal(
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-6 text-foreground" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/80 outline-none transition-[opacity,color,background-color] duration-300 hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
+      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`} onClick={dismiss} />
+      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/80 outline-none transition-[opacity,color,background-color] hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`}>
         {closeLabel}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
@@ -1360,7 +1355,7 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
           </div>
         </div>
 
-        <div className={`flex flex-col gap-3.5 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+        <div className={`flex flex-col gap-3.5 text-center transition-[opacity,transform] motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100 delay-75 duration-300" : "translate-y-1.5 opacity-0 duration-200"}`}>
           <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">
             {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
             {item.team ? ` · ${item.team}` : ""}

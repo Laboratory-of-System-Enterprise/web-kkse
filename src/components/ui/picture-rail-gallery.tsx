@@ -1147,13 +1147,13 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
       const scale = from.width / to.width;
       const dx = from.left + from.width / 2 - (to.left + to.width / 2);
       const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-      const lift = Math.min(90, Math.abs(dy) * 0.25 + 30);
+      const lift = Math.min(80, Math.abs(dy) * 0.25 + 24);
       onLift(true);
       animation = figure.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-        { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - lift}px) scale(${((scale + 1) / 2) * 1.03}) rotate(${dx > 0 ? -2.5 : 2.5}deg)`, offset: 0.5 },
-        { transform: "none" },
-      ], { duration: 680, easing: "cubic-bezier(.22,.85,.3,1)" });
+        { opacity: 0.7, transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+        { opacity: 1, transform: `translate(${dx * 0.35}px, ${dy * 0.35 - lift}px) scale(${((scale + 1) / 2) * 1.02}) rotate(${dx > 0 ? -2 : 2}deg)`, offset: 0.5 },
+        { opacity: 1, transform: "none" },
+      ], { duration: 540, easing: "cubic-bezier(.22,.85,.3,1)" });
     } else onLift(true);
     const raf = requestAnimationFrame(() => setShown(true));
     const spinState = angle.current;
@@ -1172,10 +1172,10 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top + to.height / 2 - (from.top + from.height / 2);
     const animation = figure.animate([
-      { transform: "none" },
-      { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 30}px) scale(${(scale + 1) / 2})`, offset: 0.55 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-    ], { duration: 560, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+      { opacity: 1, transform: "none" },
+      { opacity: 0.9, transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 24}px) scale(${(scale + 1) / 2})`, offset: 0.55 },
+      { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+    ], { duration: 360, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
     animation.onfinish = () => onClose();
   }, [source, reduced, onClose]);
 
@@ -1221,7 +1221,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
             data-spin-area
             className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
             style={{ perspective: "1600px" }}
-            onPointerDown={(event) => { const a = angle.current; a.dragging = true; a.startX = event.clientX; a.startAngle = a.value; cancelAnimationFrame(a.raf); a.raf = 0; a.last = 0; event.currentTarget.setPointerCapture(event.pointerId); }}
+            onPointerDown={(event) => { const a = angle.current; a.dragging = true; a.startX = event.clientX; a.startAngle = a.value; cancelAnimationFrame(a.raf); a.raf = 0; a.last = 0; try { event.currentTarget.setPointerCapture(event.pointerId); } catch {} }}
             onPointerMove={(event) => { const a = angle.current; if (!a.dragging) return; a.value = clamp(a.startAngle + (event.clientX - a.startX) * 0.45, a.startAngle - 220, a.startAngle + 220); if (spinRef.current) spinRef.current.style.transform = `rotateY(${a.value.toFixed(2)}deg)`; }}
             onPointerUp={() => { const a = angle.current; if (!a.dragging) return; a.dragging = false; const facing = ((a.value % 360) + 360) % 360; turnTo(facing > 90 && facing < 270 ? "back" : "front"); }}
             onPointerCancel={() => { angle.current.dragging = false; turnTo(side); }}

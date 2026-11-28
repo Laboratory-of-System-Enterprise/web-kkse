@@ -285,8 +285,7 @@ export default function AssistantTeam() {
         <TeamLanyardRail
           key={activeTab}
           items={currentMembers}
-          autoplay={true}
-          interval={3500}
+          autoplay={false}
           caption="Geser rel ke kiri atau kanan, tarik pita lanyard, atau klik kartu untuk melihat detail asisten"
           labels={{
             flip: "Klik kartu untuk melihat detail asisten",
