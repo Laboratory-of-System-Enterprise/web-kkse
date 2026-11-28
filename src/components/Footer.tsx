@@ -39,9 +39,9 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Column 4: Praktikum & Eksplorasi */}
+          {/* Column 4: Layanan */}
           <div>
-            <h3 className="mb-5 text-[14px] font-bold text-[#FAF5EA]">Praktikum</h3>
+            <h3 className="mb-5 text-[14px] font-bold text-[#FAF5EA]">Layanan</h3>
             <ul className="space-y-3">
               <li>
                 <a
