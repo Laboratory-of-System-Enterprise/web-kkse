@@ -37,6 +37,7 @@
     --color-background: #EFDFBB;
     --color-foreground: #722F37;
     --color-card: #FAF5EA;
+    --color-muted: #D8C398;
     --color-muted-foreground: #722F37;
 
     /* Dutch White & Wine Lanyard Tones */
@@ -91,6 +92,7 @@
     --color-background: #EFDFBB;
     --color-foreground: #722F37;
     --color-card: #FAF5EA;
+    --color-muted: #D8C398;
     --color-muted-foreground: #722F37;
 
     --chart-1: #722F37;
