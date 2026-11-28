@@ -163,7 +163,7 @@ const CSS =
   ".dsh-dot{transition:height .45s cubic-bezier(.3,.7,.2,1)}" +
   ".dsh-plates{position:absolute;left:130px;top:82px;width:245px;height:245px;touch-action:pan-y}" +
   ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
-  ".dsh-orbit>img{display:block;width:245px;height:245px;max-width:none;border-radius:9999px;object-fit:cover;border:5px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
+  ".dsh-orbit img{display:block;width:245px;height:245px;max-width:none;border-radius:9999px;object-fit:cover;border:5px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
   "filter:drop-shadow(0 16px 22px rgba(78,29,35,.22)) drop-shadow(0 3px 5px rgba(78,29,35,.14))}" +
   ".dsh-head{position:absolute;left:392px;top:96px;width:308px;height:150px}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
@@ -217,7 +217,7 @@ const CSS =
   ".dsh-top{position:relative;left:auto;top:auto;align-self:flex-end}" +
   ".dsh-pager{left:14px;top:150px}" +
   ".dsh-plates{position:relative;left:auto;top:auto;width:min(52vw,32svh);height:min(52vw,32svh);margin-top:0}" +
-  ".dsh-orbit>img{width:100%;height:100%}" +
+  ".dsh-orbit img{width:100%;height:100%}" +
   ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:132px;margin-top:10px}" +
   ".dsh-hd{text-align:center;transform:scale(.78);transform-origin:50% 0}" +
   ".dsh-acts{position:relative;left:auto;top:auto;margin-top:4px}" +
@@ -468,9 +468,19 @@ export function DishOrbitCarousel({
       tabIndex={0}
       onKeyDown={onKeyDown}
     >
-      <style suppressHydrationWarning>
-        {(fontSrc ? "@font-face{font-family:" + FONT + ";src:url(" + fontSrc + ") format('woff2');font-weight:100 900;font-display:swap}" : "") + CSS}
-      </style>
+      <style
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{
+          __html:
+            (fontSrc
+              ? "@font-face{font-family:" +
+                FONT +
+                ";src:url(" +
+                fontSrc +
+                ") format('woff2');font-weight:100 900;font-display:swap}"
+              : "") + CSS,
+        }}
+      />
       {backdrop ? <img className="dsh-bd" src={backdrop} alt="" width={1200} height={900} /> : null}
       {backdrop ? <div className="dsh-dim" /> : null}
       {backdrop ? <div className="dsh-wash" /> : null}
