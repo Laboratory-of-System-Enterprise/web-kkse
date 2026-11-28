@@ -75,7 +75,7 @@ const SUPERSAMPLE = 2;
 const LIFT_GROW = 1.12;
 const LIFT_Z = 26;
 const TILT_X = -6;
-const TILT_Y = 4;
+const TILT_Y = 6.5;
 const SWING_MAX = 14;
 const SWING_DAMP = 2.2;
 const SWING_G = 3900;
@@ -289,6 +289,7 @@ export function PictureRailGallery({
   const returnFocus = React.useRef(null as number | null);
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
+  const hover = React.useRef({ hit: -1, x: 0, t: 0 });
   const live = React.useRef({ active: null as number | null, layout, shapes, reduced, count, openIndex: null as number | null, carouselIndex: Math.min(1, Math.max(0, count - 1)) });
   live.current = { ...live.current, active: current, layout, shapes, reduced, count, openIndex };
   // Latest host props for stable callbacks: an inline onActiveChange must not restart the autoplay timer on every parent render.
@@ -471,8 +472,8 @@ export function PictureRailGallery({
     const fresh = s.x.length !== count;
     for (let i = 0; i < count; i++) {
       s.tx[i] = (xs[i] ?? 0) + (layout.carousel ? pointer.current.swipe : 0);
-      s.te[i] = i === current ? 1 : 0;
-      if (i !== current) s.tty[i] = 0;
+      s.te[i] = i === current ? 1 : i === hover.current.hit ? 0.85 : 0;
+      if (i !== current && i !== hover.current.hit) s.tty[i] = 0;
       if (fresh || reduced) {
         s.x[i] = s.tx[i] ?? 0; s.vx[i] = 0; s.hx[i] = s.x[i] ?? 0; s.hv[i] = 0;
         s.e[i] = s.te[i] ?? 0; s.ve[i] = 0;
@@ -638,8 +639,38 @@ export function PictureRailGallery({
       }
       return;
     }
-    if (event.pointerType !== "mouse" || lay.carousel || live.current.openIndex !== null) return;
+    if (event.pointerType !== "mouse" || live.current.openIndex !== null) return;
     const hit = nearest(event.clientX, event.clientY);
+    const nowT = stamp(event);
+    const dt = Math.max(1, nowT - hover.current.t);
+    const vx = hover.current.t ? (event.clientX - hover.current.x) / dt : 0;
+    hover.current.x = event.clientX;
+    hover.current.t = nowT;
+
+    if (hit !== hover.current.hit) {
+      hover.current.hit = hit ?? -1;
+      if (hit !== null) {
+        const dir = vx !== 0 ? -Math.sign(vx) : hit % 2 ? 1 : -1;
+        const nudge = Math.abs(vx) > 0.08 ? clamp(-vx * 22, -24, 24) : dir * 13;
+        impulse(hit, nudge);
+      }
+    } else if (hit !== null && Math.abs(vx) > 0.35) {
+      impulse(hit, clamp(-vx * 2.4, -4, 4));
+    }
+
+    if (lay.carousel) {
+      for (let i = 0; i < live.current.count; i++) {
+        s.te[i] = i === live.current.active ? 1 : i === hit ? 0.85 : 0;
+      }
+      if (hit !== null) {
+        aim(hit, event.clientX);
+      } else {
+        for (let i = 0; i < live.current.count; i++) s.tty[i] = 0;
+        kick();
+      }
+      return;
+    }
+
     const now = live.current.active;
     if (now !== null && hit !== now && stage) {
       const shape = live.current.shapes[now];
@@ -770,9 +801,13 @@ export function PictureRailGallery({
         onPointerCancel={(event) => finishPointer(event, true)}
         onWheel={onWheel}
         onPointerLeave={(event) => {
-          if (event.pointerType !== "mouse" || pointer.current.id >= 0 || layout.carousel) return;
-          for (let i = 0; i < count; i++) sim.current.tty[i] = 0;
-          if (!document.activeElement?.matches("[data-frame]:focus-visible")) choose(null);
+          hover.current.hit = -1;
+          if (event.pointerType !== "mouse" || pointer.current.id >= 0) return;
+          for (let i = 0; i < count; i++) {
+            sim.current.tty[i] = 0;
+            sim.current.te[i] = i === live.current.active ? 1 : 0;
+          }
+          if (!layout.carousel && !document.activeElement?.matches("[data-frame]:focus-visible")) choose(null);
           kick();
         }}
         onKeyDown={onKeyDown}
