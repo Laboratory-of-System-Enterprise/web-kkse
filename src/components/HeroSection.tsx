@@ -59,6 +59,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 { label: "Riset", id: "riset-klaster" },
                 { label: "Kegiatan", id: "kegiatan-lab" },
                 { label: "Praktikum", id: "modul-praktikum" },
+                { label: "Proyek", id: "proyek" },
               ].map((item) => (
                 <a
                   key={item.id}
