@@ -419,11 +419,23 @@ export default function TigerTearReveal({
         {hint && !controlled && s.open < 0.25 ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-x-0 bottom-6 z-[65] flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.35em]"
-            style={{ color: taglineColor, opacity: Math.max(0, 0.7 - s.crack * 3) }}
+            className="pointer-events-none absolute inset-x-0 bottom-7 z-40 flex flex-col items-center gap-1.5"
+            style={{ color: ink, opacity: Math.max(0, 0.55 - s.crack * 3.2) }}
           >
-            scroll
-            <span className="block h-6 w-px animate-pulse motion-reduce:animate-none" style={{ background: taglineColor }} />
+            {/* Minimalist Mouse Capsule with Gliding Wheel Dot */}
+            <div
+              className="flex h-7 w-[18px] items-start justify-center rounded-full border p-1"
+              style={{ borderColor: ink }}
+            >
+              <span
+                className="block h-1.5 w-1 rounded-full animate-bounce motion-reduce:animate-none"
+                style={{ background: ink }}
+              />
+            </div>
+            {/* Subtle Fine Downward Chevron */}
+            <svg viewBox="0 0 12 7" className="h-1.5 w-2.5 opacity-75" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M1 1l5 5 5-5" />
+            </svg>
           </div>
         ) : null}
       </div>
