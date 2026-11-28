@@ -99,8 +99,8 @@ export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500
  */
 export function pieceMotion(open: number) {
   return {
-    top: { dx: -18 * open, dy: -355 * open, rot: -2.4 * open },
-    bottom: { dx: 20 * open, dy: 295 * open, rot: 2.0 * open },
+    top: { dx: -18 * open, dy: -455 * open, rot: -2.4 * open },
+    bottom: { dx: 20 * open, dy: 375 * open, rot: 2.0 * open },
   }
 }
 
