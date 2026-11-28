@@ -2,19 +2,14 @@
 
 import * as React from "react";
 import TigerTearReveal from "@/components/ui/tiger-tear-reveal";
-import { ArrowUpRight, ArrowDown } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 interface HeroSectionProps {
   onExploreClick?: () => void;
   onRecruitmentClick?: () => void;
 }
 
-/**
- * Letakkan file foto bersama asisten lab di: public/images/foto-bersama-asisten.jpg
- * atau ganti URL di bawah ini.
- */
-const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2200&q=85";
+const HERO_IMAGE = "/images/foto-bersama-asisten.jpg";
 
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
   const scrollTo = (id: string) => {
@@ -33,26 +28,26 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       hint={false}
     >
       {/* Full-Screen Hero Canvas (Edge-to-Edge) */}
-      <div className="h-screen w-full bg-[#1A080B]">
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#1A080B]">
+      <div className="h-screen w-full bg-[#FAF5EA]">
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FAF5EA]">
           {/* =============================================================
-              BACKGROUND PHOTO (Foto Bersama Asisten Lab)
+              BACKGROUND PHOTO (Foto Bersama Asisten Lab LSE)
              ============================================================= */}
           <div className="absolute inset-0">
             <img
               src={HERO_IMAGE}
-              alt="Laboratory of System Enterprise"
-              className="h-full w-full object-cover object-center"
+              alt="Foto Bersama Asisten Laboratory of System Enterprise"
+              className="h-full w-full object-cover object-top"
             />
-            {/* Clean, uniform editorial gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75" />
+            {/* Subtle bottom vignette only so all assistants' faces remain bright & crystal clear */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E080C]/80 via-[#1E080C]/20 to-transparent" />
           </div>
 
           {/* =============================================================
               TOP BAR: LEFT PILLS + SMOOTH SVG CENTER NOTCH + RIGHT PILLS
              ============================================================= */}
           <div className="relative z-20 flex items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
-            {/* Left Navigation Pills */}
+            {/* Left Navigation Pills (Wine & Dutch White contrast against bright studio top) */}
             <nav className="hidden lg:flex items-center gap-2">
               {[
                 { label: "Tentang", id: "tentang-lab" },
@@ -68,7 +63,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                     e.preventDefault();
                     scrollTo(item.id);
                   }}
-                  className="rounded-full border border-white/20 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/15 hover:text-white"
+                  className="rounded-full border border-[#722F37]/25 bg-[#FAF5EA]/85 px-4 py-2 text-xs font-semibold text-[#722F37] shadow-sm backdrop-blur-md transition-all hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
                 >
                   {item.label}
                 </a>
@@ -80,7 +75,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
               <div className="relative flex h-[62px] w-[260px] sm:h-[68px] sm:w-[300px] items-center justify-center">
                 <svg
                   viewBox="0 0 300 68"
-                  className="pointer-events-none absolute inset-0 h-full w-full text-[#EFDFBB]"
+                  className="pointer-events-none absolute inset-0 h-full w-full text-[#EFDFBB] drop-shadow-sm"
                   fill="currentColor"
                   preserveAspectRatio="none"
                 >
@@ -114,7 +109,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                   e.preventDefault();
                   scrollTo("tim-asisten");
                 }}
-                className="hidden sm:inline-flex items-center rounded-full border border-white/20 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/15"
+                className="hidden sm:inline-flex items-center rounded-full border border-[#722F37]/25 bg-[#FAF5EA]/85 px-4 py-2 text-xs font-semibold text-[#722F37] shadow-sm backdrop-blur-md transition-all hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
               >
                 Tim Asisten
               </a>
@@ -125,7 +120,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                   e.preventDefault();
                   scrollTo("kontak");
                 }}
-                className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#140608]/90 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-[#722F37]"
+                className="group inline-flex items-center gap-2.5 rounded-full border border-[#722F37] bg-[#722F37] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-[#FAF5EA] shadow-md transition-colors hover:bg-[#582229]"
               >
                 <span>Hubungi Lab</span>
                 <span className="flex size-7 items-center justify-center rounded-full bg-[#EFDFBB] text-[#722F37] transition-transform group-hover:rotate-45">
@@ -136,24 +131,21 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           </div>
 
           {/* =============================================================
-              CENTER DISPLAY HEADLINE (Clean, Uncluttered, Editorial)
+              HEADLINE AT LOWER FOREGROUND (Keeping All Assistant Faces Uncovered)
              ============================================================= */}
-          <div className="relative z-10 mx-auto my-auto flex max-w-4xl flex-col items-center px-6 text-center">
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[5.4rem] font-semibold tracking-[-0.035em] text-white leading-[1.04]">
+          <div className="relative z-10 mx-auto mt-auto flex max-w-4xl flex-col items-center px-6 pb-8 sm:pb-10 text-center">
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.035em] text-[#FAF5EA] leading-[1.04] drop-shadow-md">
               Laboratory of
               <br />
               System Enterprise
               <span className="text-[#EFDFBB]">.</span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-sm sm:text-base font-normal leading-relaxed text-white/80">
+            <p className="mt-3 max-w-lg text-xs sm:text-sm md:text-base font-medium leading-relaxed text-[#FAF5EA]/90 drop-shadow-sm">
               Pusat riset arsitektur korporat, ERP terintegrasi, dan process mining
               Jurusan Sistem Informasi Universitas Andalas.
             </p>
           </div>
-
-          {/* Bottom spacer to keep center headline balanced vertically */}
-          <div className="h-10 shrink-0" aria-hidden="true" />
         </div>
       </div>
     </TigerTearReveal>
