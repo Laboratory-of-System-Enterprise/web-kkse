@@ -9,7 +9,7 @@ interface HeroSectionProps {
   onRecruitmentClick?: () => void;
 }
 
-const HERO_IMAGE = "/images/foto-bersama-asisten.jpg";
+const HERO_IMAGE = "/images/foto-bersama-asisten-hd.jpg";
 
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
   const scrollTo = (id: string) => {
@@ -37,7 +37,9 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
             <img
               src={HERO_IMAGE}
               alt="Foto Bersama Asisten Laboratory of System Enterprise"
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-cover object-center"
+              decoding="async"
+              fetchPriority="high"
             />
             {/* Subtle bottom vignette only so all assistants' faces remain bright & crystal clear */}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E080C]/80 via-[#1E080C]/20 to-transparent" />
