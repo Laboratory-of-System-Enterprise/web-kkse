@@ -9,7 +9,7 @@ interface HeroSectionProps {
   onRecruitmentClick?: () => void;
 }
 
-const HERO_IMAGE = "/images/foto-bersama-asisten-nobg.png";
+const HERO_IMAGE = "/images/foto-bersama-asisten-nobg.png?v=3";
 
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
   const scrollTo = (id: string) => {
