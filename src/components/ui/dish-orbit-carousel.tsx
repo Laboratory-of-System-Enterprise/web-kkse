@@ -148,7 +148,7 @@ const CSS =
   // multiply by the background: a no-op on a light theme, lights-off on a dark one
   ".dsh-dim{position:absolute;inset:0;background:var(--color-background);mix-blend-mode:multiply;opacity:.72;pointer-events:none}" +
   ".dsh-root:focus-visible{outline:2px solid var(--color-primary);outline-offset:-4px}" +
-  ".dsh-canvas{position:absolute;left:50%;top:calc(50% + 40px);width:960px;height:520px;transform:translate(-50%,-50%) scale(var(--dsh-s,1));transform-origin:50% 50%}" +
+  ".dsh-canvas{position:absolute;left:50%;top:50%;width:960px;height:520px;transform:translate(-50%,-50%) scale(var(--dsh-s,1));transform-origin:50% 50%}" +
   ".dsh-arc{position:absolute;left:0;top:0;width:960px;height:520px;overflow:visible;pointer-events:none}" +
   ".dsh-btn{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer}" +
   ".dsh-btn:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:10px}" +
@@ -165,19 +165,12 @@ const CSS =
   ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
   ".dsh-orbit img{display:block;width:245px;height:245px;max-width:none;border-radius:26px;object-fit:cover;border:6px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
   "box-shadow:0 0 0 1px rgba(114,47,55,.14),0 24px 48px -16px rgba(78,29,35,.26)}" +
-  ".dsh-head{position:absolute;left:396px;top:96px;width:302px;height:146px}" +
+  ".dsh-head{position:absolute;left:396px;top:134px;width:302px;height:146px}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
   ".dsh-eye{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.62;margin:0 0 8px}" +
   ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1.05;text-transform:uppercase;margin:0}" +
   ".dsh-t1{font-weight:300;letter-spacing:-.02em;margin-top:2px}" +
   ".dsh-t2{font-weight:800;letter-spacing:-.03em;margin-top:4px;color:#722F37}" +
-  ".dsh-acts{position:absolute;left:396px;top:262px;display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600}" +
-  ".dsh-acts .dsh-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;transition:all .2s}" +
-  ".dsh-acts .dsh-btn-primary{background:#722F37;color:#FAF5EA;border:1px solid #722F37}" +
-  ".dsh-acts .dsh-btn-primary:hover{background:#582229}" +
-  ".dsh-acts .dsh-btn-ghost{background:rgba(250,245,234,.75);color:#722F37;border:1px solid rgba(114,47,55,.22)}" +
-  ".dsh-acts .dsh-btn-ghost:hover{background:#FAF5EA;border-color:#722F37}" +
-  ".dsh-acts .dsh-ico{width:13px;height:13px}" +
   ".dsh-card{position:absolute;left:722px;top:92px;width:228px;padding:18px;border-radius:22px;border:1px solid rgba(114,47,55,.15);" +
   "background:#FAF5EA;box-shadow:0 20px 44px -24px rgba(78,29,35,.18)}" +
   ".dsh-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:10px;background:rgba(114,47,55,.07);font-size:11.5px;margin-bottom:16px}" +
@@ -290,8 +283,8 @@ export function DishOrbitCarousel({
     if (!el) return
     const fit = () => {
       const w = el.clientWidth
-      const h = el.clientHeight - 90
-      el.style.setProperty("--dsh-s", String(Math.min(w / 960, h / 520, 1.6)))
+      const h = el.clientHeight
+      el.style.setProperty("--dsh-s", String(Math.min(w / 960, h / 520, 1.55)))
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -327,6 +320,11 @@ export function DishOrbitCarousel({
     const rest = arcRest(to)
     const tint = dishes[to] ? dishes[to].accent : "transparent"
     if (tlRef.current) tlRef.current.progress(1).kill()
+    // Ensure no stale slide remains visible during fast scrolling
+    for (let i = 0; i < n; i++) if (i !== from && i !== to) {
+      const p = parts(i)
+      gsap.set([p.orbit, p.head, p.body], { autoAlpha: 0 })
+    }
     const b = parts(to)
     if (from === -1 || from === to || reducedRef.current) {
       for (let i = 0; i < n; i++) if (i !== to) {
@@ -381,67 +379,63 @@ export function DishOrbitCarousel({
     onChangeRef.current?.(next)
   }
 
-  // The page scroll drives the dish: the stage pins, one stretch of scroll per dish, snapping between them.
-  const steps = scrollSteps(n, loop)
+  // Pure native sticky-scroll mapping (no ScrollTrigger.snap scrollbar hijacking!)
+  const steps = Math.max(0, n - 1)
+  const ignoreScrollUntil = useRef(0)
+
   useEffect(() => {
     const track = trackRef.current
-    if (!track || steps < 1) return
-    const trigger = ScrollTrigger.create({
-      trigger: track,
-      start: "top top",
-      end: "bottom bottom",
-      snap: { snapTo: 1 / steps, duration: { min: 0.3, max: 0.8 }, delay: 0.08, ease: "power2.inOut" },
-      onUpdate: (self) => {
-        // Looping: the last stretch shows the first dish, so jump back to the top unseen.
-        if (loop && self.progress >= 1 && self.direction > 0) {
-          segRef.current = 0
-          self.scroll(self.start + 1)
-          select(0, 1)
-          return
-        }
-        const seg = Math.round(self.progress * steps)
-        if (seg === segRef.current) return
-        const dir = seg > segRef.current ? 1 : -1
-        segRef.current = seg
-        select(wrapIndex(seg, n), dir)
-      },
-    })
-    // At the very top no scroll is left to fire onUpdate, so scrolling up there wraps round to the last dish.
-    // Deferred a frame so the browser's own wheel scroll has landed first.
-    let raf = 0
-    const onWheel = (e: WheelEvent) => {
-      const y = trigger.scroll()
-      if (!loop || e.deltaY >= 0 || y < trigger.start - 1 || y > trigger.start + 1) return
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        segRef.current = n - 1
-        trigger.scroll(trigger.start + ((trigger.end - trigger.start) * (n - 1)) / steps)
-        select(n - 1, -1)
-      })
-    }
-    window.addEventListener("wheel", onWheel, { passive: true })
-    stRef.current = trigger
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener("wheel", onWheel)
-      trigger.kill()
-      stRef.current = null
-    }
-  }, [steps, loop, n])
+    const root = rootRef.current
+    if (!track || !root || steps < 1) return
 
-  // Buttons, keys and swipes jump to a dish and move the scroll to its stretch, so the two stay in step.
+    let rafId = 0
+    const syncFromScroll = () => {
+      rafId = 0
+      if (performance.now() < ignoreScrollUntil.current) return
+      const range = track.offsetHeight - root.offsetHeight
+      if (range <= 0) return
+      const rect = track.getBoundingClientRect()
+      const p = Math.min(1, Math.max(0, -rect.top / range))
+      const seg = Math.round(p * steps)
+      if (seg === segRef.current) return
+      const dir = seg > segRef.current ? 1 : -1
+      segRef.current = seg
+      select(wrapIndex(seg, n), dir)
+    }
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(syncFromScroll)
+    }
+
+    syncFromScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [steps, n])
+
+  // Clicking thumbnails, arrows, or dots updates the carousel immediately and aligns track scroll only if currently pinned inside
   const go = (to: number, dir?: 1 | -1) => {
     if (n < 2) return
     const next = wrapIndex(to, n)
-    if (next === index) return
-    const st = stRef.current
-    const y = st ? st.scroll() : 0
-    if (st && y >= st.start - 1 && y <= st.end + 1) {
-      const seg = segmentFor(next, segRef.current, n, loop)
-      segRef.current = seg
-      st.scroll(st.start + ((st.end - st.start) * seg) / steps)
+    if (next === indexRef.current) return
+    const track = trackRef.current
+    const root = rootRef.current
+    if (track && root && steps > 0) {
+      const rect = track.getBoundingClientRect()
+      const range = track.offsetHeight - root.offsetHeight
+      // Only adjust scroll if we are currently inside the pinned range of this section
+      if (rect.top <= 4 && rect.bottom >= root.offsetHeight - 4 && range > 0) {
+        ignoreScrollUntil.current = performance.now() + 120
+        const targetTop = window.scrollY + rect.top + (range * next) / steps
+        window.scrollTo({ top: targetTop, behavior: "auto" })
+      }
     }
-    select(next, dir ?? stepDirection(index, next, n))
+    segRef.current = next
+    select(next, dir ?? stepDirection(indexRef.current, next, n))
   }
   const step = (d: 1 | -1) => go(index + d, d)
 
@@ -527,21 +521,6 @@ export function DishOrbitCarousel({
               </h2>
             </div>
           ))}
-        </div>
-
-        <div className="dsh-acts">
-          <button
-            type="button"
-            className="dsh-btn dsh-btn-primary"
-            onClick={() => {
-              setTab((t) => (t === "overview" ? "ingredients" : "overview"))
-              if (dish) onPlay?.(dish, index)
-            }}
-          >
-            {Icon.play}
-            {tab === "overview" ? playLabel : tabOverviewLabel}
-          </button>
-          <button type="button" className="dsh-btn dsh-btn-ghost" onClick={() => dish && onOrder?.(dish, index)}>{orderLabel}{Icon.order}</button>
         </div>
 
         <div className="dsh-card">

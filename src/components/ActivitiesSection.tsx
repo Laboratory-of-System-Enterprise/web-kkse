@@ -142,11 +142,6 @@ const lseActivities: Dish[] = [
 ];
 
 export default function ActivitiesSection() {
-  const handleCollaborate = () => {
-    const el = document.getElementById("kontak");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
     <section id="kegiatan-lab" className="relative border-t border-[#722F37]/15 bg-[#EFDFBB]">
       {/* Section Header */}
@@ -169,11 +164,8 @@ export default function ActivitiesSection() {
           dishes={lseActivities}
           height="100svh"
           loop={false}
-          playLabel="Lihat Rincian"
-          orderLabel="Ajukan Kolaborasi"
           tabOverviewLabel="Ringkasan"
           tabDetailsLabel="Fokus"
-          onOrder={handleCollaborate}
           className="bg-transparent"
         />
       </div>
