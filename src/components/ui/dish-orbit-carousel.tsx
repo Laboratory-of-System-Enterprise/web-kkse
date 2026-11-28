@@ -2,9 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-
-gsap.registerPlugin(ScrollTrigger)
 
 /*
  * Dish Orbit Carousel: a smart-kitchen-display menu. The plated dish sits on
@@ -127,12 +124,11 @@ export function arcRest(index: number): number[] {
 export const ARC_SWEEP = [38, 146]
 // #endregion
 
-// The plates' orbit: its pivot sits above the canvas (the .dsh-orbit transform-origin).
+// The orbit pivot for the pastel arc and subtle card curve.
 const ORBIT_X = 299
 const ORBIT_Y = -450
 const ORBIT_R = 650
-const SCROLL_PER_DISH = 0.7 // stage heights of scroll per dish
-const SWING = 50 // degrees the plate travels round the orbit's pivot
+const SCROLL_PER_DISH = 0.65 // stage heights of scroll per dish
 const ITEM = 118 // thumbnail pitch in canvas px
 const VISIBLE = 4
 
@@ -155,18 +151,18 @@ const CSS =
   ".dsh-ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}" +
   ".dsh-top{position:absolute;left:800px;top:52px;display:none}" +
   ".dsh-top .dsh-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}" +
-  ".dsh-pager{position:absolute;left:76px;top:172px;display:flex;flex-direction:column;align-items:center;gap:7px}" +
+  ".dsh-pager{position:absolute;left:54px;top:174px;display:flex;flex-direction:column;align-items:center;gap:7px}" +
   ".dsh-dot{width:14px;height:10px;display:grid;place-items:center}" +
   ".dsh-dot i{display:block;width:3px;height:3px;border-radius:3px;background:var(--color-foreground);opacity:.35;transition:height .45s cubic-bezier(.3,.7,.2,1),opacity .3s}" +
   ".dsh-dot[aria-current] i{height:22px;opacity:.9}" +
   ".dsh-dot[aria-current]{height:26px}" +
   ".dsh-dot{transition:height .45s cubic-bezier(.3,.7,.2,1)}" +
-  ".dsh-plates{position:absolute;left:130px;top:82px;width:245px;height:245px;touch-action:pan-y}" +
-  ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
-  ".dsh-orbit img{display:block;width:245px;height:245px;max-width:none;border-radius:26px;object-fit:cover;border:6px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
+  ".dsh-plates{position:absolute;left:92px;top:102px;width:300px;height:200px;touch-action:pan-y}" +
+  ".dsh-orbit{position:absolute;inset:0;transform-origin:50% 135%;visibility:hidden;will-change:transform,opacity}" +
+  ".dsh-orbit img{display:block;width:300px;height:200px;max-width:none;border-radius:20px;object-fit:cover;border:5px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
   "box-shadow:0 0 0 1px rgba(114,47,55,.14),0 24px 48px -16px rgba(78,29,35,.26)}" +
-  ".dsh-head{position:absolute;left:396px;top:134px;width:302px;height:146px}" +
-  ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
+  ".dsh-head{position:absolute;left:418px;top:132px;width:280px;height:140px}" +
+  ".dsh-hd{position:absolute;inset:0;visibility:hidden;will-change:transform,opacity}" +
   ".dsh-eye{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.62;margin:0 0 8px}" +
   ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1.05;text-transform:uppercase;margin:0}" +
   ".dsh-t1{font-weight:300;letter-spacing:-.02em;margin-top:2px}" +
@@ -177,7 +173,7 @@ const CSS =
   ".dsh-tab{color:rgba(114,47,55,.65);font-weight:600;padding:6px 8px;border-radius:8px;text-align:center;transition:all .2s}" +
   ".dsh-tab[aria-selected=true]{background:#FAF5EA;color:#722F37;font-weight:700;box-shadow:0 1px 4px rgba(78,29,35,.1)}" +
   ".dsh-bodies{display:grid}" +
-  ".dsh-body{grid-area:1/1;visibility:hidden}" +
+  ".dsh-body{grid-area:1/1;visibility:hidden;will-change:transform,opacity}" +
   ".dsh-rate{display:flex;align-items:center;gap:12px;margin:0 0 12px}" +
   ".dsh-badge{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}" +
   ".dsh-num{color:#FAF5EA;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1}" +
@@ -194,19 +190,19 @@ const CSS =
   ".dsh-meh{width:30px;height:30px;display:grid;place-items:center;border-radius:99px;background:rgba(114,47,55,.06)}" +
   ".dsh-react .dsh-ico{width:14px;height:14px}" +
   ".dsh-react [aria-pressed=true] .dsh-ico{fill:currentColor}" +
-  ".dsh-strip{position:absolute;left:130px;top:360px;width:550px;height:122px;display:flex;align-items:center}" +
+  ".dsh-strip{position:absolute;left:92px;top:344px;width:560px;height:118px;display:flex;align-items:center}" +
   ".dsh-arrow{width:34px;height:34px;border-radius:9999px;border:1px solid rgba(114,47,55,.16);background:rgba(250,245,234,.7);display:grid;place-items:center;flex:none;color:#722F37;transition:background .2s}" +
   ".dsh-arrow:hover{background:#FAF5EA}" +
   ".dsh-arrow svg{width:10px;height:14px;fill:currentColor}" +
-  ".dsh-win{position:relative;width:" + ITEM * VISIBLE + "px;height:122px;overflow:hidden;flex:none;margin:0 4px;" +
+  ".dsh-win{position:relative;width:" + ITEM * VISIBLE + "px;height:118px;overflow:hidden;flex:none;margin:0 4px;" +
   "-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}" +
-  ".dsh-track{position:absolute;left:0;top:0;display:flex;transition:transform .6s cubic-bezier(.65,0,.35,1)}" +
-  ".dsh-th{width:" + ITEM + "px;height:122px;display:flex;justify-content:center;padding-top:4px}" +
-  ".dsh-th .dsh-btn{width:88px;height:112px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 6px 0;border:1px solid transparent;transition:all .35s}" +
+  ".dsh-track{position:absolute;left:0;top:0;display:flex;transition:transform .65s cubic-bezier(.22,1,.36,1)}" +
+  ".dsh-th{width:" + ITEM + "px;height:118px;display:flex;justify-content:center;padding-top:4px}" +
+  ".dsh-th .dsh-btn{width:96px;height:108px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 6px 0;border:1px solid transparent;transition:all .4s cubic-bezier(.22,1,.36,1)}" +
   ".dsh-th .dsh-btn[aria-current]{background:#FAF5EA;border-color:rgba(114,47,55,.16);box-shadow:0 12px 24px -16px rgba(78,29,35,.22)}" +
-  ".dsh-th img{width:54px;height:54px;max-width:none;border-radius:12px;object-fit:cover;border:2px solid #FAF5EA;box-shadow:0 4px 10px -2px rgba(78,29,35,.18);transition:transform .35s}" +
-  ".dsh-th .dsh-btn[aria-current] img{transform:scale(1.06)}" +
-  ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:600;color:rgba(114,47,55,.72);max-width:80px}" +
+  ".dsh-th img{width:72px;height:48px;max-width:none;border-radius:9px;object-fit:cover;border:2px solid #FAF5EA;box-shadow:0 4px 10px -2px rgba(78,29,35,.18);transition:transform .4s cubic-bezier(.22,1,.36,1)}" +
+  ".dsh-th .dsh-btn[aria-current] img{transform:scale(1.05)}" +
+  ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:600;color:rgba(114,47,55,.72);max-width:86px}" +
   ".dsh-th .dsh-btn[aria-current] span{color:#722F37}" +
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
@@ -214,11 +210,10 @@ const CSS =
   ".dsh-arc{width:200%;height:auto;left:-60%;top:-30px}" +
   ".dsh-top{position:relative;left:auto;top:auto;align-self:flex-end}" +
   ".dsh-pager{left:14px;top:150px}" +
-  ".dsh-plates{position:relative;left:auto;top:auto;width:min(52vw,32svh);height:min(52vw,32svh);margin-top:0}" +
+  ".dsh-plates{position:relative;left:auto;top:auto;width:min(82vw,320px);height:auto;aspect-ratio:3/2;margin-top:0}" +
   ".dsh-orbit img{width:100%;height:100%}" +
   ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:132px;margin-top:10px}" +
   ".dsh-hd{text-align:center;transform:scale(.78);transform-origin:50% 0}" +
-  ".dsh-acts{position:relative;left:auto;top:auto;margin-top:4px}" +
   ".dsh-card{position:relative;left:auto;top:auto;width:100%;max-width:420px;margin-top:12px}" +
   // phone: the pinned stage has to fit one screen; the pager, swipes and scroll cover the strip
   ".dsh-strip{display:none}" +
@@ -261,7 +256,6 @@ export function DishOrbitCarousel({
 
   const trackRef = useRef(null as HTMLDivElement | null)
   const rootRef = useRef(null as HTMLDivElement | null)
-  const stRef = useRef(null as ScrollTrigger | null)
   const segRef = useRef(0)
   const indexRef = useRef(0)
   const onChangeRef = useRef(onChange)
@@ -273,7 +267,6 @@ export function DishOrbitCarousel({
   const arc = useRef({ a0: 0, a1: 0 })
   const shown = useRef(-1)
   const dirRef = useRef(1 as 1 | -1)
-  const tlRef = useRef(null as gsap.core.Timeline | null)
   const reducedRef = useRef(false)
   const swipe = useRef(null as { x: number; y: number } | null)
 
@@ -300,7 +293,7 @@ export function DishOrbitCarousel({
     return () => mq.removeEventListener("change", on)
   }, [])
 
-  // The swap. Every dish is in the DOM; GSAP only moves the outgoing and incoming ones.
+  // Smooth interruptible transitions: never force-snap in-flight tweens to progress(1)
   useLayoutEffect(() => {
     const from = shown.current
     const to = index
@@ -315,25 +308,21 @@ export function DishOrbitCarousel({
         body: bodies.current[i],
       }
     }
-    // Writes the band's path only; no layout is read.
     const drawArc = () => arcRef.current?.setAttribute("d", arcPath(arc.current.a0, arc.current.a1, ORBIT_X, ORBIT_Y, ORBIT_R, 118))
     const rest = arcRest(to)
     const tint = dishes[to] ? dishes[to].accent : "transparent"
-    if (tlRef.current) tlRef.current.progress(1).kill()
-    // Ensure no stale slide remains visible during fast scrolling
-    for (let i = 0; i < n; i++) if (i !== from && i !== to) {
-      const p = parts(i)
-      gsap.set([p.orbit, p.head, p.body], { autoAlpha: 0 })
-    }
     const b = parts(to)
+
     if (from === -1 || from === to || reducedRef.current) {
-      for (let i = 0; i < n; i++) if (i !== to) {
+      for (let i = 0; i < n; i++) {
         const p = parts(i)
-        gsap.set([p.orbit, p.head, p.body], { autoAlpha: 0 })
+        gsap.killTweensOf([p.orbit, p.head, p.eye, p.t1, p.t2, p.body])
+        if (i !== to) {
+          gsap.set([p.orbit, p.head, p.body], { autoAlpha: 0, x: 0, y: 0, scale: 1, rotation: 0 })
+        }
       }
-      gsap.set([b.orbit, b.head, b.body, b.eye], { autoAlpha: 1, rotation: 0, y: 0 })
-      gsap.set(b.t1, { clipPath: SHOW })
-      gsap.set(b.t2, { clipPath: SHOW })
+      gsap.set([b.orbit, b.head, b.body, b.eye], { autoAlpha: 1, x: 0, y: 0, scale: 1, rotation: 0 })
+      gsap.set([b.t1, b.t2], { clipPath: SHOW })
       arc.current.a0 = rest[0]
       arc.current.a1 = rest[1]
       drawArc()
@@ -341,35 +330,92 @@ export function DishOrbitCarousel({
       shown.current = to
       return
     }
-    const a = parts(from)
+
     const d = dirRef.current
-    const tl = gsap.timeline({ onComplete: () => { tlRef.current = null } })
-    tlRef.current = tl
-    // plate: out over the top on the orbit, the next one swings in from the far side
-    tl.to(a.orbit, { rotation: SWING * d, duration: 0.62, ease: "power2.in" }, 0)
-      .set(a.orbit, { autoAlpha: 0, rotation: 0 }, 0.62)
-      .fromTo(b.orbit, { autoAlpha: 1, rotation: -SWING * d }, { rotation: 0, duration: 0.95, ease: "power3.out" }, 0.3)
-    // title: thin line clips away to the right, heavy line to the left, then the next wipes in
-    tl.to(a.t1, { clipPath: HIDE_1, duration: 0.42, ease: "power2.in" }, 0)
-      .to(a.t2, { clipPath: HIDE_2, duration: 0.42, ease: "power2.in" }, 0.06)
-      .to(a.eye, { autoAlpha: 0, duration: 0.25 }, 0)
-      .set(a.head, { autoAlpha: 0 }, 0.5)
-      .set(b.head, { autoAlpha: 1 }, 0.5)
-      .fromTo(b.eye, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.55)
-      .fromTo(b.t1, { clipPath: HIDE_1 }, { clipPath: SHOW, duration: 0.7, ease: "power3.out" }, 0.55)
-      .fromTo(b.t2, { clipPath: HIDE_2 }, { clipPath: SHOW, duration: 0.7, ease: "power3.out" }, 0.62)
-    // card: cross-fade, the incoming rows rise in turn
-    tl.to(a.body, { autoAlpha: 0, y: -6, duration: 0.3, ease: "power1.in" }, 0.05)
-      .set(b.body, { autoAlpha: 1, y: 0 }, 0.4)
-    if (b.body) tl.fromTo(b.body.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power2.out" }, 0.4)
-    // the band stretches along the orbit with the plates, then settles into the next dish's span, morphing colour
-    tl.to(arc.current, { a0: ARC_SWEEP[0], a1: ARC_SWEEP[1], duration: 0.6, ease: "power2.inOut", onUpdate: drawArc }, 0)
-      .to(arc.current, { a0: rest[0], a1: rest[1], duration: 0.85, ease: "power3.out", onUpdate: drawArc }, 0.6)
-    if (arcRef.current) tl.to(arcRef.current, { fill: tint, duration: 1.1, ease: "power1.inOut" }, 0.1)
+
+    // Gently fade out every slide that isn't the new target (seamless even on rapid scrolling)
+    for (let i = 0; i < n; i++) {
+      if (i === to) continue
+      const p = parts(i)
+      const isOrbitVisible = p.orbit && Number(gsap.getProperty(p.orbit, "opacity")) > 0.01
+      if (i === from || isOrbitVisible) {
+        gsap.killTweensOf([p.orbit, p.head, p.body])
+        gsap.to(p.orbit, {
+          autoAlpha: 0,
+          x: -44 * d,
+          y: -10,
+          scale: 0.94,
+          rotation: -3 * d,
+          duration: 0.52,
+          ease: "power2.out",
+          overwrite: "auto",
+        })
+        gsap.to(p.head, {
+          autoAlpha: 0,
+          y: -12 * d,
+          duration: 0.36,
+          ease: "power2.out",
+          overwrite: "auto",
+        })
+        gsap.to(p.body, {
+          autoAlpha: 0,
+          y: -8,
+          duration: 0.3,
+          ease: "power2.out",
+          overwrite: "auto",
+        })
+      } else {
+        gsap.set([p.orbit, p.head, p.body], { autoAlpha: 0 })
+      }
+    }
+
+    // Bring in the target slide smoothly from current state or clean entry offset
+    gsap.killTweensOf([b.orbit, b.head, b.eye, b.t1, b.t2, b.body])
+
+    const bOrbitHidden = !b.orbit || Number(gsap.getProperty(b.orbit, "opacity")) < 0.05
+    if (bOrbitHidden) {
+      gsap.set(b.orbit, { autoAlpha: 0, x: 48 * d, y: 12, scale: 0.94, rotation: 3 * d })
+    }
+    gsap.to(b.orbit, {
+      autoAlpha: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotation: 0,
+      duration: 0.78,
+      ease: "power3.out",
+      overwrite: "auto",
+    })
+
+    const bHeadHidden = !b.head || Number(gsap.getProperty(b.head, "opacity")) < 0.05
+    if (bHeadHidden) {
+      gsap.set(b.head, { autoAlpha: 0, y: 14 * d })
+      gsap.set(b.eye, { autoAlpha: 0, y: 6 })
+      gsap.set(b.t1, { clipPath: HIDE_1 })
+      gsap.set(b.t2, { clipPath: HIDE_2 })
+    }
+    gsap.to(b.head, { autoAlpha: 1, y: 0, duration: 0.65, delay: 0.08, ease: "power3.out", overwrite: "auto" })
+    gsap.to(b.eye, { autoAlpha: 1, y: 0, duration: 0.45, delay: 0.12, ease: "power2.out", overwrite: "auto" })
+    gsap.to(b.t1, { clipPath: SHOW, duration: 0.68, delay: 0.12, ease: "power3.out", overwrite: "auto" })
+    gsap.to(b.t2, { clipPath: SHOW, duration: 0.72, delay: 0.18, ease: "power3.out", overwrite: "auto" })
+
+    const bBodyHidden = !b.body || Number(gsap.getProperty(b.body, "opacity")) < 0.05
+    if (bBodyHidden) {
+      gsap.set(b.body, { autoAlpha: 0, y: 12 })
+    }
+    gsap.to(b.body, { autoAlpha: 1, y: 0, duration: 0.58, delay: 0.1, ease: "power3.out", overwrite: "auto" })
+
+    gsap.to(arc.current, { a0: rest[0], a1: rest[1], duration: 0.9, ease: "power3.out", overwrite: "auto", onUpdate: drawArc })
+    if (arcRef.current) gsap.to(arcRef.current, { fill: tint, duration: 0.85, ease: "power2.inOut", overwrite: "auto" })
+
     shown.current = to
   }, [index, n, dishes])
 
-  useEffect(() => () => { tlRef.current?.kill() }, [])
+  useEffect(() => () => {
+    orbits.current.forEach((el) => el && gsap.killTweensOf(el))
+    heads.current.forEach((el) => el && gsap.killTweensOf(el))
+    bodies.current.forEach((el) => el && gsap.killTweensOf(el))
+  }, [])
 
   const select = (next: number, dir: 1 | -1) => {
     if (next === indexRef.current) return
@@ -506,7 +552,7 @@ export function DishOrbitCarousel({
         <div className="dsh-plates" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipe.current = null)}>
           {dishes.map((d, i) => (
             <div key={i} ref={(el) => { orbits.current[i] = el }} className="dsh-orbit" aria-hidden={i !== index}>
-              <img src={d.image} alt={d.alt ?? d.title + " " + d.subtitle} width={245} height={245} draggable={false} />
+              <img src={d.image} alt={d.alt ?? d.title + " " + d.subtitle} width={300} height={200} draggable={false} />
             </div>
           ))}
         </div>
@@ -516,8 +562,8 @@ export function DishOrbitCarousel({
             <div key={i} ref={(el) => { heads.current[i] = el }} className="dsh-hd" aria-hidden={i !== index}>
               <p className="dsh-eye">{d.eyebrow ?? "#" + (i + 1) + " Agenda LSE"}</p>
               <h2 style={{ margin: 0, font: "inherit" }}>
-                <span className="dsh-t1" style={{ fontSize: fitSize(d.title.length, 44, 295, 0.62) + "px" }}>{d.title}</span>
-                <span className="dsh-t2" style={{ fontSize: fitSize(d.subtitle.length, 50, 295, 0.68) + "px" }}>{d.subtitle}</span>
+                <span className="dsh-t1" style={{ fontSize: fitSize(d.title.length, 40, 274, 0.62) + "px" }}>{d.title}</span>
+                <span className="dsh-t2" style={{ fontSize: fitSize(d.subtitle.length, 46, 274, 0.68) + "px" }}>{d.subtitle}</span>
               </h2>
             </div>
           ))}
@@ -583,7 +629,7 @@ export function DishOrbitCarousel({
               {dishes.map((d, i) => (
                 <div key={i} className="dsh-th">
                   <button type="button" className="dsh-btn" aria-current={i === index ? "true" : undefined} onClick={() => go(i)}>
-                    <img src={d.image} alt="" width={56} height={56} draggable={false} />
+                    <img src={d.image} alt="" width={72} height={48} draggable={false} />
                     <span>{d.label ?? d.title + " " + d.subtitle}</span>
                   </button>
                 </div>
