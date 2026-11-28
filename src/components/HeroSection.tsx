@@ -33,8 +33,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       hint={false}
     >
       {/* Outer Frame (#EFDFBB Dutch White slim bezel around the rounded hero canvas) */}
-      <div className="h-screen w-full bg-[#EFDFBB] p-1.5 sm:p-2">
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[20px] sm:rounded-[26px] bg-[#1A080B]">
+      <div className="h-screen w-full bg-[#EFDFBB] p-1 sm:p-[5px]">
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[16px] sm:rounded-[20px] bg-[#1A080B]">
           {/* =============================================================
               BACKGROUND PHOTO (Foto Bersama Asisten Lab)
              ============================================================= */}
