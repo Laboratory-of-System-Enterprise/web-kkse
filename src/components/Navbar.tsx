@@ -21,22 +21,35 @@ export default function Navbar() {
     const handleScroll = () => {
       const vh = window.innerHeight || 800;
       const y = window.scrollY;
-      // The sticky hero track is 280vh tall (180vh of scroll distance).
-      // Zoom finishes around 0.55 * 180vh = ~1.0 * vh.
-      if (y < vh * 0.88) {
+      // HeroSection track is 260vh tall (160vh of scroll distance).
+      // Zoom completes around 0.54 * 160vh = ~0.86 * vh.
+      if (y < vh * 0.82) {
         setNavStage("hidden");
-      } else if (y < vh * 1.85) {
+      } else if (y < vh * 1.65) {
         setNavStage("hero");
       } else {
         setNavStage("solid");
       }
     };
+    const onHeroProgress = (e: Event) => {
+      const p = (e as CustomEvent<number>).detail;
+      const vh = window.innerHeight || 800;
+      if (window.scrollY >= vh * 1.65) {
+        setNavStage("solid");
+      } else if (p < 0.52) {
+        setNavStage("hidden");
+      } else {
+        setNavStage("hero");
+      }
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
+    window.addEventListener("lse-hero-progress", onHeroProgress as EventListener);
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("lse-hero-progress", onHeroProgress as EventListener);
     };
   }, []);
 
