@@ -396,8 +396,8 @@ export default function TigerTearReveal({
   const crackReach = s.crack * 620
   const crack = line.filter(([x]) => Math.abs(x - CX) <= crackReach)
 
-  // Subtle camera zoom-in on the revealed section behind the tear (0.94 -> 1.0)
-  const enterScale = 0.94 + 0.06 * s.enter
+  // Subtle camera zoom-in on the revealed section behind the tear (0.96 -> 1.0, reaching 1.0 well before tear finishes)
+  const enterScale = 0.96 + 0.04 * smooth(0.18, 0.82, pState)
 
   const sheet = (
     <>
