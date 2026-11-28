@@ -1354,7 +1354,7 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
                 draggable={false}
                 decoding="async"
                 onError={() => setFailed(true)}
-                className="relative z-10 size-full select-none object-cover"
+                className="absolute inset-0 z-10 size-full select-none object-cover"
               />
             )}
           </div>
