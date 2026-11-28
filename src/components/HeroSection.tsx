@@ -153,33 +153,9 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           </div>
 
           {/* =============================================================
-              CLEAN MINIMAL BOTTOM BAR (Doesn't Obstruct Group Photo)
+              CLEAN MINIMAL BOTTOM BAR
              ============================================================= */}
-          <div className="relative z-20 flex flex-col gap-5 px-6 pb-6 sm:px-10 sm:pb-8 md:flex-row md:items-end md:justify-between">
-            {/* Bottom-Left: Minimalist Metric & Location */}
-            <div className="flex items-end gap-8 text-left">
-              <div>
-                <p className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-none">
-                  B.304
-                </p>
-                <p className="mt-1.5 text-xs text-white/70">
-                  Gedung Sistem Informasi · Unand
-                </p>
-              </div>
-
-              <div className="hidden sm:block h-8 w-px bg-white/20" />
-
-              <div className="hidden sm:block">
-                <p className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-none">
-                  4 Klaster
-                </p>
-                <p className="mt-1.5 text-xs text-white/70">
-                  TOGAF · SAP S/4HANA · Celonis · BPMN
-                </p>
-              </div>
-            </div>
-
-            {/* Bottom-Right: Single Sleek Glass Action Bar */}
+          <div className="relative z-20 flex items-end justify-end px-6 pb-6 sm:px-10 sm:pb-8">
             <div className="flex items-center gap-2.5">
               <a
                 href="#tentang-lab"
