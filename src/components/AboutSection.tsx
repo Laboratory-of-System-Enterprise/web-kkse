@@ -61,7 +61,7 @@ export default function AboutSection() {
         </div>
 
         {/* Lab Uniform / Jacket Philosophy Callout */}
-        <div className="mb-16 p-8 rounded-3xl bg-[#722F37] text-[#EFDFBB] border border-[#722F37] shadow-xl relative overflow-hidden">
+        <div className="p-8 rounded-3xl bg-[#722F37] text-[#EFDFBB] border border-[#722F37] shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
           <div className="flex flex-col lg:flex-row items-center gap-8 relative z-10">
             <div className="w-24 h-24 rounded-2xl bg-[#FAF5EA] border border-[#EFDFBB]/40 flex items-center justify-center shrink-0 shadow-lg p-3">
@@ -73,55 +73,15 @@ export default function AboutSection() {
             </div>
             <div className="space-y-3 flex-1 text-center lg:text-left">
               <div className="inline-block px-3 py-1 rounded-md bg-white/20 border border-white/30 text-xs font-semibold text-[#EFDFBB]">
-                FILOSOFI IDENTITAS & SERAGAM RESMI
+                FILOSOFI IDENTITAS RESMI
               </div>
               <h3 className="text-2xl font-bold text-[#EFDFBB]">
-                Jas Laboratorium System Enterprise: Simbol Kepemimpinan & Keteguhan
+                Identitas Laboratory of System Enterprise: Integritas &amp; Kolaborasi
               </h3>
               <p className="text-sm sm:text-base text-[#EFDFBB]/90 leading-relaxed">
-                Jas resmi asisten laboratorium mengusung palet warna kehormatan: 
-                <strong className="text-white"> Deep Wine (#722F37)</strong> melambangkan integritas, keberanian intelektual, dan keteguhan analisis dalam menghadapi kompleksitas data enterprise; 
-                aksen <strong className="text-white">Dutch White (#EFDFBB)</strong> merefleksikan transparansi, keterbukaan kolaborasi ilmiah, dan fondasi kokoh arsitektur sistem.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Infrastructure Specs */}
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold text-[#722F37] text-center mb-8">
-            Infrastruktur Komputasi & Lingkungan Riset
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-6 rounded-2xl bg-white/70 border border-[#722F37]/20 hover:border-[#722F37]/50 transition-colors shadow-sm">
-              <Server className="w-8 h-8 text-[#722F37] mb-4" />
-              <h4 className="font-bold text-[#722F37] mb-2">On-Premises Hypervisor</h4>
-              <p className="text-xs sm:text-sm text-[#722F37]/80">
-                Dual Intel Xeon Silver Cluster dengan 128GB ECC RAM dan NVMe Storage menjalankan Proxmox VE untuk sandbox ERP & DB mahasiswa.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/70 border border-[#722F37]/20 hover:border-[#722F37]/50 transition-colors shadow-sm">
-              <Database className="w-8 h-8 text-[#722F37] mb-4" />
-              <h4 className="font-bold text-[#722F37] mb-2">Enterprise DBMS Stack</h4>
-              <p className="text-xs sm:text-sm text-[#722F37]/80">
-                PostgreSQL Enterprise Cluster, Redis cache, dan Google Cloud BigQuery sandbox untuk analisis dimensional data transaksional.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/70 border border-[#722F37]/20 hover:border-[#722F37]/50 transition-colors shadow-sm">
-              <Network className="w-8 h-8 text-[#722F37] mb-4" />
-              <h4 className="font-bold text-[#722F37] mb-2">Gigabit Isolated VLAN</h4>
-              <p className="text-xs sm:text-sm text-[#722F37]/80">
-                Jaringan internal berkecepatan 10 Gbps dengan segmentasi VLAN terisolasi khusus simulasi serangan dan throughput stress-test ERP.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white/70 border border-[#722F37]/20 hover:border-[#722F37]/50 transition-colors shadow-sm">
-              <ShieldCheck className="w-8 h-8 text-[#722F37] mb-4" />
-              <h4 className="font-bold text-[#722F37] mb-2">License Academic Tier</h4>
-              <p className="text-xs sm:text-sm text-[#722F37]/80">
-                Akses lisensi pendidikan resmi SAP University Alliances, Celonis Academic Alliance, Camunda, dan ArchiMate Toolset.
+                Identitas resmi laboratorium mengusung palet warna kehormatan:
+                <strong className="text-white"> Deep Wine (#722F37)</strong> melambangkan integritas, keteguhan analisis, dan profesionalisme dalam merancang sistem enterprise;
+                aksen <strong className="text-white">Dutch White (#EFDFBB)</strong> merefleksikan keterbukaan kolaborasi akademik dan fondasi arsitektur sistem yang bersih.
               </p>
             </div>
           </div>
