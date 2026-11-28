@@ -14,13 +14,30 @@ const navLinks = [
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [isScrolled, setIsScrolled] = React.useState(false);
+  // navStage: "hidden" (during initial knockout text & zoom), "hero" (over the revealed image section 1), "solid" (on subsequent sections)
+  const [navStage, setNavStage] = React.useState<"hidden" | "hero" | "solid">("hidden");
 
   React.useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 16);
+    const handleScroll = () => {
+      const vh = window.innerHeight || 800;
+      const y = window.scrollY;
+      // The sticky hero track is 280vh tall (180vh of scroll distance).
+      // Zoom finishes around 0.55 * 180vh = ~1.0 * vh.
+      if (y < vh * 0.88) {
+        setNavStage("hidden");
+      } else if (y < vh * 1.85) {
+        setNavStage("hero");
+      } else {
+        setNavStage("solid");
+      }
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -34,20 +51,27 @@ export default function Navbar() {
     }
   };
 
+  const isHeroOverlay = navStage === "hero";
+  const isHidden = navStage === "hidden";
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-[#EFDFBB]/95 backdrop-blur-md border-b border-[#722F37]/15 py-3.5"
-          : "bg-transparent py-6"
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        isHidden
+          ? "opacity-0 -translate-y-6 pointer-events-none"
+          : isHeroOverlay
+          ? "opacity-100 translate-y-0 bg-[#2A0E12]/35 backdrop-blur-md border-b border-[#EFDFBB]/15 py-4"
+          : "opacity-100 translate-y-0 bg-[#EFDFBB]/95 backdrop-blur-md border-b border-[#722F37]/15 py-3.5 shadow-sm"
       }`}
     >
       <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
-        {/* Left Brand: Striped Circle Emblem + Condensed Uppercase Name (matches VOICES UNITED) */}
+        {/* Left Brand: Striped Circle Emblem + Condensed Uppercase Name */}
         <a href="#" className="flex shrink-0 items-center gap-3 group">
           <svg
             viewBox="0 0 32 32"
-            className="size-7 text-[#722F37] transition-transform duration-300 group-hover:scale-105"
+            className={`size-7 transition-transform duration-300 group-hover:scale-105 ${
+              isHeroOverlay ? "text-[#EFDFBB]" : "text-[#722F37]"
+            }`}
             fill="currentColor"
           >
             <rect x="4" y="10" width="2.2" height="12" rx="1.1" />
@@ -58,7 +82,9 @@ export default function Navbar() {
             <rect x="24" y="10" width="2.2" height="12" rx="1.1" />
           </svg>
           <span
-            className="text-base sm:text-lg uppercase tracking-[0.03em] text-[#722F37] leading-none"
+            className={`text-base sm:text-lg uppercase tracking-[0.03em] leading-none transition-colors ${
+              isHeroOverlay ? "text-[#EFDFBB]" : "text-[#722F37]"
+            }`}
             style={{ fontFamily: "'Anton', Impact, sans-serif" }}
           >
             Laboratory of System Enterprise
@@ -72,7 +98,11 @@ export default function Navbar() {
               key={link.name}
               href={link.href}
               onClick={(e) => handleScrollTo(e, link.href)}
-              className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.08em] text-[#722F37]/85 transition-colors hover:text-[#722F37]"
+              className={`whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.08em] transition-colors ${
+                isHeroOverlay
+                  ? "text-[#EFDFBB]/85 hover:text-white"
+                  : "text-[#722F37]/85 hover:text-[#722F37]"
+              }`}
             >
               {link.name}
             </a>
@@ -84,7 +114,11 @@ export default function Navbar() {
           <button
             type="button"
             aria-label="Bahasa Indonesia"
-            className="inline-flex items-center gap-1 text-[#722F37]/85 hover:text-[#722F37] transition-colors"
+            className={`inline-flex items-center gap-1 transition-colors ${
+              isHeroOverlay
+                ? "text-[#EFDFBB]/85 hover:text-white"
+                : "text-[#722F37]/85 hover:text-[#722F37]"
+            }`}
           >
             <Globe className="size-4" strokeWidth={1.8} />
             <ChevronDown className="size-3.5" strokeWidth={2} />
@@ -93,7 +127,11 @@ export default function Navbar() {
           <a
             href="#kontak"
             onClick={(e) => handleScrollTo(e, "#kontak")}
-            className="inline-flex items-center justify-center rounded-full border border-[#722F37] px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#722F37] transition-all hover:bg-[#722F37] hover:text-[#FAF5EA]"
+            className={`inline-flex items-center justify-center rounded-full px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] transition-all ${
+              isHeroOverlay
+                ? "border border-[#EFDFBB] text-[#EFDFBB] hover:bg-[#EFDFBB] hover:text-[#722F37]"
+                : "border border-[#722F37] text-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
+            }`}
           >
             Hubungi Lab
           </a>
@@ -102,7 +140,11 @@ export default function Navbar() {
         {/* Mobile menu button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="rounded-full border border-[#722F37]/30 p-2.5 text-[#722F37] lg:hidden"
+          className={`rounded-full p-2.5 lg:hidden ${
+            isHeroOverlay
+              ? "border border-[#EFDFBB]/40 text-[#EFDFBB]"
+              : "border border-[#722F37]/30 text-[#722F37]"
+          }`}
           aria-label="Toggle navigation menu"
         >
           {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
