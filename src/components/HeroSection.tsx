@@ -152,36 +152,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
             </p>
           </div>
 
-          {/* =============================================================
-              CLEAN MINIMAL BOTTOM BAR
-             ============================================================= */}
-          <div className="relative z-20 flex items-end justify-end px-6 pb-6 sm:px-10 sm:pb-8">
-            <div className="flex items-center gap-2.5">
-              <a
-                href="#tentang-lab"
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (onExploreClick) onExploreClick();
-                  else scrollTo("tentang-lab");
-                }}
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#EFDFBB] px-6 py-3 text-xs font-bold text-[#722F37] transition-all hover:bg-white"
-              >
-                <span>Jelajahi Profil</span>
-                <ArrowDown className="size-3.5" />
-              </a>
-
-              <a
-                href="#kegiatan-lab"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo("kegiatan-lab");
-                }}
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-6 py-3 text-xs font-semibold text-white backdrop-blur-md transition-all hover:border-white/50 hover:bg-white/15"
-              >
-                <span>Agenda &amp; Kegiatan</span>
-              </a>
-            </div>
-          </div>
+          {/* Bottom spacer to keep center headline balanced vertically */}
+          <div className="h-10 shrink-0" aria-hidden="true" />
         </div>
       </div>
     </TigerTearReveal>
