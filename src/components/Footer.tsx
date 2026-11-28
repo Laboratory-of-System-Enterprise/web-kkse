@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Cpu, ArrowUp, Github, Instagram, Linkedin, Globe, Shield } from "lucide-react";
+import { ArrowUp, Mail, Github, Instagram, Linkedin } from "lucide-react";
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -9,146 +9,155 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#FAF5EA] border-t-2 border-[#722F37]/20 text-[#722F37] text-xs pt-16 pb-12 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#722F37]/15">
-          {/* Col 1 & 2: Brand & Identity */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-white/90 border border-[#722F37]/20 flex items-center justify-center p-1.5 shadow-sm">
+    <footer
+      id="footer"
+      className="relative z-10 flex flex-col overflow-hidden bg-[#722F37] pt-24 text-[#FAF5EA] sm:pt-24 md:pt-20"
+    >
+      {/* Top Grid Content */}
+      <div className="relative z-10 w-full px-6 lg:px-12">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-6">
+          {/* Brand Summary (Left 3 cols on lg) */}
+          <div className="col-span-2 lg:col-span-3">
+            <a
+              href="#tentang-lab"
+              className="mb-5 inline-flex items-center gap-3 text-[#FAF5EA] transition-opacity hover:opacity-90"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF5EA] p-1">
                 <img
                   src="/images/lse-logo.png"
-                  alt="Logo Laboratory of System Enterprise"
-                  className="w-full h-full object-contain"
+                  alt="Logo LSE"
+                  className="h-full w-full object-contain"
                 />
-              </div>
-              <div>
-                <span className="font-bold text-sm tracking-tight text-[#722F37] block">
-                  LABORATORY OF SYSTEM ENTERPRISE
-                </span>
-                <span className="text-[11px] text-[#722F37]/75 tracking-wide font-medium">
-                  Sistem Informasi • FTI • Universitas Andalas
-                </span>
-              </div>
-            </div>
-
-            <p className="text-xs text-[#722F37]/85 leading-relaxed pr-4">
-              Laboratorium riset dan pendidikan terkemuka dalam bidang Arsitektur Enterprise, Rekayasa Solusi ERP, Pemodelan BPMN 2.0, serta Process Mining transaksional enterprise.
-            </p>
-
-            {/* Brand Color Tribute Indicator */}
-            <div className="pt-2">
-              <span className="text-[10px] uppercase tracking-wider text-[#722F37]/70 font-bold block mb-2">
-                Palet Identitas Resmi LSE:
               </span>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-white border border-[#722F37]/20 shadow-xs">
-                  <span className="w-3 h-3 rounded-full bg-[#EFDFBB] border border-[#722F37]/30" />
-                  <span className="text-[10px] font-mono font-bold text-[#722F37]">Dutch White (#EFDFBB)</span>
-                </div>
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-white border border-[#722F37]/20 shadow-xs">
-                  <span className="w-3 h-3 rounded-full bg-[#722F37]" />
-                  <span className="text-[10px] font-mono font-bold text-[#722F37]">Wine (#722F37)</span>
-                </div>
-              </div>
-            </div>
+              <h3 className="text-[14px] font-bold tracking-tight text-[#FAF5EA]">
+                Laboratory of System Enterprise
+              </h3>
+            </a>
+            <p className="max-w-[300px] text-[13px] font-medium leading-relaxed text-[#EFDFBB]/85">
+              Laboratorium riset dan praktikum Departemen Sistem Informasi FTI Universitas Andalas
+              yang berfokus pada Enterprise Architecture, Sistem ERP, dan Manajemen Proses Bisnis.
+            </p>
           </div>
 
-          {/* Col 3: Navigation */}
-          <div className="space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-[#722F37]">
-              Navigasi Cepat
-            </h4>
-            <ul className="space-y-2">
-              <li><a href="#tentang-lab" className="hover:text-[#582229] hover:underline transition-colors">Tentang Laboratorium</a></li>
-              <li><a href="#riset-klaster" className="hover:text-[#582229] hover:underline transition-colors">Klaster Keilmuan</a></li>
-              <li><a href="#kegiatan-lab" className="hover:text-[#582229] hover:underline transition-colors">Agenda & Kegiatan</a></li>
-              <li><a href="#modul-praktikum" className="hover:text-[#582229] hover:underline transition-colors">Modul & Silabus Praktikum</a></li>
-              <li><a href="#tim-asisten" className="hover:text-[#582229] hover:underline transition-colors">Tim Asisten & Alumni</a></li>
+          {/* Column 4: Praktikum & Eksplorasi */}
+          <div>
+            <h3 className="mb-5 text-[14px] font-bold text-[#FAF5EA]">Praktikum</h3>
+            <ul className="space-y-3">
+              <li>
+                <a
+                  href="#modul-praktikum"
+                  className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
+                >
+                  Enterprise Resource Planning
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#modul-praktikum"
+                  className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
+                >
+                  Manajemen Proses Bisnis
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#kegiatan-lab"
+                  className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
+                >
+                  Kegiatan Laboratorium
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#tim-asisten"
+                  className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
+                >
+                  Tim Asisten
+                </a>
+              </li>
             </ul>
           </div>
 
-          {/* Col 4: Praktikum yang Diampu */}
-          <div className="space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-[#722F37]">
-              Praktikum yang Diampu
-            </h4>
-            <ul className="space-y-2 text-xs">
-              <li className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-[#722F37] shrink-0" />
-                <a href="#modul-praktikum" className="font-medium hover:underline">
-                  Enterprise Resource Planning (ERP)
-                </a>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-[#722F37] shrink-0" />
-                <a href="#modul-praktikum" className="font-medium hover:underline">
-                  Manajemen Proses Bisnis (MPB)
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 5: Kemitraan & Kolaborasi */}
-          <div className="space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-[#722F37]">
-              Peluang Kemitraan
-            </h4>
-            <div className="p-4 rounded-xl bg-white/80 border border-[#722F37]/20 space-y-2.5 shadow-xs">
-              <p className="text-[11px] text-[#722F37]/85 leading-relaxed">
-                Terbuka untuk kolaborasi workshop, studi kasus, maupun kunjungan akademik bersama LSE.
-              </p>
+          {/* Column 5: Kontak & Kemitraan */}
+          <div>
+            <h3 className="mb-5 text-[14px] font-bold text-[#FAF5EA]">Kontak</h3>
+            <div className="space-y-3">
               <a
                 href="#kontak"
-                className="inline-block rounded-lg bg-[#722F37] px-3 py-1.5 text-[11px] font-bold text-[#FAF5EA] hover:bg-[#582229] transition-colors"
+                className="inline-flex items-center gap-2 text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
+                aria-label="Ajukan Kemitraan dan Kontak"
               >
-                Ajukan Kemitraan →
+                <Mail className="h-4 w-4 shrink-0" />
+                <span>Ajukan Kemitraan</span>
               </a>
+              <p className="text-[12px] leading-relaxed text-[#EFDFBB]/70">
+                Ruang B.304, Gedung FTI Universitas Andalas
+              </p>
             </div>
+          </div>
 
-            <div className="pt-2 flex items-center gap-3">
-              <a
-                href="https://github.com/Laboratory-of-System-Enterprise/web-kkse"
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-lg bg-white border border-[#722F37]/20 hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#EFDFBB] flex items-center justify-center text-[#722F37] transition-all shadow-xs"
-                aria-label="GitHub Repository"
-              >
-                <Github className="w-4 h-4" />
-              </a>
+          {/* Column 6: Ikuti Kami */}
+          <div>
+            <h3 className="mb-5 text-[14px] font-bold text-[#FAF5EA]">Ikuti Kami</h3>
+            <div className="flex items-center gap-4">
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-lg bg-white border border-[#722F37]/20 hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#EFDFBB] flex items-center justify-center text-[#722F37] transition-all shadow-xs"
                 aria-label="Instagram"
+                className="text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
               >
-                <Instagram className="w-4 h-4" />
+                <Instagram className="h-5 w-5" />
+              </a>
+              <a
+                href="https://github.com/Laboratory-of-System-Enterprise/web-kkse"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                className="text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
+              >
+                <Github className="h-5 w-5" />
               </a>
               <a
                 href="https://linkedin.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-lg bg-white border border-[#722F37]/20 hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#EFDFBB] flex items-center justify-center text-[#722F37] transition-all shadow-xs"
                 aria-label="LinkedIn"
+                className="text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
               >
-                <Linkedin className="w-4 h-4" />
+                <Linkedin className="h-5 w-5" />
               </a>
-              <button
-                onClick={scrollToTop}
-                className="ml-auto p-2 rounded-lg bg-[#722F37] hover:bg-[#582229] text-[#EFDFBB] transition-colors shadow-sm"
-                aria-label="Scroll to top"
-              >
-                <ArrowUp className="w-4 h-4" />
-              </button>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#722F37]/75 font-medium">
-          <p>© {new Date().getFullYear()} Laboratory of System Enterprise (LSE). Seluruh Hak Cipta Dilindungi.</p>
-          <p>Departemen Sistem Informasi • Fakultas Teknologi Informasi • Universitas Andalas</p>
+      {/* Giant Gradient Fade Wordmark */}
+      <div className="pointer-events-none mt-12 flex w-full select-none justify-center overflow-hidden px-4 pb-2 md:mt-16">
+        <h2 className="whitespace-nowrap bg-gradient-to-b from-[#EFDFBB]/25 to-transparent bg-clip-text pb-2 text-[11vw] font-bold leading-[0.95] tracking-tight text-transparent">
+          System Enterprise
+        </h2>
+      </div>
+
+      {/* Bottom Legal / Academic Attribution Bar */}
+      <div className="relative z-10 mt-6 w-full px-6 pb-6 pt-6 md:px-12 md:pb-8 md:pt-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
+          <p className="text-[13px] font-medium text-[#EFDFBB]/85">
+            © {new Date().getFullYear()} Laboratory of System Enterprise. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-6 text-[13px] font-medium text-[#EFDFBB]/85">
+            <span>Departemen Sistem Informasi</span>
+            <span>FTI • Universitas Andalas</span>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-1.5 text-[#EFDFBB] transition-colors hover:text-[#FAF5EA]"
+              aria-label="Kembali ke atas"
+            >
+              <span>Kembali ke atas</span>
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>
