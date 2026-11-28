@@ -19,7 +19,6 @@ const lseActivities: PictureRailItem[] = [
     frame: "oak",
     mat: true,
     drop: -0.02,
-    tag: "Agenda #01",
     details: [
       "Pendampingan praktikum mahasiswa Sistem Informasi dalam konfigurasi modul ERP serta pemodelan dan analisis Manajemen Proses Bisnis.",
       "Praktikum ERP & MPB · BPMN 2.0",
@@ -37,7 +36,6 @@ const lseActivities: PictureRailItem[] = [
     frame: "black",
     mat: false,
     drop: 0.08,
-    tag: "Agenda #02",
     details: [
       "Pembekalan teknis, penyamaan standar materi praktikum, serta penguatan kapasitas keilmuan sistem enterprise bagi seluruh asisten.",
       "Standardisasi Modul · Peer Teaching",
@@ -47,7 +45,7 @@ const lseActivities: PictureRailItem[] = [
   {
     id: "workshop-kajian",
     title: "Workshop & Kajian Sistem Enterprise",
-    artist: "Divisi Riset & Edukasi · Gedung FTI",
+    artist: "Divisi Riset & Edukasi",
     year: "Edukasi Terbuka",
     image:
       "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
@@ -55,11 +53,10 @@ const lseActivities: PictureRailItem[] = [
     frame: "white",
     mat: true,
     drop: -0.01,
-    tag: "Agenda #03",
     details: [
       "Pelatihan tematik, seminar praktis, dan diskusi keilmuan mengenai arsitektur sistem informasi dan proses bisnis bagi mahasiswa.",
       "Enterprise Architecture · Integrasi ERP",
-      "Gedung FTI · Universitas Andalas",
+      "Sistem Informasi · Universitas Andalas",
     ],
   },
   {
@@ -73,7 +70,6 @@ const lseActivities: PictureRailItem[] = [
     frame: "oak",
     mat: false,
     drop: 0.09,
-    tag: "Agenda #04",
     details: [
       "Agenda kunjungan dan diskusi bersama laboratorium atau himpunan lain untuk bertukar wawasan tata kelola lab dan praktik sistem informasi.",
       "Kunjungan Akademik · Sharing Kurikulum",
@@ -91,7 +87,6 @@ const lseActivities: PictureRailItem[] = [
     frame: "black",
     mat: true,
     drop: 0.02,
-    tag: "Agenda #05",
     details: [
       "Pengukuhan anggota baru korps asisten laboratorium, penyematan jas dinas LSE, dan serah terima amanah kepengurusan setiap periode.",
       "Pengukuhan Asisten · Jas Dinas LSE",
