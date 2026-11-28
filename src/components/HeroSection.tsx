@@ -94,16 +94,14 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                     if (onExploreClick) onExploreClick();
                     else scrollTo("tentang-lab");
                   }}
-                  className="relative z-10 -mt-1 flex flex-col items-center gap-0.5"
+                  aria-label="Laboratory of System Enterprise"
+                  className="relative z-10 -mt-1 flex items-center justify-center transition-transform duration-300 hover:scale-105"
                 >
                   <img
                     src="/images/lse-logo.png"
                     alt="Logo LSE"
-                    className="size-6 sm:size-7 object-contain"
+                    className="size-9 sm:size-10 object-contain"
                   />
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#722F37]">
-                    LSE · UNAND
-                  </span>
                 </a>
               </div>
             </div>
