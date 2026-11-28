@@ -6,7 +6,6 @@ import AboutSection from "@/components/AboutSection";
 import ResearchTracks from "@/components/ResearchTracks";
 import ActivitiesSection from "@/components/ActivitiesSection";
 import PracticumModules from "@/components/PracticumModules";
-import ProjectShowcase from "@/components/ProjectShowcase";
 import AssistantTeam from "@/components/AssistantTeam";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
@@ -30,7 +29,6 @@ export default function Home() {
         <ResearchTracks />
         <ActivitiesSection />
         <PracticumModules />
-        <ProjectShowcase />
         <AssistantTeam />
         <ContactSection />
       </main>
