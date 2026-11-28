@@ -157,7 +157,7 @@ const CSS =
   ".jsc-meta svg{width:1.1em;height:1.1em}" +
   ".jsc-stage{position:relative;margin-top:clamp(16px,2cqi,36px);touch-action:pan-y;cursor:grab}" +
   ".jsc-stage[data-drag]{cursor:grabbing}" +
-  ".jsc-floor{position:absolute;left:50%;top:50%;width:calc(var(--jsc-w) * 1.5);height:calc(var(--jsc-h) * .56);transform:translate(-50%,calc(var(--jsc-h) * .22));" +
+  ".jsc-floor{position:absolute;left:50%;top:50%;width:calc(var(--jsc-w) * 1.22);height:calc(var(--jsc-h) * .5);transform:translate(-50%,calc(var(--jsc-h) * .24));" +
   "background:#582229;opacity:.22;filter:blur(calc(var(--jsc-w) * .035));border-radius:calc(var(--jsc-w) * .04);pointer-events:none}" +
   ".jsc-view{position:absolute;inset:0;perspective:calc(var(--jsc-w) * 2.3);perspective-origin:50% 46%}" +
   ".jsc-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}" +

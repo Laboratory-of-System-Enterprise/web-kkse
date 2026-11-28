@@ -123,7 +123,8 @@ export default function ActivitiesSection() {
         title="Kegiatan & Dokumentasi LSE"
         meta="5 Agenda Utama · Geser atau klik halaman"
         height="100svh"
-        autoPlay={3800}
+        initialIndex={2}
+        autoPlay={4000}
         showAppChrome={false}
       />
     </section>
