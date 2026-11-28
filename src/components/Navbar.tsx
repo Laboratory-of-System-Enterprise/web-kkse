@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { Menu, X, Phone, ArrowUpRight } from "lucide-react";
+import { Menu, X, Globe, ChevronDown } from "lucide-react";
 
 const navLinks = [
   { name: "Tentang Lab", href: "#tentang-lab" },
   { name: "Klaster Riset", href: "#riset-klaster" },
-  { name: "Kegiatan & Acara", href: "#kegiatan-lab" },
+  { name: "Kegiatan", href: "#kegiatan-lab" },
   { name: "Praktikum", href: "#modul-praktikum" },
   { name: "Tim Asisten", href: "#tim-asisten" },
+  { name: "Kontak", href: "#kontak" },
 ];
 
 export default function Navbar() {
@@ -37,60 +38,62 @@ export default function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-[#FAF5EA]/95 backdrop-blur-md border-b border-[#722F37]/12 py-3.5"
+          ? "bg-[#EFDFBB]/95 backdrop-blur-md border-b border-[#722F37]/15 py-3.5"
           : "bg-transparent py-6"
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-10">
-        {/* Left Brand Mark (matches HOPE RISE emblem + uppercase title) */}
+        {/* Left Brand: Striped Circle Emblem + Condensed Uppercase Name (matches VOICES UNITED) */}
         <a href="#" className="flex shrink-0 items-center gap-3 group">
           <svg
-            viewBox="0 0 36 36"
-            className="size-8 text-[#722F37] transition-transform duration-300 group-hover:scale-105"
-            fill="none"
+            viewBox="0 0 32 32"
+            className="size-7 text-[#722F37] transition-transform duration-300 group-hover:scale-105"
+            fill="currentColor"
           >
-            {/* Central oval core */}
-            <ellipse cx="18" cy="18" rx="5.2" ry="7.2" fill="currentColor" />
-            {/* Top & Bottom nodes */}
-            <circle cx="18" cy="6" r="2.6" fill="currentColor" />
-            <circle cx="18" cy="30" r="2.6" fill="currentColor" />
-            {/* Side rings */}
-            <ellipse cx="8.5" cy="18" rx="2.6" ry="4.5" stroke="currentColor" strokeWidth="2" />
-            <ellipse cx="27.5" cy="18" rx="2.6" ry="4.5" stroke="currentColor" strokeWidth="2" />
+            <rect x="4" y="10" width="2.2" height="12" rx="1.1" />
+            <rect x="8" y="6" width="2.2" height="20" rx="1.1" />
+            <rect x="12" y="4" width="2.2" height="24" rx="1.1" />
+            <rect x="16" y="4" width="2.2" height="24" rx="1.1" />
+            <rect x="20" y="6" width="2.2" height="20" rx="1.1" />
+            <rect x="24" y="10" width="2.2" height="12" rx="1.1" />
           </svg>
-          <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#722F37]">
+          <span
+            className="text-base sm:text-lg uppercase tracking-[0.03em] text-[#722F37] leading-none"
+            style={{ fontFamily: "'Anton', Impact, sans-serif" }}
+          >
             Laboratory of System Enterprise
           </span>
         </a>
 
         {/* Center Uppercase Navigation Links */}
-        <nav className="hidden items-center gap-9 lg:flex">
+        <nav className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
               onClick={(e) => handleScrollTo(e, link.href)}
-              className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.13em] text-[#722F37]/80 transition-colors hover:text-[#722F37]"
+              className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.08em] text-[#722F37]/85 transition-colors hover:text-[#722F37]"
             >
               {link.name}
             </a>
           ))}
         </nav>
 
-        {/* Right Actions: Circular Phone Icon + Outline Pill CTA */}
-        <div className="hidden items-center gap-2.5 lg:flex">
-          <a
-            href="#kontak"
-            onClick={(e) => handleScrollTo(e, "#kontak")}
-            aria-label="Hubungi Laboratorium"
-            className="flex size-10 items-center justify-center rounded-full border border-[#722F37]/25 text-[#722F37] transition-colors hover:border-[#722F37] hover:bg-[#722F37]/5"
+        {/* Right Actions: Globe Selector + Outline Pill Button */}
+        <div className="hidden items-center gap-5 lg:flex">
+          <button
+            type="button"
+            aria-label="Bahasa Indonesia"
+            className="inline-flex items-center gap-1 text-[#722F37]/85 hover:text-[#722F37] transition-colors"
           >
-            <Phone className="size-4" />
-          </a>
+            <Globe className="size-4" strokeWidth={1.8} />
+            <ChevronDown className="size-3.5" strokeWidth={2} />
+          </button>
+
           <a
             href="#kontak"
             onClick={(e) => handleScrollTo(e, "#kontak")}
-            className="inline-flex items-center justify-center rounded-full border border-[#722F37]/25 px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#722F37] transition-all hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
+            className="inline-flex items-center justify-center rounded-full border border-[#722F37] px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#722F37] transition-all hover:bg-[#722F37] hover:text-[#FAF5EA]"
           >
             Hubungi Lab
           </a>
@@ -99,7 +102,7 @@ export default function Navbar() {
         {/* Mobile menu button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="rounded-full border border-[#722F37]/25 p-2.5 text-[#722F37] lg:hidden"
+          className="rounded-full border border-[#722F37]/30 p-2.5 text-[#722F37] lg:hidden"
           aria-label="Toggle navigation menu"
         >
           {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -108,32 +111,24 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="mt-3 space-y-1 border-t border-[#722F37]/15 bg-[#FAF5EA] px-6 pb-6 pt-4 lg:hidden">
+        <div className="mt-3 space-y-1 border-t border-[#722F37]/15 bg-[#EFDFBB] px-6 pb-6 pt-4 lg:hidden">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
               onClick={(e) => handleScrollTo(e, link.href)}
-              className="block rounded-lg px-3 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#722F37] hover:bg-[#722F37]/10"
+              className="block rounded-lg px-3 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-[#722F37] hover:bg-[#722F37]/10"
             >
               {link.name}
             </a>
           ))}
-          <div className="flex items-center gap-2 pt-3">
+          <div className="pt-3">
             <a
               href="#kontak"
               onClick={(e) => handleScrollTo(e, "#kontak")}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#722F37]/25 text-[#722F37]"
-            >
-              <Phone className="size-4" />
-            </a>
-            <a
-              href="#kontak"
-              onClick={(e) => handleScrollTo(e, "#kontak")}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#722F37] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FAF5EA]"
+              className="flex w-full items-center justify-center rounded-full border border-[#722F37] bg-[#722F37] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-[#FAF5EA]"
             >
               Hubungi Lab
-              <ArrowUpRight className="size-4" />
             </a>
           </div>
         </div>
