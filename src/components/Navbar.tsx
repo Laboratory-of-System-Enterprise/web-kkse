@@ -15,25 +15,17 @@ const navLinks = [
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   // navStage: "hidden" (during initial knockout text & zoom), "hero" (over the revealed image section 1), "solid" (on subsequent sections)
-  const [navStage, setNavStage] = React.useState<"hidden" | "hero" | "solid">("hidden");
+  const [navStage, setNavStage] = React.useState<"hidden" | "hero" | "solid">("solid");
 
   React.useEffect(() => {
     const handleScroll = () => {
-      const vh = window.innerHeight || 800;
-      const y = window.scrollY;
-      // Stay hidden during the initial TigerTearReveal poster & rip, then appear as solid Dutch White navbar
-      if (y < vh * 1.45) {
-        setNavStage("hidden");
-      } else {
-        setNavStage("solid");
-      }
+      // Navbar sits at z-50; the tearing paper poster sits at z-[60] above it and physically uncovers the Navbar as the top half rips upward!
+      setNavStage("solid");
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
     };
   }, []);
 

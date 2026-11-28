@@ -3,14 +3,12 @@
 import * as React from "react"
 
 /**
- * Enterprise Blueprint Tear Reveal:
- * The page starts as a clean editorial poster ("LABORATORY OF SYSTEM / ENTERPRISE").
- * Scroll, and a crack runs out from the middle of the word, the sheet tears
- * in two along it, and the halves pull apart. From behind the torn Dutch White
- * paper, an interactive Enterprise Architecture Blueprint (LSE Circuit Monogram
- * Core + TOGAF 10, SAP S/4HANA, Celonis Process Mining & BPMN 2.0 nodes) rises
- * into the gap and tracks your pointer with 3D parallax; click to trigger a
- * blueprint telemetry pulse. Scroll back up and the paper closes seamlessly.
+ * Paper Tear Portal Reveal:
+ * Starts as a clean full-screen poster ("LABORATORY OF SYSTEM / ENTERPRISE").
+ * As the user scrolls, a crack runs across the middle of the word and the
+ * Dutch White paper sheet tears in two, pulling all the way off the top and
+ * bottom of the viewport to physically uncover the website section and Navbar
+ * underneath, with a subtle forward zoom-in depth effect as you enter the tear.
  */
 
 export interface TigerTearRevealProps {
@@ -24,10 +22,6 @@ export interface TigerTearRevealProps {
   paper?: string
   /** Tagline colour. */
   taglineColor?: string
-  /** Primary blueprint accent / glow colour. */
-  eyeColor?: string
-  /** Blueprint deep background colour. */
-  furColor?: string
   /** Font stack for the word. It is stretched to a fixed width, so any bold face fits. */
   fontFamily?: string
   /** Height of the pinned stage. A definite length, never a percentage. */
@@ -40,12 +34,14 @@ export interface TigerTearRevealProps {
   hint?: boolean
   /** Extra root class names. */
   className?: string
+  /** The section content revealed behind the tearing paper sheet. */
+  children?: React.ReactNode
 }
 
 // #region tear
 export type Pt = [number, number]
 
-/** Seeded PRNG (mulberry32), so the tear and blueprint circuit nodes are deterministic. */
+/** Seeded PRNG (mulberry32), so the tear is deterministic. */
 export function rng(seed: number) {
   let a = seed >>> 0
   return () => {
@@ -64,13 +60,6 @@ export function smooth(a: number, b: number, x: number) {
   return t * t * (3 - 2 * t)
 }
 
-/** Overshoot ease: the blueprint nodes pop in and settle cleanly. */
-export function easeOutBack(t: number) {
-  const c = 1.70158
-  const u = clamp01(t) - 1
-  return 1 + (c + 1) * u * u * u + c * u * u
-}
-
 /** How far through the pinned scroll we are: 0 at the top, 1 when the stage lets go. */
 export function scrollProgress(top: number, height: number, viewport: number) {
   const range = height - viewport
@@ -78,14 +67,13 @@ export function scrollProgress(top: number, height: number, viewport: number) {
   return clamp01(-top / range)
 }
 
-/** One scroll value drives five beats. */
+/** One scroll value drives the crack, full-screen tear opening, and depth entry. */
 export function stages(p: number) {
   return {
-    crack: smooth(0.03, 0.2, p), // a crack runs out from the middle of the word
-    open: smooth(0.18, 0.62, p), // the sheet tears and the halves pull apart
-    rise: smooth(0.26, 0.74, p), // the blueprint core rises from behind
-    pop: smooth(0.54, 0.86, p), // nodes activate and lock onto pointer
-    shake: smooth(0.16, 0.22, p) * (1 - smooth(0.26, 0.36, p)), // the jolt of the rip
+    crack: smooth(0.02, 0.16, p), // a crack runs out from the middle of the word
+    open: smooth(0.14, 0.88, p), // the sheet tears and pulls completely off top & bottom
+    enter: smooth(0.14, 0.86, p), // the revealed section behind zooms gently forward (0.92 -> 1.0)
+    shake: smooth(0.12, 0.18, p) * (1 - smooth(0.22, 0.32, p)), // the jolt of the rip
   }
 }
 
@@ -93,7 +81,7 @@ export function stages(p: number) {
  * The tear, left to right across the whole sheet: a slight rising diagonal,
  * a slow wander, fine fibres and the odd big tooth. `x` always increases.
  */
-export function tearLine(seed = 11, from = -800, to = 1800, step = 9, cx = 500, cy = 318, angle = -7): Pt[] {
+export function tearLine(seed = 11, from = -1200, to = 2200, step = 9, cx = 500, cy = 318, angle = -6): Pt[] {
   const r = rng(seed)
   const slope = Math.tan((angle * Math.PI) / 180)
   const out: Pt[] = []
@@ -106,18 +94,23 @@ export function tearLine(seed = 11, from = -800, to = 1800, step = 9, cx = 500, 
   return out
 }
 
-/** Where each half goes as the tear opens. Both are still at open = 0. */
+/**
+ * Where each half goes as the tear opens.
+ * At open = 1, both halves pull completely past the top and bottom edges of any screen.
+ */
 export function pieceMotion(open: number) {
+  // Slight acceleration curve so it starts tearing intimately, then clears the viewport cleanly
+  const travel = open * (0.75 + 0.25 * open)
   return {
-    top: { dx: -10 * open, dy: -82 * open, rot: -2.6 * open },
-    bottom: { dx: 12 * open, dy: 78 * open, rot: 2.1 * open },
+    top: { dx: -24 * travel, dy: -560 * travel, rot: -3.2 * open },
+    bottom: { dx: 26 * travel, dy: 560 * travel, rot: 2.6 * open },
   }
 }
 
 /** Width of the white paper core exposed along a torn edge. */
 export function fibreWidths(n: number, open: number, seed = 5) {
   const r = rng(seed)
-  const k = Math.min(1, open * 4)
+  const k = Math.min(1, open * 5)
   return Array.from({ length: n }, (_, i) => k * (2.5 + 6 * (0.5 + 0.5 * Math.sin(i * 0.37 + seed)) * (0.6 + r() * 0.8)))
 }
 // #endregion
@@ -132,385 +125,6 @@ const FRAME = "36 44 928 468"
 
 const d = (pts: Pt[], close = true) =>
   "M" + pts.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L") + (close ? "Z" : "")
-
-/** Build deterministic CAD grid lines and circuit traces for the blueprint background. */
-function buildBlueprintGrid() {
-  let fineGrid = ""
-  let majorGrid = ""
-  for (let x = -900; x <= 900; x += 30) {
-    const line = `M${x} -360L${x} 360`
-    if (x % 120 === 0) majorGrid += line
-    else fineGrid += line
-  }
-  for (let y = -360; y <= 360; y += 30) {
-    const line = `M-900 ${y}L900 ${y}`
-    if (y % 120 === 0) majorGrid += line
-    else fineGrid += line
-  }
-
-  // Orthogonal PCB / Enterprise Data Bus traces radiating from the center core (0,0)
-  const buses = [
-    "M-620 -42 L-380 -42 L-350 -14 L-68 -14",
-    "M-620 -10 L-410 -10 L-385 12 L-68 12",
-    "M-620 28 L-340 28 L-310 0 L-68 0",
-    "M-580 58 L-240 58 L-205 26 L-68 26",
-    "M620 -42 L380 -42 L350 -14 L68 -14",
-    "M620 -10 L410 -10 L385 12 L68 12",
-    "M620 28 L340 28 L310 0 L68 0",
-    "M580 58 L240 58 L205 26 L68 26",
-    // Top & bottom architectural trunk lines
-    "M-460 -85 L-180 -85 L-145 -52 L145 -52 L180 -85 L460 -85",
-    "M-460 85 L-180 85 L-145 52 L145 52 L180 85 L460 85",
-  ].join(" ")
-
-  // Fine radial degree ticks for the central core compass
-  let ticks = ""
-  for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * Math.PI * 2
-    const r0 = i % 6 === 0 ? 58 : 61
-    const r1 = 66
-    ticks +=
-      "M" +
-      (Math.cos(a) * r0).toFixed(1) +
-      " " +
-      (Math.sin(a) * r0).toFixed(1) +
-      "L" +
-      (Math.cos(a) * r1).toFixed(1) +
-      " " +
-      (Math.sin(a) * r1).toFixed(1)
-  }
-
-  return { fineGrid, majorGrid, buses, ticks }
-}
-
-// ---------------------------------------------------------------- Enterprise Blueprint Interior
-
-const BlueprintCanvas = React.memo(function BlueprintCanvas({
-  id,
-  bg,
-}: {
-  id: string
-  bg: string
-}) {
-  const { fineGrid, majorGrid, buses } = React.useMemo(buildBlueprintGrid, [])
-  return (
-    <g>
-      {/* Deep Wine Blueprint Base */}
-      <rect x={-2600} y={-420} width={5200} height={840} fill={bg} />
-      <rect x={-2600} y={-420} width={5200} height={840} fill={"url(#" + id + "-shade)"} />
-      <rect x={-2600} y={-420} width={5200} height={840} fill={"url(#" + id + "-vignette)"} />
-
-      {/* CAD Engineering Grid */}
-      <path d={fineGrid} stroke="#EFDFBB" strokeWidth={0.6} strokeOpacity={0.07} />
-      <path d={majorGrid} stroke="#EFDFBB" strokeWidth={1} strokeOpacity={0.15} />
-
-      {/* Soft ambient glow behind the 3 main interactive hubs */}
-      <g filter={"url(#" + id + "-soft)"}>
-        <ellipse cx={0} cy={0} rx={110} ry={68} fill="#722F37" opacity={0.65} />
-        <ellipse cx={-165} cy={2} rx={85} ry={48} fill="#8C3C46" opacity={0.45} />
-        <ellipse cx={165} cy={-2} rx={85} ry={48} fill="#8C3C46" opacity={0.45} />
-      </g>
-
-      {/* Main Enterprise Data Bus Circuit Lines */}
-      <path d={buses} fill="none" stroke="#EFDFBB" strokeWidth={1.3} strokeOpacity={0.28} />
-      <path
-        d={buses}
-        fill="none"
-        stroke="#E8C988"
-        strokeWidth={1.8}
-        strokeDasharray="10 26"
-        strokeOpacity={0.65}
-      />
-
-      {/* Technical Blueprint Coordinates & Metadata Strips */}
-      <g
-        fill="#EFDFBB"
-        opacity={0.45}
-        style={{ font: '600 7.5px "JetBrains Mono", monospace', letterSpacing: "0.22em" }}
-      >
-        <text x={-390} y={-96}>
-          SYS.ARCH // TOGAF-10.ADM // B.D.A.T
-        </text>
-        <text x={165} y={-96}>
-          LAB.B304 // UNIVERSITAS ANDALAS
-        </text>
-        <text x={-390} y={106}>
-          NODE.01: SAP S/4HANA ERP CLUSTER
-        </text>
-        <text x={155} y={106}>
-          NODE.02: CELONIS EMS &amp; BPMN 2.0
-        </text>
-      </g>
-    </g>
-  )
-})
-
-function BlueprintInteractiveNodes({
-  id,
-  look,
-  pop,
-  pulse,
-  accent,
-}: {
-  id: string
-  look: Pt
-  pop: number
-  pulse: number
-  accent: string
-}) {
-  const { ticks } = React.useMemo(buildBlueprintGrid, [])
-  const px = look[0] * 14
-  const py = look[1] * 8
-  const scale = 0.88 + 0.12 * pop + pulse * 0.05
-
-  return (
-    <g>
-      {/* =========================================================
-          FAR LEFT SATELLITE NODE (-315, 4): TOGAF 10 ARCHITECTURE
-         ========================================================= */}
-      <g transform={`translate(${(-315 + px * 0.45).toFixed(2)} ${(4 + py * 0.45).toFixed(2)}) scale(${scale.toFixed(3)})`}>
-        <rect
-          x={-54}
-          y={-32}
-          width={108}
-          height={64}
-          rx={10}
-          fill="#1B090C"
-          fillOpacity={0.88}
-          stroke="#EFDFBB"
-          strokeWidth={1.4}
-          strokeOpacity={0.55}
-        />
-        {/* 4 BDAT Layer Diamonds */}
-        <g transform="translate(-32 0)" fill="none" stroke={accent} strokeWidth={1.5}>
-          <polygon points="0,-14 12,-7 0,0 -12,-7" fill="#722F37" fillOpacity={0.6} />
-          <polygon points="0,-5 12,2 0,9 -12,2" fill="#722F37" fillOpacity={0.4} />
-          <polygon points="0,4 12,11 0,18 -12,11" fill="#722F37" fillOpacity={0.25} />
-        </g>
-        <text
-          x={-8}
-          y={-8}
-          fill="#EFDFBB"
-          style={{ font: '800 10px "Plus Jakarta Sans", sans-serif', letterSpacing: "0.08em" }}
-        >
-          TOGAF 10
-        </text>
-        <text
-          x={-8}
-          y={5}
-          fill={accent}
-          style={{ font: '600 7.5px "JetBrains Mono", monospace', letterSpacing: "0.08em" }}
-        >
-          ARCHIMATE 3.2
-        </text>
-        <text
-          x={-8}
-          y={17}
-          fill="#EFDFBB"
-          opacity={0.65}
-          style={{ font: '500 6.5px "JetBrains Mono", monospace', letterSpacing: "0.06em" }}
-        >
-          B·D·A·T LAYER
-        </text>
-      </g>
-
-      {/* =========================================================
-          LEFT ORBITAL HUB (-156, 2): SAP S/4HANA & ODOO ERP
-         ========================================================= */}
-      <g transform={`translate(${(-156 + px * 0.85).toFixed(2)} ${(2 + py * 0.85).toFixed(2)}) scale(${scale.toFixed(3)})`}>
-        {/* Outer Ring */}
-        <circle r={48} fill="#160709" fillOpacity={0.92} stroke="#EFDFBB" strokeWidth={1.6} strokeOpacity={0.7} />
-        <circle
-          r={41}
-          fill="none"
-          stroke={accent}
-          strokeWidth={1.2}
-          strokeDasharray="16 8"
-          transform={`rotate(${(look[0] * 45).toFixed(1)})`}
-        />
-        {/* Inner Cursor-Tracking Module Core */}
-        <g transform={`translate(${(look[0] * 7).toFixed(2)} ${(look[1] * 5).toFixed(2)})`}>
-          <circle r={28} fill={"url(#" + id + "-node-grad)"} stroke="#EFDFBB" strokeWidth={1.2} strokeOpacity={0.85} />
-          {/* Connected ERP Hex/Nodes Icon */}
-          <circle cx={0} cy={-11} r={3} fill="#EFDFBB" />
-          <circle cx={-10} cy={6} r={3} fill="#EFDFBB" />
-          <circle cx={10} cy={6} r={3} fill="#EFDFBB" />
-          <path d="M0 -8 L-8 4 M0 -8 L8 4 M-7 6 L7 6" stroke="#EFDFBB" strokeWidth={1.4} />
-          <text
-            x={0}
-            y={20}
-            textAnchor="middle"
-            fill="#EFDFBB"
-            style={{ font: '800 7.5px "JetBrains Mono", monospace', letterSpacing: "0.08em" }}
-          >
-            SAP · ERP
-          </text>
-        </g>
-        {/* Top/Bottom Pill Labels */}
-        <rect x={-36} y={-55} width={72} height={14} rx={7} fill="#722F37" stroke="#EFDFBB" strokeWidth={1} />
-        <text
-          x={0}
-          y={-45.5}
-          textAnchor="middle"
-          fill="#EFDFBB"
-          style={{ font: '700 7px "JetBrains Mono", monospace', letterSpacing: "0.1em" }}
-        >
-          S/4HANA · ODOO
-        </text>
-      </g>
-
-      {/* =========================================================
-          CENTER FLAGSHIP HUB (0, 0): LSE CIRCUIT MONOGRAM 'E'
-         ========================================================= */}
-      <g transform={`translate(${(px * 1.15).toFixed(2)} ${(py * 1.15).toFixed(2)}) scale(${(scale * 1.05).toFixed(3)})`}>
-        {/* Pulse Wave on Click */}
-        {pulse > 0.01 ? (
-          <circle
-            r={68 + (1 - pulse) * 55}
-            fill="none"
-            stroke="#EFDFBB"
-            strokeWidth={2.5 * pulse}
-            strokeOpacity={pulse}
-          />
-        ) : null}
-
-        {/* Outer Architectural Compass Ring */}
-        <circle r={68} fill="#140608" fillOpacity={0.95} stroke="#EFDFBB" strokeWidth={2} />
-        <path d={ticks} stroke="#EFDFBB" strokeWidth={1.1} opacity={0.55} />
-        <circle r={54} fill={"url(#" + id + "-core-grad)"} stroke={accent} strokeWidth={1.6} />
-
-        {/* Inner Cursor-Tracking LSE Monogram Crest */}
-        <g transform={`translate(${(look[0] * 9).toFixed(2)} ${(look[1] * 6).toFixed(2)})`}>
-          {/* Official LSE Geometric Circuit 'E' Emblem */}
-          <path
-            d="M16 -24 H-12 C-19 -24 -23 -19 -23 -13 C-23 -7 -19 -3 -12 -3 H8 L-18 18 C-21 21 -19 25 -14 25 H18"
-            fill="none"
-            stroke="#EFDFBB"
-            strokeWidth={6.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Circuit Trace Nodes inside the Emblem */}
-          <circle cx={16} cy={-24} r={3.5} fill={accent} stroke="#140608" strokeWidth={1.2} />
-          <circle cx={-8} cy={-13} r={3} fill={accent} />
-          <circle cx={13} cy={-3} r={3.2} fill={accent} stroke="#140608" strokeWidth={1.2} />
-          <circle cx={-18} cy={7} r={3} fill="#EFDFBB" />
-          <circle cx={18} cy={25} r={3.5} fill={accent} stroke="#140608" strokeWidth={1.2} />
-        </g>
-
-        {/* Core Crown Tag */}
-        <rect x={-46} y={-76} width={92} height={16} rx={8} fill="#EFDFBB" />
-        <text
-          x={0}
-          y={-65.5}
-          textAnchor="middle"
-          fill="#722F37"
-          style={{ font: '800 8px "JetBrains Mono", monospace', letterSpacing: "0.14em" }}
-        >
-          LSE CORE · B.304
-        </text>
-      </g>
-
-      {/* =========================================================
-          RIGHT ORBITAL HUB (156, -2): CELONIS PROCESS MINING
-         ========================================================= */}
-      <g transform={`translate(${(156 + px * 0.85).toFixed(2)} ${(-2 + py * 0.85).toFixed(2)}) scale(${scale.toFixed(3)})`}>
-        <circle r={48} fill="#160709" fillOpacity={0.92} stroke="#EFDFBB" strokeWidth={1.6} strokeOpacity={0.7} />
-        <circle
-          r={41}
-          fill="none"
-          stroke={accent}
-          strokeWidth={1.2}
-          strokeDasharray="16 8"
-          transform={`rotate(${(-look[0] * 45).toFixed(1)})`}
-        />
-        <g transform={`translate(${(look[0] * 7).toFixed(2)} ${(look[1] * 5).toFixed(2)})`}>
-          <circle r={28} fill={"url(#" + id + "-node-grad)"} stroke="#EFDFBB" strokeWidth={1.2} strokeOpacity={0.85} />
-          {/* Process Flow Directed Graph Icon */}
-          <circle cx={-12} cy={-3} r={3.2} fill="#EFDFBB" />
-          <rect x={-4} y={-8} width={9} height={10} rx={2} fill="none" stroke="#EFDFBB" strokeWidth={1.6} />
-          <circle cx={12} cy={-3} r={3.2} fill={accent} />
-          <path d="M-8.5 -3 H-4 M5 -3 H8.5" stroke="#EFDFBB" strokeWidth={1.5} />
-          <text
-            x={0}
-            y={20}
-            textAnchor="middle"
-            fill="#EFDFBB"
-            style={{ font: '800 7.5px "JetBrains Mono", monospace', letterSpacing: "0.08em" }}
-          >
-            CELONIS
-          </text>
-        </g>
-        <rect x={-42} y={-55} width={84} height={14} rx={7} fill="#722F37" stroke="#EFDFBB" strokeWidth={1} />
-        <text
-          x={0}
-          y={-45.5}
-          textAnchor="middle"
-          fill="#EFDFBB"
-          style={{ font: '700 7px "JetBrains Mono", monospace', letterSpacing: "0.1em" }}
-        >
-          PROCESS MINING
-        </text>
-      </g>
-
-      {/* =========================================================
-          FAR RIGHT SATELLITE NODE (315, -4): BPMN 2.0 & WORKFLOW
-         ========================================================= */}
-      <g transform={`translate(${(315 + px * 0.45).toFixed(2)} ${(-4 + py * 0.45).toFixed(2)}) scale(${scale.toFixed(3)})`}>
-        <rect
-          x={-54}
-          y={-32}
-          width={108}
-          height={64}
-          rx={10}
-          fill="#1B090C"
-          fillOpacity={0.88}
-          stroke="#EFDFBB"
-          strokeWidth={1.4}
-          strokeOpacity={0.55}
-        />
-        {/* BPMN Gateway Diamond */}
-        <g transform="translate(-32 0)">
-          <polygon
-            points="0,-13 13,0 0,13 -13,0"
-            fill="#722F37"
-            fillOpacity={0.65}
-            stroke={accent}
-            strokeWidth={1.5}
-          />
-          <path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#EFDFBB" strokeWidth={1.5} />
-        </g>
-        <text
-          x={-10}
-          y={-8}
-          fill="#EFDFBB"
-          style={{ font: '800 10px "Plus Jakarta Sans", sans-serif', letterSpacing: "0.08em" }}
-        >
-          BPMN 2.0
-        </text>
-        <text
-          x={-10}
-          y={5}
-          fill={accent}
-          style={{ font: '600 7.5px "JetBrains Mono", monospace', letterSpacing: "0.08em" }}
-        >
-          CAMUNDA · RPA
-        </text>
-        <text
-          x={-10}
-          y={17}
-          fill="#EFDFBB"
-          opacity={0.65}
-          style={{ font: '500 6.5px "JetBrains Mono", monospace', letterSpacing: "0.06em" }}
-        >
-          WORKFLOW ENGINE
-        </text>
-      </g>
-    </g>
-  )
-}
-
-// ---------------------------------------------------------------- the paper
 
 // Where the paper curls back over the gap: [x along the tear, half-width, depth].
 const CURLS: Record<"top" | "bottom", [number, number, number][]> = {
@@ -545,7 +159,6 @@ function Half({
     ? [[line[0][0], -FAR] as Pt, [line[line.length - 1][0], -FAR] as Pt, ...[...line].reverse()]
     : [...line, [line[line.length - 1][0], FAR] as Pt, [line[0][0], FAR] as Pt]
   const widths = fibreWidths(line.length, open, up ? 5 : 8)
-  // the white paper core along the edge, on this half's side of it
   const core = line.concat(line.map(([x, y], i) => [x, y + (up ? -widths[i] : widths[i])] as Pt).reverse())
   const curls = CURLS[side].map(([cx, hw, depth]) => {
     const pts = line.filter(([x]) => Math.abs(x - cx) <= hw)
@@ -560,15 +173,15 @@ function Half({
   const clip = id + "-" + side
   return (
     <g transform={transform}>
-      {/* the half's own shadow on the blueprint */}
+      {/* the half's realistic drop shadow cast onto the revealed section below */}
       {open > 0 ? (
         <path
           d={d(line, false)}
           fill="none"
-          stroke="#000"
-          strokeOpacity={0.55 * Math.min(1, open * 3)}
-          strokeWidth={22}
-          transform={"translate(0 " + (up ? 10 : -10) + ")"}
+          stroke="#2A0E12"
+          strokeOpacity={0.38 * Math.min(1, open * 4) * (1 - open * 0.4)}
+          strokeWidth={26}
+          transform={"translate(0 " + (up ? 12 : -12) + ")"}
           filter={"url(#" + id + "-soft)"}
         />
       ) : null}
@@ -602,35 +215,30 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-type Frame = { p: number; look: Pt; blink: number; squint: number }
-
 export default function TigerTearReveal({
   word = "ENTERPRISE",
   tagline = "LABORATORY OF SYSTEM",
   ink = "#722F37",
   paper = "#EFDFBB",
   taglineColor = "#4E1D23",
-  eyeColor = "#E8C988",
-  furColor = "#240B0F",
   fontFamily = '"Anton", Impact, "Bebas Neue", "Oswald", "Arial Narrow", "Arial Black", sans-serif',
   height = "100svh",
-  scrollDistance = "160svh",
+  scrollDistance = "140svh",
   progress,
   hint = true,
   className = "",
+  children,
 }: TigerTearRevealProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
   const stageRef = React.useRef<HTMLDivElement | null>(null)
   const reduced = usePrefersReducedMotion()
   const id = "ttr" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const line = React.useMemo(() => tearLine(), [])
-  const [f, setF] = React.useState<Frame>({ p: progress ?? 0, look: [0, 0], blink: 0, squint: 0 })
+  const [pState, setPState] = React.useState<number>(progress ?? 0)
 
   const controlled = progress !== undefined
   const cfg = React.useRef({ progress, controlled, reduced })
   cfg.current = { progress, controlled, reduced }
-  const pointer = React.useRef<{ x: number; y: number } | null>(null)
-  const squintAt = React.useRef(-1e9)
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -639,11 +247,7 @@ export default function TigerTearReveal({
     let raf = 0
     let visible = true
     let p = cfg.current.progress ?? 0
-    let look: Pt = [0, 0]
-    let idle: Pt = [0, 0]
-    let nextIdle = 0
-    let nextBlink = performance.now() + 2500
-    let last: Frame | null = null
+    let lastP = -1
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
@@ -651,71 +255,47 @@ export default function TigerTearReveal({
     })
     io.observe(root)
 
-    function tick(now: number) {
+    function tick() {
       raf = 0
       if (!visible) return
       const c = cfg.current
       const target = c.controlled
         ? clamp01(c.progress ?? 0)
         : scrollProgress(root!.getBoundingClientRect().top, root!.offsetHeight, stage!.offsetHeight)
-      p = c.reduced ? (target > 0.3 ? 1 : 0) : p + (target - p) * 0.14
-      if (Math.abs(target - p) < 0.0005) p = target
+      p = c.reduced ? (target > 0.3 ? 1 : 0) : p + (target - p) * 0.15
+      if (Math.abs(target - p) < 0.0004) p = target
 
-      // where the blueprint parallax tracks: the pointer if active, else a gentle scan
-      let want: Pt
-      if (pointer.current) {
-        const r = stage!.getBoundingClientRect()
-        want = [
-          Math.max(-1, Math.min(1, (pointer.current.x - r.left - r.width / 2) / (r.width * 0.35))),
-          Math.max(-1, Math.min(1, (pointer.current.y - r.top - r.height * 0.58) / (r.height * 0.35))),
-        ]
-      } else {
-        if (now > nextIdle && !c.reduced) {
-          const g = rng(Math.floor(now))
-          idle = [(g() - 0.5) * 0.9, (g() - 0.5) * 0.6]
-          nextIdle = now + 1600 + g() * 1800
-        }
-        want = c.reduced ? [0, 0] : idle
+      if (Math.abs(p - lastP) > 1e-4) {
+        lastP = p
+        setPState(p)
       }
-      look = [look[0] + (want[0] - look[0]) * 0.14, look[1] + (want[1] - look[1]) * 0.14]
-
-      let blink = 0
-      if (!c.reduced) {
-        const since = now - nextBlink
-        if (since > 0) blink = since < 90 ? since / 90 : since < 200 ? 1 - (since - 90) / 110 : 0
-        if (since > 200) nextBlink = now + 2600 + Math.random() * 3200
+      if (Math.abs(target - p) > 1e-4) {
+        raf = requestAnimationFrame(tick)
       }
-      const squint = c.reduced ? 0 : Math.max(0, 1 - (now - squintAt.current) / 900)
-
-      const next: Frame = { p, look, blink, squint }
-      if (
-        !last ||
-        Math.abs(next.p - last.p) > 1e-4 ||
-        Math.abs(next.look[0] - last.look[0]) > 1e-3 ||
-        Math.abs(next.look[1] - last.look[1]) > 1e-3 ||
-        next.blink !== last.blink ||
-        next.squint !== last.squint
-      ) {
-        last = next
-        setF(next)
-      }
-      raf = requestAnimationFrame(tick)
     }
+
+    const onScrollOrResize = () => {
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
     raf = requestAnimationFrame(tick)
+    window.addEventListener("scroll", onScrollOrResize, { passive: true })
+    window.addEventListener("resize", onScrollOrResize, { passive: true })
     return () => {
       cancelAnimationFrame(raf)
       io.disconnect()
+      window.removeEventListener("scroll", onScrollOrResize)
+      window.removeEventListener("resize", onScrollOrResize)
     }
   }, [])
 
-  const s = stages(f.p)
-  const pop = reduced ? s.pop : easeOutBack(s.pop)
-  const rise = (1 - s.rise) * 110
-  const shake = reduced ? 0 : Math.sin(f.p * 900) * 6 * s.shake
+  const s = stages(pState)
+  const shake = reduced ? 0 : Math.sin(pState * 900) * 5 * s.shake
   const crackReach = s.crack * 620
   const crack = line.filter(([x]) => Math.abs(x - CX) <= crackReach)
-  const blueprintTransform =
-    "translate(" + CX + " " + (CY + rise).toFixed(2) + ") rotate(-7) scale(" + (1.28 - 0.06 * s.rise).toFixed(4) + ")"
+
+  // Subtle camera zoom-in on the revealed section behind the tear (0.93 -> 1.0)
+  const enterScale = 0.93 + 0.07 * s.enter
 
   const sheet = (
     <>
@@ -749,104 +329,94 @@ export default function TigerTearReveal({
     <section
       ref={rootRef}
       className={"relative w-full " + className}
-      style={{ height: controlled ? height : "calc(" + height + " + " + scrollDistance + ")", background: paper, overflow: "clip" }}
+      style={{
+        height: controlled ? height : "calc(" + height + " + " + scrollDistance + ")",
+        background: "#FAF5EA",
+      }}
     >
       <div
         ref={stageRef}
         className="sticky top-0 w-full overflow-hidden"
-        style={{ height, cursor: s.pop > 0.9 ? "crosshair" : undefined }}
-        onPointerMove={(e) => (pointer.current = { x: e.clientX, y: e.clientY })}
-        onPointerLeave={() => (pointer.current = null)}
-        onPointerDown={() => s.pop > 0.5 && (squintAt.current = performance.now())}
+        style={{ height }}
       >
-        <svg
-          viewBox={FRAME}
-          preserveAspectRatio="xMidYMid meet"
-          role="img"
-          aria-label={(tagline ? tagline + ". " : "") + word + ", revealing the Laboratory of System Enterprise architecture blueprint."}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", display: "block" }}
+        {/* ===============================================================
+            LAYER 1 (UNDERNEATH THE PAPER): THE REVEALED FIRST SECTION
+            As the paper tears apart, the user enters this section + Navbar
+           =============================================================== */}
+        <div
+          className="absolute inset-0 z-10 h-full w-full overflow-hidden will-change-transform"
+          style={{
+            transform: `scale(${enterScale.toFixed(4)})`,
+            transformOrigin: "center center",
+          }}
         >
-          <defs>
-            <linearGradient id={id + "-shade"} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#0F0406" stopOpacity={0.6} />
-              <stop offset="0.5" stopColor="#722F37" stopOpacity={0.2} />
-              <stop offset="1" stopColor="#0F0406" stopOpacity={0.65} />
-            </linearGradient>
-            <radialGradient id={id + "-vignette"} cx="0.5" cy="0.5" r="0.5" gradientTransform="translate(0.5 0.5) scale(0.35 1) translate(-0.5 -0.5)">
-              <stop offset="0.4" stopColor="#120406" stopOpacity={0} />
-              <stop offset="1" stopColor="#0A0203" stopOpacity={0.7} />
-            </radialGradient>
-            <radialGradient id={id + "-core-grad"}>
-              <stop offset="0" stopColor="#9A3F4B" />
-              <stop offset="0.55" stopColor="#722F37" />
-              <stop offset="1" stopColor="#3B1419" />
-            </radialGradient>
-            <radialGradient id={id + "-node-grad"}>
-              <stop offset="0" stopColor="#722F37" />
-              <stop offset="1" stopColor="#2B0E12" />
-            </radialGradient>
-            <linearGradient id={id + "-curl-top"} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FAF5EA" />
-              <stop offset="1" stopColor="#D8C398" />
-            </linearGradient>
-            <linearGradient id={id + "-curl-bottom"} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#FAF5EA" />
-              <stop offset="1" stopColor="#D8C398" />
-            </linearGradient>
-            <filter id={id + "-soft"} x="-20%" y="-50%" width="140%" height="200%">
-              <feGaussianBlur stdDeviation="8" />
-            </filter>
-            <filter id={id + "-glow"} x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="6" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
+          {children}
+        </div>
 
-          <g transform={"translate(" + shake.toFixed(2) + " " + (shake * 0.4).toFixed(2) + ")"}>
-            {/* behind the torn paper: the interactive Enterprise Architecture Blueprint */}
-            {s.open > 0 ? (
-              <g transform={blueprintTransform}>
-                <BlueprintCanvas id={id} bg={furColor} />
-                <g filter={s.pop > 0.02 ? "url(#" + id + "-glow)" : undefined}>
-                  <BlueprintInteractiveNodes
-                    id={id}
-                    look={f.look}
-                    pop={pop}
-                    pulse={f.squint}
-                    accent={eyeColor}
-                  />
-                </g>
-              </g>
-            ) : null}
+        {/* ===============================================================
+            LAYER 2 (FRONT PAPER POSTER): RIPS APART ON SCROLL
+            z-[60] sits above the fixed Navbar (z-50) until torn away!
+           =============================================================== */}
+        {s.open < 0.995 && (
+          <svg
+            viewBox={FRAME}
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label={(tagline ? tagline + ". " : "") + word}
+            className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
+            style={{
+              overflow: "visible",
+              display: "block",
+            }}
+          >
+            <defs>
+              <linearGradient id={id + "-curl-top"} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#FAF5EA" />
+                <stop offset="1" stopColor="#D8C398" />
+              </linearGradient>
+              <linearGradient id={id + "-curl-bottom"} x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stopColor="#FAF5EA" />
+                <stop offset="1" stopColor="#D8C398" />
+              </linearGradient>
+              <filter id={id + "-soft"} x="-20%" y="-50%" width="140%" height="200%">
+                <feGaussianBlur stdDeviation="10" />
+              </filter>
+            </defs>
 
-            {/* the sheet: whole until it tears, then in two halves that part along the tear */}
-            {s.open > 0 ? (
-              <>
-                <Half id={id} side="top" line={line} open={s.open}>
-                  {sheet}
-                </Half>
-                <Half id={id} side="bottom" line={line} open={s.open}>
-                  {sheet}
-                </Half>
-              </>
-            ) : (
-              sheet
-            )}
+            <g transform={"translate(" + shake.toFixed(2) + " " + (shake * 0.4).toFixed(2) + ")"}>
+              {/* Whole sheet before tear, then two halves pulling apart to reveal the page underneath */}
+              {s.open > 0 ? (
+                <>
+                  <Half id={id} side="top" line={line} open={s.open}>
+                    {sheet}
+                  </Half>
+                  <Half id={id} side="bottom" line={line} open={s.open}>
+                    {sheet}
+                  </Half>
+                </>
+              ) : (
+                sheet
+              )}
 
-            {/* the crack, running out from the middle before it gives way */}
-            {s.crack > 0 && s.open < 0.15 && crack.length > 1 ? (
-              <path d={d(crack, false)} fill="none" stroke="#3B1419" strokeWidth={2.4} strokeLinejoin="bevel" opacity={1 - s.open / 0.15} />
-            ) : null}
-          </g>
-        </svg>
+              {/* The initial crack running across the middle of ENTERPRISE */}
+              {s.crack > 0 && s.open < 0.15 && crack.length > 1 ? (
+                <path
+                  d={d(crack, false)}
+                  fill="none"
+                  stroke="#3B1419"
+                  strokeWidth={2.4}
+                  strokeLinejoin="bevel"
+                  opacity={1 - s.open / 0.15}
+                />
+              ) : null}
+            </g>
+          </svg>
+        )}
 
-        {hint && !controlled ? (
+        {hint && !controlled && s.open < 0.25 ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-6 flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.35em]"
+            className="pointer-events-none fixed inset-x-0 bottom-6 z-[65] flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.35em]"
             style={{ color: taglineColor, opacity: Math.max(0, 0.7 - s.crack * 3) }}
           >
             scroll
