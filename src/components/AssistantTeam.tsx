@@ -4,320 +4,308 @@ import * as React from "react";
 import TeamLanyardRail, { LanyardMember } from "@/components/ui/team-lanyard-rail";
 import { Users, Award, Sparkles, ShieldCheck, Mail } from "lucide-react";
 
+const PORTRAITS = [
+  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&h=400&q=80",
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&h=400&q=80",
+  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&h=400&q=80",
+  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&h=400&q=80",
+  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&h=400&q=80",
+  "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&h=400&q=80",
+  "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&h=400&q=80",
+  "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&h=400&q=80",
+];
+
+const DROPS = [6, 20, 0, 13, 22, 4, 16, 9];
+
+const activeMembers: LanyardMember[] = [
+  {
+    id: "umar-azzam",
+    name: "Umar Abdullah Azzam",
+    role: "Lead Enterprise Architect",
+    team: "LSE-ASST-01 · 2024",
+    image: PORTRAITS[0],
+    bio: "Mengembangkan arsitektur sistem enterprise, integrasi alur proses bisnis lintas fungsi, dan tata kelola sistem informasi.",
+    tags: ["Enterprise Arch", "TOGAF 10", "Korps LSE"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 1,
+    drop: 6,
+  },
+  {
+    id: "daffa-anaqi",
+    name: "Daffa Anaqi Ali",
+    role: "Koordinator Asisten Lab",
+    team: "LSE-ASST-02 · 2024",
+    image: PORTRAITS[1],
+    bio: "Memimpin koordinasi asistensi laboratorium, praktikum Enterprise Resource Planning, dan program pembinaan asisten.",
+    tags: ["Koordinator", "Odoo ERP", "Manajemen Lab"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 2,
+    drop: 20,
+  },
+  {
+    id: "siti-rahma",
+    name: "Siti Rahma Azzahra",
+    role: "Wakil Koordinator & Kadiv ERP",
+    team: "LSE-ASST-03 · 2024",
+    image: PORTRAITS[2],
+    bio: "Spesialisasi konfigurasi alur rantai pasok, pengadaan, dan modul sistem ERP terpadu.",
+    tags: ["ERP Modules", "Supply Chain", "Praktikum ERP"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 3,
+    drop: 0,
+  },
+  {
+    id: "fadhil-m",
+    name: "Fadhil Muhammad Rizky",
+    role: "Kadiv MPB & Process Mining",
+    team: "LSE-ASST-04 · 2024",
+    image: PORTRAITS[3],
+    bio: "Fokus pada pemodelan notasi BPMN 2.0, simulasi alur kerja bisnis, dan identifikasi bottleneck operasional.",
+    tags: ["BPMN 2.0", "Process Mining", "Praktikum MPB"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 4,
+    drop: 13,
+  },
+  {
+    id: "alya-nurul",
+    name: "Alya Nurul Izzati",
+    role: "Kadiv Riset & Keilmuan",
+    team: "LSE-ASST-05 · 2024",
+    image: PORTRAITS[4],
+    bio: "Mengelola penyusunan modul praktikum, pembaruan studi kasus bisnis, dan kajian tematik sistem enterprise.",
+    tags: ["Riset Sistem", "Kurikulum", "Studi Kasus"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 5,
+    drop: 22,
+  },
+  {
+    id: "rayhan-m",
+    name: "Muhammad Rayhan",
+    role: "Kadiv Infrastruktur & Integrasi",
+    team: "LSE-ASST-06 · 2024",
+    image: PORTRAITS[5],
+    bio: "Menyiapkan environment praktikum ERP berbasis kontainer dan integrasi antar-modul sistem laboratorium.",
+    tags: ["Integrasi API", "Environment Lab", "Odoo"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 2,
+    drop: 4,
+  },
+  {
+    id: "zahra-p",
+    name: "Zahra Putri Maharani",
+    role: "Sekretaris Umum Korps LSE",
+    team: "LSE-ASST-07 · 2024",
+    image: PORTRAITS[6],
+    bio: "Mengelola tata kelola administrasi laboratorium, dokumentasi agenda korps, serta penjadwalan praktikum.",
+    tags: ["Administrasi", "Dokumentasi", "Operasional"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 1,
+    drop: 16,
+  },
+  {
+    id: "rifqi-p",
+    name: "Rifqi Pratama",
+    role: "Bendahara & Logistik Lab",
+    team: "LSE-ASST-08 · 2024",
+    image: PORTRAITS[7],
+    bio: "Mengatur anggaran program kerja laboratorium, inventaris perangkat asistensi, dan dukungan kegiatan workshop.",
+    tags: ["Inventaris", "Logistik", "Manajemen Lab"],
+    links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+    tone: 3,
+    drop: 9,
+  },
+  ...[
+    { name: "Farhan Hakim", role: "Asisten Praktikum ERP", focus: "Modul Sales & Inventory", cohort: "2024" },
+    { name: "Nadia Khairunnisa", role: "Asisten Praktikum MPB", focus: "Pemodelan BPMN 2.0", cohort: "2024" },
+    { name: "Aditya Maulana", role: "Asisten Praktikum ERP", focus: "Procurement & Purchasing", cohort: "2024" },
+    { name: "Putri Salsabila", role: "Asisten Praktikum MPB", focus: "Analisis Proses As-Is / To-Be", cohort: "2024" },
+    { name: "Rizky Ramadhan", role: "Asisten Riset Enterprise", focus: "TOGAF Architecture", cohort: "2024" },
+    { name: "Intan Permata Sari", role: "Asisten Hubungan Eksternal", focus: "Kemitraan & Studi Banding", cohort: "2024" },
+    { name: "Ilham Syahputra", role: "Asisten Praktikum ERP", focus: "Accounting & Invoicing", cohort: "2025" },
+    { name: "Tania Febrianti", role: "Asisten Praktikum MPB", focus: "Workflow & Bottleneck", cohort: "2025" },
+    { name: "Bagas Prakoso", role: "Asisten Praktikum ERP", focus: "Manufacturing & MRP", cohort: "2025" },
+    { name: "Aulia Rahmawati", role: "Asisten Media & Informasi", focus: "Publikasi Agenda Lab", cohort: "2025" },
+    { name: "Kevin Pratama Putra", role: "Asisten Praktikum ERP", focus: "HRM & Payroll Module", cohort: "2025" },
+    { name: "Dina Melati Putri", role: "Asisten Praktikum MPB", focus: "SOP & Tata Kelola Bisnis", cohort: "2025" },
+    { name: "Hafizh Alfarizi", role: "Asisten Praktikum ERP", focus: "Point of Sale & CRM", cohort: "2025" },
+    { name: "Syahira Nabila", role: "Asisten Riset Proses Bisnis", focus: "KPI & Evaluasi Kinerja", cohort: "2025" },
+    { name: "Galih Satria", role: "Asisten Praktikum MPB", focus: "BPMN Collaboration Diagram", cohort: "2025" },
+    { name: "Muthia Aziza", role: "Asisten Praktikum ERP", focus: "Master Data & Reporting", cohort: "2025" },
+  ].map((m, idx): LanyardMember => {
+    const num = idx + 9;
+    return {
+      id: `asst-${num}`,
+      name: m.name,
+      role: m.role,
+      team: `LSE-ASST-${String(num).padStart(2, "0")} · ${m.cohort}`,
+      image: PORTRAITS[idx % PORTRAITS.length],
+      bio: `Asisten aktif Laboratory of System Enterprise dengan fokus pendampingan pada ${m.focus}.`,
+      tags: [m.focus, `Angkatan ${m.cohort}`, "Korps Asisten"],
+      links: [{ label: "Email", href: "mailto:enterprise.lab@fti.unand.ac.id" }],
+      tone: (((num - 1) % 5) + 1) as 1 | 2 | 3 | 4 | 5,
+      drop: DROPS[num % DROPS.length],
+    };
+  }),
+];
+
+const alumniMembers: LanyardMember[] = [
+  {
+    id: "bagas-pratama",
+    name: "Bagas Pratama, S.Kom.",
+    role: "ERP Implementation Consultant",
+    team: "Alumni 2023",
+    image: PORTRAITS[5],
+    bio: "Alumni LSE yang aktif mendukung penguatan materi konfigurasi keuangan dan modul enterprise di industri.",
+    tags: ["ERP Finance", "Sistem Enterprise", "Alumni 2023"],
+    tone: 1,
+    drop: 6,
+  },
+  {
+    id: "nabila-kusuma",
+    name: "Nabila Kusuma, S.Kom.",
+    role: "Enterprise Architect",
+    team: "Alumni 2022",
+    image: PORTRAITS[6],
+    bio: "Merancang keselarasan arsitektur bisnis dan tata kelola sistem informasi berbasis kerangka enterprise.",
+    tags: ["TOGAF", "Arsitektur", "Alumni 2022"],
+    tone: 2,
+    drop: 20,
+  },
+  {
+    id: "hendra-wijaya",
+    name: "Hendra Wijaya, S.Kom.",
+    role: "Supply Chain Analyst",
+    team: "Alumni 2021",
+    image: PORTRAITS[1],
+    bio: "Berpengalaman dalam optimalisasi proses pengadaan dan integrasi rantai pasok sistem perusahaan.",
+    tags: ["SCM", "ERP Logistics", "Alumni 2021"],
+    tone: 3,
+    drop: 0,
+  },
+  {
+    id: "tiara-andini",
+    name: "Tiara Andini, S.Kom.",
+    role: "Lead Business Analyst",
+    team: "Alumni 2022",
+    image: PORTRAITS[2],
+    bio: "Menganalisis transformasi alur bisnis digital dan pemetaan kebutuhan pengguna lintas departemen.",
+    tags: ["Business Analyst", "BPMN", "Alumni 2022"],
+    tone: 4,
+    drop: 13,
+  },
+  ...[
+    { name: "Dimas Aditya, S.Kom.", role: "Process Improvement Specialist", year: "2023", focus: "Process Mining" },
+    { name: "Annisa Larasati, S.Kom.", role: "IT Governance Specialist", year: "2021", focus: "IT Audit" },
+    { name: "Fajar Ramadhan, S.Kom.", role: "Enterprise Data Analyst", year: "2020", focus: "Data Analytics" },
+    { name: "Maya Safira, S.Kom.", role: "ERP Project Coordinator", year: "2020", focus: "Project Delivery" },
+    { name: "Raka Pratama, S.Kom.", role: "Business Process Architect", year: "2023", focus: "BPMN 2.0" },
+    { name: "Vina Oktaviani, S.Kom.", role: "SAP Functional Analyst", year: "2022", focus: "ERP Functional" },
+    { name: "Bima Nugraha, S.Kom.", role: "Systems Integration Engineer", year: "2021", focus: "Middleware" },
+    { name: "Larasati Dewi, S.Kom.", role: "Product Operations Lead", year: "2022", focus: "Ops Workflow" },
+    { name: "Arif Rahman, S.Kom.", role: "ERP Technical Consultant", year: "2023", focus: "Odoo Custom" },
+    { name: "Citra Amelia, S.Kom.", role: "Enterprise Risk Analyst", year: "2021", focus: "Governance" },
+    { name: "Yoga Pratama, S.Kom.", role: "Solutions Consultant", year: "2020", focus: "Enterprise Architecture" },
+    { name: "Rina Wulandari, S.Kom.", role: "Quality Process Analyst", year: "2023", focus: "SOP Automation" },
+    { name: "Faisal Akbar, S.Kom.", role: "Operations Systems Specialist", year: "2022", focus: "ERP Inventory" },
+    { name: "Shafira Azzahra, S.Kom.", role: "Digital Transformation Analyst", year: "2023", focus: "Process Redesign" },
+    { name: "Taufik Hidayat, S.Kom.", role: "Database & BI Specialist", year: "2021", focus: "Reporting" },
+    { name: "Nisa Amalia, S.Kom.", role: "Enterprise Systems Specialist", year: "2020", focus: "ERP Support" },
+  ].map((m, idx): LanyardMember => {
+    const num = idx + 5;
+    return {
+      id: `alumni-${num}`,
+      name: m.name,
+      role: m.role,
+      team: `Alumni ${m.year}`,
+      image: PORTRAITS[(idx + 3) % PORTRAITS.length],
+      bio: `Purna asisten Laboratory of System Enterprise angkatan ${m.year} dengan fokus keahlian pada ${m.focus}.`,
+      tags: [m.focus, `Alumni ${m.year}`, "Purna Asisten"],
+      tone: (((num - 1) % 5) + 1) as 1 | 2 | 3 | 4 | 5,
+      drop: DROPS[num % DROPS.length],
+    };
+  }),
+];
+
 export default function AssistantTeam() {
   const [activeTab, setActiveTab] = React.useState<"active" | "alumni">("active");
-
-  const activeMembers: LanyardMember[] = [
-    {
-      id: "umar-azzam",
-      name: "Umar Abdullah Azzam",
-      role: "Lead Enterprise Architect",
-      team: "DSI.SE.I.01 · G'1",
-      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Mengembangkan arsitektur sistem enterprise, integrasi alur proses bisnis lintas fungsi, dan tata kelola sistem informasi korporat.",
-      tags: ["Enterprise Arch", "TOGAF 10", "DSI.SE.I.01"],
-      links: [
-        { label: "Email", href: "mailto:umar@lse.unand.ac.id" },
-        { label: "Profile", href: "#tim-asisten" },
-      ],
-      tone: 1,
-      drop: 6,
-    },
-    {
-      id: "daffa-anaqi",
-      name: "Daffa Anaqi Ali",
-      role: "Koordinator Asisten Lab",
-      team: "LSE-ASST-01 · 2024",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Memimpin koordinasi asistensi laboratorium, praktikum Enterprise Architecture, dan implementasi ERP terintegrasi.",
-      tags: ["Coordination", "Odoo ERP", "Fullstack"],
-      links: [
-        { label: "Email", href: "mailto:daffa@lse.unand.ac.id" },
-        { label: "Calendar", href: "#" },
-      ],
-      tone: 2,
-      drop: 20,
-    },
-    {
-      id: "siti-rahma",
-      name: "Siti Rahma Azzahra",
-      role: "Wakil Koordinator & Kadiv ERP",
-      team: "LSE-ASST-02 · 2024",
-      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Spesialisasi pada konfigurasi alur rantai pasok dan modul SAP S/4HANA Logistics & Material Management.",
-      tags: ["SAP MM/SD", "Supply Chain", "Since 2024"],
-      links: [
-        { label: "Email", href: "mailto:siti@lse.unand.ac.id" },
-        { label: "Notes", href: "#" },
-      ],
-      tone: 3,
-      drop: 0,
-    },
-    {
-      id: "fadhil-m",
-      name: "Fadhil Muhammad Rizky",
-      role: "Kadiv BPMN & Process Mining",
-      team: "LSE-ASST-03 · 2024",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Fokus pada analisis event log korporat dengan Celonis Process Mining dan otomatisasi workflow Camunda BPMN 2.0.",
-      tags: ["Celonis Mining", "Camunda BPM", "Since 2024"],
-      links: [
-        { label: "Email", href: "mailto:fadhil@lse.unand.ac.id" },
-        { label: "Portfolio", href: "#" },
-      ],
-      tone: 4,
-      drop: 13,
-    },
-    {
-      id: "alya-nurul",
-      name: "Alya Nurul Izzati",
-      role: "Kadiv Data Warehouse",
-      team: "LSE-ASST-04 · 2025",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Mengelola pemodelan dimensi data warehouse BigQuery dan dashboard visualisasi performa bisnis eksekutif.",
-      tags: ["BigQuery", "Power BI", "Since 2025"],
-      links: [
-        { label: "Email", href: "mailto:alya@lse.unand.ac.id" },
-        { label: "Reports", href: "#" },
-      ],
-      tone: 5,
-      drop: 22,
-    },
-    {
-      id: "rayhan-m",
-      name: "Muhammad Rayhan",
-      role: "Senior Solutions Architect",
-      team: "LSE-ASST-05 · 2025",
-      image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Perancangan arsitektur integrasi API middleware korporat dan sinkronisasi data antar-sistem enterprise.",
-      tags: ["APIs", "Middleware", "Since 2025"],
-      links: [
-        { label: "Email", href: "mailto:rayhan@lse.unand.ac.id" },
-        { label: "Docs", href: "#" },
-      ],
-      tone: 2,
-      drop: 4,
-    },
-    {
-      id: "zahra-p",
-      name: "Zahra Putri Maharani",
-      role: "UI/UX & Business Analyst",
-      team: "LSE-ASST-06 · 2025",
-      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Mendesain antarmuka sistem enterprise intuitif, alur navigasi pengguna, dan dokumentasi use case praktikum.",
-      tags: ["UI Systems", "BPMN", "Since 2025"],
-      links: [
-        { label: "Email", href: "mailto:zahra@lse.unand.ac.id" },
-        { label: "Figma", href: "#" },
-      ],
-      tone: 1,
-      drop: 16,
-    },
-    {
-      id: "rifqi-p",
-      name: "Rifqi Pratama",
-      role: "Enterprise DevOps Specialist",
-      team: "LSE-ASST-07 · 2025",
-      image: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Mengelola server laboratorium, deployment kontainer Docker untuk modul praktikum, dan automasi CI/CD.",
-      tags: ["DevOps", "Docker", "Since 2025"],
-      links: [
-        { label: "Email", href: "mailto:rifqi@lse.unand.ac.id" },
-        { label: "Server", href: "#" },
-      ],
-      tone: 3,
-      drop: 9,
-    },
-  ];
-
-  const alumniMembers: LanyardMember[] = [
-    {
-      id: "bagas-pratama",
-      name: "Bagas Pratama, S.Kom.",
-      role: "Senior ERP Consultant",
-      team: "Accenture · Alumni 2023",
-      image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Alumni kehormatan LSE yang kini berkarier sebagai konsultan implementasi SAP S/4HANA Finance di Accenture Indonesia.",
-      tags: ["SAP Finance", "Accenture", "Alumni 2023"],
-      links: [
-        { label: "Email", href: "mailto:bagas@accenture.com" },
-        { label: "LinkedIn", href: "#" },
-      ],
-      tone: 1,
-      drop: 6,
-    },
-    {
-      id: "nabila-kusuma",
-      name: "Nabila Kusuma, S.Kom.",
-      role: "Enterprise Architect",
-      team: "Bank Mandiri · Alumni 2022",
-      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Merancang arsitektur sistem perbankan terintegrasi dan tata kelola teknologi informasi berbasis TOGAF di Bank Mandiri.",
-      tags: ["Core Banking", "TOGAF", "Alumni 2022"],
-      links: [
-        { label: "Email", href: "mailto:nabila@mandiri.co.id" },
-        { label: "LinkedIn", href: "#" },
-      ],
-      tone: 2,
-      drop: 20,
-    },
-    {
-      id: "hendra-wijaya",
-      name: "Hendra Wijaya, S.Kom.",
-      role: "SAP SCM Lead Consultant",
-      team: "Astra International · 2021",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Memimpin perancangan modul logistik dan rantai pasokan otomotif di anak perusahaan Astra Group.",
-      tags: ["SAP MM/PP", "Astra", "Alumni 2021"],
-      links: [
-        { label: "Email", href: "mailto:hendra@astra.co.id" },
-      ],
-      tone: 3,
-      drop: 0,
-    },
-    {
-      id: "tiara-andini",
-      name: "Tiara Andini, S.Kom.",
-      role: "Lead Business Analyst",
-      team: "Telkomsel · Alumni 2022",
-      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Menganalisis transformasi alur bisnis digital telco dan orkestrasi microservices B2B enterprise.",
-      tags: ["Business Analyst", "Telco", "Alumni 2022"],
-      links: [
-        { label: "Email", href: "mailto:tiara@telkomsel.co.id" },
-      ],
-      tone: 4,
-      drop: 13,
-    },
-    {
-      id: "dimas-aditya",
-      name: "Dimas Aditya, S.Kom.",
-      role: "Process Mining Specialist",
-      team: "Shopee Indonesia · 2023",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Optimalisasi proses fulfilment e-commerce dan analitik bottleneck transaksi berskala jutaan pesanan harian.",
-      tags: ["Process Mining", "Shopee", "Alumni 2023"],
-      links: [
-        { label: "Email", href: "mailto:dimas@shopee.co.id" },
-      ],
-      tone: 5,
-      drop: 22,
-    },
-    {
-      id: "annisa-larasati",
-      name: "Annisa Larasati, S.Kom.",
-      role: "IT Governance Lead",
-      team: "PwC Indonesia · Alumni 2021",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Auditor sistem informasi dan perancang kerangka COBIT & TOGAF untuk klien industri perbankan dan BUMN.",
-      tags: ["IT Audit", "COBIT 2019", "Alumni 2021"],
-      links: [
-        { label: "Email", href: "mailto:annisa@pwc.com" },
-      ],
-      tone: 2,
-      drop: 4,
-    },
-    {
-      id: "fajar-ramadhan",
-      name: "Fajar Ramadhan, S.Kom.",
-      role: "Enterprise Data Architect",
-      team: "Tokopedia · Alumni 2020",
-      image: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Arsitek Big Data dan data governance pergudangan data berskala petabyte di platform e-commerce nasional.",
-      tags: ["Data Arch", "BigQuery", "Alumni 2020"],
-      links: [
-        { label: "Email", href: "mailto:fajar@tokopedia.com" },
-      ],
-      tone: 1,
-      drop: 16,
-    },
-    {
-      id: "maya-safira",
-      name: "Maya Safira, S.Kom.",
-      role: "ERP Project Manager",
-      team: "Deloitte · Alumni 2020",
-      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&h=256&q=80",
-      bio: "Memimpin implementasi transformasi ERP SAP skala multinasional di kawasan Asia Tenggara.",
-      tags: ["ERP PM", "Deloitte", "Alumni 2020"],
-      links: [
-        { label: "Email", href: "mailto:maya@deloitte.com" },
-      ],
-      tone: 3,
-      drop: 9,
-    },
-  ];
-
   const currentMembers = activeTab === "active" ? activeMembers : alumniMembers;
 
   return (
-    <section id="tim-asisten" className="py-20 bg-gradient-to-b from-[#FAF5EA] via-[#EFDFBB] to-[#FAF5EA] relative border-b border-[#722F37]/15">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#722F37]/10 border border-[#722F37]/25 text-xs font-semibold text-[#722F37] tracking-wide mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-[#722F37]" />
-            CORPS ASISTEN LABORATORIUM
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#722F37] tracking-tight mb-4">
-            Tanda Pengenal & Tim Asisten
-          </h2>
-          <p className="text-sm sm:text-base text-[#722F37]/80 leading-relaxed">
-            Pilih dan interaksikan lanyard ID badge asisten laboratorium di bawah ini. Anda dapat menggeser rel, menarik pita lanyard dengan efek pegas, dan mengklik badge untuk membalikkan informasi profil.
-          </p>
+    <section
+      id="tim-asisten"
+      className="relative border-b border-[#722F37]/15 bg-[#EFDFBB] py-20 sm:py-24"
+    >
+      {/* Header & Tabs */}
+      <div className="mx-auto max-w-6xl px-6 text-center">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#722F37]/25 bg-[#FAF5EA] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#722F37]">
+          <Sparkles className="h-3.5 w-3.5 text-[#722F37]" />
+          CORPS ASISTEN LABORATORIUM
         </div>
+        <h2 className="mb-4 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-5xl">
+          Tanda Pengenal &amp; Tim Asisten
+        </h2>
+        <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#722F37]/80 sm:text-base">
+          Korps asisten Laboratory of System Enterprise terdiri dari puluhan asisten lintas angkatan.
+          Geser rel secara horizontal, tarik pita lanyard, atau klik kartu untuk melihat detail profil.
+        </p>
 
         {/* Tab Controls */}
-        <div className="flex justify-center mb-6">
-          <div className="inline-flex p-1.5 rounded-2xl bg-white/70 border border-[#722F37]/20 gap-2 shadow-md">
+        <div className="mt-8 flex justify-center">
+          <div className="inline-flex gap-2 rounded-2xl border border-[#722F37]/20 bg-[#FAF5EA]/85 p-1.5 shadow-sm">
             <button
+              type="button"
               onClick={() => setActiveTab("active")}
-              className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 ${
+              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold transition-all duration-200 sm:text-sm ${
                 activeTab === "active"
-                  ? "bg-[#722F37] text-[#EFDFBB] shadow-md shadow-[#722F37]/30 border border-[#722F37]"
-                  : "text-[#722F37]/75 hover:text-[#722F37] hover:bg-[#722F37]/10"
+                  ? "border border-[#722F37] bg-[#722F37] text-[#FAF5EA] shadow-sm"
+                  : "text-[#722F37]/75 hover:bg-[#722F37]/10 hover:text-[#722F37]"
               }`}
             >
-              <Users className="w-4 h-4" />
-              <span>Asisten Aktif Laboratorium</span>
+              <Users className="h-4 w-4" />
+              <span>Asisten Aktif ({activeMembers.length})</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab("alumni")}
-              className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 ${
+              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold transition-all duration-200 sm:text-sm ${
                 activeTab === "alumni"
-                  ? "bg-[#722F37] text-[#EFDFBB] shadow-md shadow-[#722F37]/30 border border-[#722F37]"
-                  : "text-[#722F37]/75 hover:text-[#722F37] hover:bg-[#722F37]/10"
+                  ? "border border-[#722F37] bg-[#722F37] text-[#FAF5EA] shadow-sm"
+                  : "text-[#722F37]/75 hover:bg-[#722F37]/10 hover:text-[#722F37]"
               }`}
             >
-              <Award className="w-4 h-4" />
-              <span>Alumni Hall of Fame</span>
+              <Award className="h-4 w-4" />
+              <span>Alumni Hall of Fame ({alumniMembers.length})</span>
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Interactive Team Lanyard Rail Component */}
-        <div className="rounded-3xl border border-[#722F37]/20 bg-white/60 shadow-xl overflow-hidden backdrop-blur-md">
-          <TeamLanyardRail
-            items={currentMembers}
-            autoplay={true}
-            interval={3500}
-            caption="Geser atau klik tanda pengenal untuk melihat detail profil & spesialisasi"
-            className="bg-transparent"
-          />
+      {/* Full-Width Interactive Team Lanyard Rail */}
+      <div className="mt-6 w-full">
+        <TeamLanyardRail
+          key={activeTab}
+          items={currentMembers}
+          autoplay={true}
+          interval={3500}
+          caption="Geser rel ke kiri atau kanan, tarik pita lanyard, atau klik kartu tanda pengenal"
+          labels={{
+            flip: "Klik atau tekan Enter untuk membalik kartu",
+            back: "Klik lagi atau tekan Esc untuk kembali",
+            show: "Tampilkan",
+          }}
+        />
+      </div>
+
+      {/* Quick Legend */}
+      <div className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center justify-center gap-6 px-6 text-xs text-[#722F37]/80">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="size-4 text-[#722F37]" />
+          <span>Korps Asisten &amp; Alumni Lintas Angkatan</span>
         </div>
-
-        {/* Quick Legend / Guide */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-[#722F37]/80">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="size-4 text-[#722F37]" />
-            <span>Barcode & QR Code Terenkripsi Sistem Lab</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Mail className="size-4 text-[#722F37]" />
-            <span>Kontak & Afiliasi Resmi Universitas Andalas</span>
-          </div>
+        <div className="flex items-center gap-2">
+          <Mail className="size-4 text-[#722F37]" />
+          <span>Afiliasi Resmi Sistem Informasi Universitas Andalas</span>
         </div>
-
       </div>
     </section>
   );

@@ -59,12 +59,12 @@ export interface TeamLanyardRailProps extends React.ComponentProps<"section"> {
 }
 
 const RATIO = 96 / 62;
-const MAX_W = 124;
-const MIN_RAIL_W = 100;
+const MAX_W = 184;
+const MIN_RAIL_W = 128;
 const EM = 11.2;
 const RAIL_PITCH_MIN = 1.16;
 const RAIL_PITCH_MAX = 1.62;
-const CAROUSEL_PITCH = 1.2;
+const CAROUSEL_PITCH = 1.18;
 const GAP = 0.07;
 const PERSPECTIVE = 900;
 const MAX_STRETCH = 64;
@@ -333,8 +333,8 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
             {!failed && <img src={item.image} alt="" draggable={false} decoding="async" onError={() => setFailed(true)} className="pointer-events-none absolute inset-0 block size-full select-none object-cover" />}
           </span>
         </span>
-        <span className="mt-[0.55em] block w-full truncate text-center text-[1.08em] font-semibold leading-tight tracking-tight">{item.name}</span>
-        <span className="mt-[0.15em] block w-full truncate text-center text-[0.8em] leading-snug text-muted-foreground">{item.role}</span>
+        <span className="mt-[0.55em] block w-full truncate text-center text-[0.98em] font-semibold leading-tight tracking-tight">{item.name}</span>
+        <span className="mt-[0.18em] block w-full truncate text-center text-[0.76em] leading-snug text-muted-foreground">{item.role}</span>
         {item.team && <span className="mt-[0.5em] block w-full truncate text-center text-[0.6em] font-medium uppercase tracking-[0.2em] text-muted-foreground">{item.team}</span>}
         <span className="mt-auto block w-full border-t border-dashed border-border pt-[0.5em]">
           <svg aria-hidden="true" viewBox={`0 0 ${bars.width} 20`} preserveAspectRatio="none" className="block h-[1.6em] w-full text-foreground/80">
@@ -352,13 +352,13 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
           <span className="block truncate text-[0.72em] leading-snug text-muted-foreground">{item.role}</span>
         </span>
         {item.bio && (
-          <span className="absolute inset-x-[0.85em] top-[5.1em] block">
-            <span data-bio className="line-clamp-4 block text-[0.74em] leading-[1.4]">{item.bio}</span>
+          <span className="absolute inset-x-[0.85em] top-[4.85em] block">
+            <span data-bio className="line-clamp-4 block text-[0.7em] leading-[1.35]">{item.bio}</span>
           </span>
         )}
         {tags.length > 0 && (
-          <span className="absolute inset-x-[0.85em] top-[9.8em] flex flex-wrap gap-[0.28em]">
-            {tags.map((tag) => <span key={tag} className="block rounded-full border border-border bg-muted/60 px-[0.6em] py-[0.16em] text-[0.6em] leading-tight text-muted-foreground">{tag}</span>)}
+          <span className="absolute inset-x-[0.85em] top-[9.85em] flex flex-wrap gap-[0.28em]">
+            {tags.map((tag) => <span key={tag} className="block rounded-full border border-border bg-muted/60 px-[0.6em] py-[0.16em] text-[0.58em] leading-tight text-muted-foreground">{tag}</span>)}
           </span>
         )}
         {links.length > 0 && (
@@ -461,7 +461,7 @@ export function TeamLanyardRail({
       const n = Math.max(1, live.current.count);
       const railW = Math.min(MAX_W, (width - 40) / (n * RAIL_PITCH_MIN + 0.4));
       const carousel = railW < MIN_RAIL_W;
-      const W = Math.round((carousel ? clamp(width * 0.3, 96, 118) : railW) * 4) / 4;
+      const W = Math.round((carousel ? clamp(width * 0.155, 138, MAX_W) : railW) * 4) / 4;
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && old.W === W ? old : { width, W, carousel }));
     };
     measure(stage.clientWidth);
@@ -823,7 +823,9 @@ export function TeamLanyardRail({
         else p.mode = L.size.carousel ? "swipe" : p.index >= 0 && !L.reduced ? "drag" : "none";
         if (p.mode !== "none") {
           stop();
-          if (stage.isConnected) stage.setPointerCapture(event.pointerId);
+          if (stage.isConnected) {
+            try { stage.setPointerCapture(event.pointerId); } catch {}
+          }
         }
         if (p.mode === "pull") s.pull = p.index;
         if (p.mode === "drag") {
@@ -886,7 +888,9 @@ export function TeamLanyardRail({
     const s = sim.current;
     const L = live.current;
     const stage = stageRef.current;
-    if (stage?.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    if (stage?.hasPointerCapture(event.pointerId)) {
+      try { stage.releasePointerCapture(event.pointerId); } catch {}
+    }
     pointer.current = { ...p, id: -1 };
     if (p.mode === "pull") {
       const i = s.pull;
@@ -905,7 +909,14 @@ export function TeamLanyardRail({
       const dx = event.clientX - p.x;
       const n = L.count;
       const current = L.active ?? L.carouselIndex;
-      const by = Math.abs(dx) > 40 || Math.abs(p.v) > 0.45 ? (dx < 0 ? 1 : -1) : 0;
+      const pitch = Math.max(120, L.size.W * CAROUSEL_PITCH);
+      let by = 0;
+      if (Math.abs(dx) > 36) {
+        const raw = Math.round(-dx / pitch);
+        by = raw !== 0 ? raw : (dx < 0 ? 1 : -1);
+      } else if (Math.abs(p.v) > 0.35) {
+        by = p.v < 0 ? 1 : -1;
+      }
       pointer.current.swipe = 0;
       const next = L.cyclic ? (((current + by) % n) + n) % n : clamp(current + by, 0, n - 1);
       if (next === L.active) retarget();
@@ -943,6 +954,24 @@ export function TeamLanyardRail({
     buttons.current[next]?.focus({ preventScroll: true });
   };
 
+  const wheelStamp = React.useRef(0);
+  const stepCarousel = React.useCallback((delta: number) => {
+    const L = live.current;
+    stop();
+    const from = L.active ?? L.carouselIndex;
+    const next = L.cyclic ? (((from + delta) % L.count) + L.count) % L.count : clamp(from + delta, 0, L.count - 1);
+    setFocusIndex(next);
+    setActive(next);
+  }, [setActive, stop]);
+
+  const onWheel = (event: React.WheelEvent) => {
+    if (!size.carousel || Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 22) return;
+    const now = performance.now();
+    if (now - wheelStamp.current < 280) return;
+    wheelStamp.current = now;
+    stepCarousel(event.deltaX > 0 ? 1 : -1);
+  };
+
   const g = geo;
   const W = g.W;
   const base = W / EM;
@@ -978,12 +1007,13 @@ export function TeamLanyardRail({
         role="group"
         aria-label={heading ?? "Team"}
         aria-roledescription="lanyard rail"
-        className="relative mt-4 w-full touch-pan-y select-none"
+        className={`relative mt-4 w-full touch-pan-y select-none ${size.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={{ height: g.height, overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
         onPointerUp={(event) => finishPointer(event, false)}
         onPointerCancel={(event) => finishPointer(event, true)}
+        onWheel={onWheel}
         onPointerLeave={(event) => {
           pointer.current.hoverHit = -1;
           if (event.pointerType === "mouse" && pointer.current.id < 0 && !size.carousel && !document.activeElement?.matches("[data-badge]:focus-visible")) setActive(null);
@@ -1118,10 +1148,31 @@ export function TeamLanyardRail({
       </div>
 
       {size.carousel && count > 1 && (
-        <div className="relative z-10 mt-1 flex justify-center gap-1.5" role="group" aria-label={labels.show}>
-          {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={centerIndex === i} onClick={() => { stop(); setActive(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
-          ))}
+        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4" role="group" aria-label={labels.show}>
+          <button
+            type="button"
+            aria-label="Geser ke kiri"
+            onClick={() => stepCarousel(-1)}
+            className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-card/85 text-foreground shadow-sm transition hover:bg-card"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
+          </button>
+          <span className="min-w-[4.5rem] text-center font-mono text-xs font-semibold tabular-nums text-foreground/80">
+            {String((centerIndex ?? 0) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+          </span>
+          <div className="hidden items-center gap-1 sm:flex">
+            {items.map((item, i) => (
+              <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={centerIndex === i} onClick={() => { stop(); setActive(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Geser ke kanan"
+            onClick={() => stepCarousel(1)}
+            className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-card/85 text-foreground shadow-sm transition hover:bg-card"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 3 5 5-5 5" /></svg>
+          </button>
         </div>
       )}
 
