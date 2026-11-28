@@ -25,8 +25,8 @@ export default function Navbar() {
 
     const onTearOpen = (e: Event) => {
       const openVal = (e as CustomEvent<number>).detail;
-      // Wait until the top torn paper piece has 100% exited the top of the screen (openVal >= 0.998) before showing Navbar
-      if (window.scrollY > 10 || openVal >= 0.998) {
+      // Show Navbar the exact instant the paper tear completes (openVal >= 0.98)
+      if (window.scrollY > 5 || openVal >= 0.98) {
         setNavStage("solid");
       } else {
         setNavStage("hidden");

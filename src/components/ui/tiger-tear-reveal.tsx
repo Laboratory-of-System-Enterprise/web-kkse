@@ -67,11 +67,14 @@ export function smooth(a: number, b: number, x: number) {
 
 /** One progress value (0..1) drives the crack, full-screen tear opening, and depth entry. */
 export function stages(p: number) {
+  // Linear/accelerating open curve so the paper never slows to a crawl near the screen edge
+  const openRaw = clamp01((p - 0.18) / 0.82)
+  const open = openRaw * (0.8 + 0.2 * openRaw)
   return {
     crack: smooth(0.01, 0.18, p), // Phase 1 (0.01..0.18): crack shoots across ENTERPRISE while paper is whole
-    open: smooth(0.18, 1.0, p), // Phase 2 (0.18..1.00): paper splits and clears the viewport right at p = 1.0
-    enter: smooth(0.18, 1.0, p), // Revealed section zooms forward (0.92 -> 1.0) finishing at the exact same instant
-    shake: smooth(0.13, 0.19, p) * (1 - smooth(0.2, 0.3, p)), // subtle jolt right as the paper gives way
+    open, // Phase 2 (0.18..1.00): paper splits and exits the screen edge right at open = 1.0
+    enter: smooth(0.18, 1.0, p), // Revealed section zooms forward (0.94 -> 1.0)
+    shake: smooth(0.13, 0.19, p) * (1 - smooth(0.2, 0.3, p)),
   }
 }
 
@@ -99,8 +102,8 @@ export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500
  */
 export function pieceMotion(open: number) {
   return {
-    top: { dx: -18 * open, dy: -455 * open, rot: -2.4 * open },
-    bottom: { dx: 20 * open, dy: 375 * open, rot: 2.0 * open },
+    top: { dx: -18 * open, dy: -418 * open, rot: -2.4 * open },
+    bottom: { dx: 20 * open, dy: 325 * open, rot: 2.0 * open },
   }
 }
 
@@ -236,7 +239,8 @@ export default function TigerTearReveal({
 
     const broadcast = (p: number) => {
       setPState(p)
-      const openNow = smooth(0.18, 1.0, p)
+      const openRaw = clamp01((p - 0.18) / 0.82)
+      const openNow = openRaw * (0.8 + 0.2 * openRaw)
       window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: openNow }))
     }
 
@@ -244,15 +248,20 @@ export default function TigerTearReveal({
 
     const tick = () => {
       rafId = 0
+      // Once scrolling down reaches the final 10% at the edge of the screen (>= 0.90),
+      // auto-finish to 1.0 so the paper never stops right at the screen rim without showing Navbar!
+      if (targetP >= 0.9 && targetP > currentP) {
+        targetP = 1
+      }
       const diff = targetP - currentP
       if (Math.abs(diff) > 0.0004) {
         const isCracking = currentP < 0.18 && targetP > currentP
-        const maxStep = isCracking ? 0.018 : 0.032
-        const damped = diff * 0.22
+        const maxStep = isCracking ? 0.018 : 0.034
+        const damped = diff * 0.24
         const step =
           diff > 0
-            ? Math.min(maxStep, Math.max(0.005, damped))
-            : Math.max(-maxStep * 1.2, Math.min(-0.005, damped))
+            ? Math.min(maxStep, Math.max(0.006, damped))
+            : Math.max(-maxStep * 1.2, Math.min(-0.006, damped))
 
         if (Math.abs(diff) <= Math.abs(step)) {
           currentP = targetP
@@ -260,7 +269,7 @@ export default function TigerTearReveal({
           currentP = clamp01(currentP + step)
         }
 
-        if (currentP >= 0.996) {
+        if (currentP >= 0.992) {
           currentP = 1
           targetP = 1
         }
@@ -270,7 +279,7 @@ export default function TigerTearReveal({
           rafId = requestAnimationFrame(tick)
         }
       } else {
-        currentP = targetP >= 0.996 ? 1 : targetP
+        currentP = targetP >= 0.992 ? 1 : targetP
         broadcast(currentP)
       }
     }
