@@ -69,7 +69,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       taglineColor="#4E1D23"
       height="100svh"
       scrollDistance="135svh"
-      hint={true}
+      hint={false}
     >
       {/* =================================================================
           REVEALED SECTION 1 (UNCOVERED AS THE POSTER TEARS IN TWO)
