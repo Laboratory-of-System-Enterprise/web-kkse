@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import TeamLanyardRail, { LanyardMember } from "@/components/ui/team-lanyard-rail";
-import { Users, Award, Sparkles, ShieldCheck, Mail } from "lucide-react";
+import { Users, Award, Sparkles } from "lucide-react";
 
 const PORTRAITS = [
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&h=960&q=85",
@@ -286,7 +286,6 @@ export default function AssistantTeam() {
           key={activeTab}
           items={currentMembers}
           autoplay={false}
-          caption="Geser rel ke kiri atau kanan, tarik pita lanyard, atau klik kartu untuk melihat detail asisten"
           labels={{
             flip: "Klik kartu untuk melihat detail asisten",
             back: "Klik lagi atau tekan Esc untuk kembali",
@@ -296,18 +295,6 @@ export default function AssistantTeam() {
             close: "Tutup",
           }}
         />
-      </div>
-
-      {/* Quick Legend */}
-      <div className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center justify-center gap-6 px-6 text-xs text-[#722F37]/80">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="size-4 text-[#722F37]" />
-          <span>Korps Asisten &amp; Alumni Lintas Angkatan</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Mail className="size-4 text-[#722F37]" />
-          <span>Afiliasi Resmi Sistem Informasi Universitas Andalas</span>
-        </div>
       </div>
     </section>
   );

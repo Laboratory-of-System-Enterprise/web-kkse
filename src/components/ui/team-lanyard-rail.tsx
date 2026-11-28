@@ -1175,7 +1175,7 @@ export function TeamLanyardRail({
       </div>
 
       {size.carousel && count > 1 && (
-        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4" role="group" aria-label={labels.show}>
+        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4 pb-2" role="group" aria-label={labels.show}>
           <button
             type="button"
             aria-label="Geser ke kiri"
@@ -1203,14 +1203,16 @@ export function TeamLanyardRail({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-3 px-6 pb-7 pt-3 text-center">
-        <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.6rem]">
-          <p className="text-sm font-medium">{line1}</p>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{line2}</p>
-          {showingBack && person?.bio && <span className="sr-only">{person.bio}</span>}
-        </div>
-        {action}
+      <div id={`${uid}-caption`} aria-live="polite" className="sr-only">
+        <p>{line1}</p>
+        <p>{line2}</p>
+        {showingBack && person?.bio && <span>{person.bio}</span>}
       </div>
+      {action && (
+        <div className="relative z-10 flex flex-col items-center gap-3 px-6 pb-4 pt-2 text-center">
+          {action}
+        </div>
+      )}
 
       {openIndex !== null && items[openIndex] && (
         <BadgeDetail
