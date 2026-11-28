@@ -157,59 +157,64 @@ const CSS =
   ".dsh-top .dsh-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}" +
   ".dsh-pager{position:absolute;left:76px;top:172px;display:flex;flex-direction:column;align-items:center;gap:7px}" +
   ".dsh-dot{width:14px;height:10px;display:grid;place-items:center}" +
-  ".dsh-dot i{display:block;width:3px;height:3px;border-radius:3px;background:var(--color-foreground);opacity:.45;transition:height .45s cubic-bezier(.3,.7,.2,1),opacity .3s}" +
+  ".dsh-dot i{display:block;width:3px;height:3px;border-radius:3px;background:var(--color-foreground);opacity:.35;transition:height .45s cubic-bezier(.3,.7,.2,1),opacity .3s}" +
   ".dsh-dot[aria-current] i{height:22px;opacity:.9}" +
   ".dsh-dot[aria-current]{height:26px}" +
   ".dsh-dot{transition:height .45s cubic-bezier(.3,.7,.2,1)}" +
   ".dsh-plates{position:absolute;left:130px;top:82px;width:245px;height:245px;touch-action:pan-y}" +
   ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
-  ".dsh-orbit img{display:block;width:245px;height:245px;max-width:none;border-radius:9999px;object-fit:cover;border:5px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
-  "filter:drop-shadow(0 16px 22px rgba(78,29,35,.22)) drop-shadow(0 3px 5px rgba(78,29,35,.14))}" +
-  ".dsh-head{position:absolute;left:392px;top:96px;width:308px;height:150px}" +
+  ".dsh-orbit img{display:block;width:245px;height:245px;max-width:none;border-radius:9999px;object-fit:cover;border:6px solid #FAF5EA;user-select:none;-webkit-user-drag:none;" +
+  "box-shadow:0 0 0 1px rgba(114,47,55,.14),0 24px 48px -16px rgba(78,29,35,.26)}" +
+  ".dsh-head{position:absolute;left:396px;top:96px;width:302px;height:146px}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
-  ".dsh-eye{font-size:12px;font-weight:600;letter-spacing:.04em;margin:0 0 4px 2px}" +
-  ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1.04;text-transform:uppercase;margin:0}" +
-  ".dsh-t1{font-weight:200;letter-spacing:-.015em;margin-top:6px}" +
-  ".dsh-t2{font-weight:800;letter-spacing:-.025em;margin-top:6px;color:color-mix(in oklab,var(--color-foreground) 86%,transparent)}" +
-  ".dsh-acts{position:absolute;left:394px;top:276px;display:flex;gap:28px;font-size:12px;font-weight:600}" +
-  ".dsh-acts .dsh-btn{display:flex;align-items:center;gap:9px;padding:4px 0}" +
+  ".dsh-eye{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.62;margin:0 0 8px}" +
+  ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1.05;text-transform:uppercase;margin:0}" +
+  ".dsh-t1{font-weight:300;letter-spacing:-.02em;margin-top:2px}" +
+  ".dsh-t2{font-weight:800;letter-spacing:-.03em;margin-top:4px;color:#722F37}" +
+  ".dsh-acts{position:absolute;left:396px;top:262px;display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600}" +
+  ".dsh-acts .dsh-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;transition:all .2s}" +
+  ".dsh-acts .dsh-btn-primary{background:#722F37;color:#FAF5EA;border:1px solid #722F37}" +
+  ".dsh-acts .dsh-btn-primary:hover{background:#582229}" +
+  ".dsh-acts .dsh-btn-ghost{background:rgba(250,245,234,.75);color:#722F37;border:1px solid rgba(114,47,55,.22)}" +
+  ".dsh-acts .dsh-btn-ghost:hover{background:#FAF5EA;border-color:#722F37}" +
   ".dsh-acts .dsh-ico{width:13px;height:13px}" +
-  ".dsh-acts .dsh-fill{fill:currentColor;stroke:none}" +
-  ".dsh-card{position:absolute;left:722px;top:96px;width:223px;padding:18px 20px 20px;border-radius:20px;" +
-  "background:color-mix(in oklab,var(--color-background) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);" +
-  "box-shadow:0 1px 0 color-mix(in oklab,var(--color-foreground) 6%,transparent) inset,0 18px 40px -24px rgba(0,0,0,.25)}" +
-  ".dsh-tabs{display:flex;justify-content:space-between;white-space:nowrap;gap:8px;padding:0 4px;font-size:12px;margin-bottom:14px}" +
-  ".dsh-tab{color:var(--color-muted-foreground);font-weight:500;padding:3px 0}" +
-  ".dsh-tab[aria-selected=true]{color:var(--color-foreground);font-weight:600}" +
+  ".dsh-card{position:absolute;left:722px;top:92px;width:228px;padding:18px;border-radius:22px;border:1px solid rgba(114,47,55,.15);" +
+  "background:#FAF5EA;box-shadow:0 20px 44px -24px rgba(78,29,35,.18)}" +
+  ".dsh-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:10px;background:rgba(114,47,55,.07);font-size:11.5px;margin-bottom:16px}" +
+  ".dsh-tab{color:rgba(114,47,55,.65);font-weight:600;padding:6px 8px;border-radius:8px;text-align:center;transition:all .2s}" +
+  ".dsh-tab[aria-selected=true]{background:#FAF5EA;color:#722F37;font-weight:700;box-shadow:0 1px 4px rgba(78,29,35,.1)}" +
   ".dsh-bodies{display:grid}" +
   ".dsh-body{grid-area:1/1;visibility:hidden}" +
-  ".dsh-rate{position:relative;height:62px;margin:0 0 10px 6px}" +
-  ".dsh-badge{position:absolute;left:0;top:0;width:64px;height:62px;border-radius:12px}" +
-  ".dsh-badge svg{position:absolute;left:26px;bottom:8px;width:12px;height:12px;fill:#EFDFBB;opacity:.8}" +
-  ".dsh-num{color:#EFDFBB;position:absolute;left:11px;top:6px;font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1}" +
-  ".dsh-chef{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}" +
-  ".dsh-kit{font-size:10.5px;color:var(--color-muted-foreground);margin:3px 0 12px}" +
-  ".dsh-desc{font-size:11.5px;line-height:1.38;margin:0;min-height:48px}" +
-  ".dsh-ing{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none;min-height:52px}" +
-  ".dsh-ing li{font-size:11px;padding:4px 9px;border-radius:99px;background:color-mix(in oklab,var(--color-foreground) 7%,transparent)}" +
-  ".dsh-react{display:flex;gap:12px;margin-top:12px}" +
-  ".dsh-like{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 10px;border-radius:99px;font-size:10.5px;" +
-  "background:color-mix(in oklab,var(--color-foreground) 6%,transparent);transition:background .25s}" +
-  ".dsh-meh{width:34px;height:34px;display:grid;place-items:center;border-radius:99px;background:color-mix(in oklab,var(--color-foreground) 6%,transparent)}" +
-  ".dsh-react .dsh-ico{width:16px;height:16px}" +
+  ".dsh-rate{display:flex;align-items:center;gap:12px;margin:0 0 12px}" +
+  ".dsh-badge{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}" +
+  ".dsh-num{color:#FAF5EA;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1}" +
+  ".dsh-rate-meta{display:flex;flex-direction:column;gap:2px}" +
+  ".dsh-rate-kicker{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(114,47,55,.5)}" +
+  ".dsh-chef{font-size:14px;font-weight:700;letter-spacing:-.01em;margin:0;color:#722F37;line-height:1.2}" +
+  ".dsh-kit{font-size:10.5px;color:rgba(114,47,55,.62);margin:0 0 10px;font-weight:500}" +
+  ".dsh-desc{font-size:11.5px;line-height:1.45;margin:0;min-height:66px;color:rgba(114,47,55,.82)}" +
+  ".dsh-ing{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none;min-height:66px;align-content:flex-start}" +
+  ".dsh-ing li{font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(239,223,187,.55);border:1px solid rgba(114,47,55,.14);color:#722F37}" +
+  ".dsh-react{display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(114,47,55,.1)}" +
+  ".dsh-like{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font-size:10.5px;font-weight:600;color:#722F37;" +
+  "background:rgba(239,223,187,.65);border:1px solid rgba(114,47,55,.15);transition:background .25s}" +
+  ".dsh-meh{width:30px;height:30px;display:grid;place-items:center;border-radius:99px;background:rgba(114,47,55,.06)}" +
+  ".dsh-react .dsh-ico{width:14px;height:14px}" +
   ".dsh-react [aria-pressed=true] .dsh-ico{fill:currentColor}" +
-  ".dsh-strip{position:absolute;left:130px;top:362px;width:550px;height:122px;display:flex;align-items:center}" +
-  ".dsh-arrow{width:36px;height:36px;display:grid;place-items:center;flex:none}" +
-  ".dsh-arrow svg{width:12px;height:16px;fill:currentColor}" +
-  ".dsh-win{position:relative;width:" + ITEM * VISIBLE + "px;height:122px;overflow:hidden;flex:none;margin:0 2px;" +
-  "-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}" +
+  ".dsh-strip{position:absolute;left:130px;top:360px;width:550px;height:122px;display:flex;align-items:center}" +
+  ".dsh-arrow{width:34px;height:34px;border-radius:9999px;border:1px solid rgba(114,47,55,.16);background:rgba(250,245,234,.7);display:grid;place-items:center;flex:none;color:#722F37;transition:background .2s}" +
+  ".dsh-arrow:hover{background:#FAF5EA}" +
+  ".dsh-arrow svg{width:10px;height:14px;fill:currentColor}" +
+  ".dsh-win{position:relative;width:" + ITEM * VISIBLE + "px;height:122px;overflow:hidden;flex:none;margin:0 4px;" +
+  "-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}" +
   ".dsh-track{position:absolute;left:0;top:0;display:flex;transition:transform .6s cubic-bezier(.65,0,.35,1)}" +
-  ".dsh-th{width:" + ITEM + "px;height:122px;display:flex;justify-content:center;padding-top:3px}" +
-  ".dsh-th .dsh-btn{width:80px;height:116px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:9px;transition:background .45s}" +
-  ".dsh-th .dsh-btn[aria-current]{background:color-mix(in oklab,var(--color-background) 62%,transparent);box-shadow:0 10px 24px -16px rgba(0,0,0,.3)}" +
-  ".dsh-th img{width:56px;height:56px;max-width:none;border-radius:9999px;object-fit:cover;border:2px solid #FAF5EA;filter:drop-shadow(0 4px 6px rgba(78,29,35,.18));transition:transform .45s}" +
+  ".dsh-th{width:" + ITEM + "px;height:122px;display:flex;justify-content:center;padding-top:4px}" +
+  ".dsh-th .dsh-btn{width:88px;height:112px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 6px 0;border:1px solid transparent;transition:all .35s}" +
+  ".dsh-th .dsh-btn[aria-current]{background:#FAF5EA;border-color:rgba(114,47,55,.16);box-shadow:0 12px 24px -16px rgba(78,29,35,.22)}" +
+  ".dsh-th img{width:54px;height:54px;max-width:none;border-radius:9999px;object-fit:cover;border:2px solid #FAF5EA;box-shadow:0 4px 10px -2px rgba(78,29,35,.18);transition:transform .35s}" +
   ".dsh-th .dsh-btn[aria-current] img{transform:scale(1.06)}" +
-  ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:500;color:color-mix(in oklab,var(--color-foreground) 78%,transparent);max-width:78px}" +
+  ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:600;color:rgba(114,47,55,.72);max-width:80px}" +
+  ".dsh-th .dsh-btn[aria-current] span{color:#722F37}" +
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
   ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:14px 16px 18px}" +
@@ -234,8 +239,8 @@ const SHOW = "inset(0% 0% 0% 0%)"
 const Icon = {
   search: <svg className="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>,
   menu: <svg className="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" /></svg>,
-  play: <svg className="dsh-ico dsh-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" /></svg>,
-  order: <svg className="dsh-ico dsh-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 3 15h18zM3 18h18v2.5H3z" /></svg>,
+  play: <svg className="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>,
+  order: <svg className="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>,
   up: <svg className="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H3.5V10zM7 10l4-7c1.6 0 2.6 1.2 2.2 2.8L12.6 9H19a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7" /></svg>,
   down: <svg className="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V4h3.5v10zM17 14l-4 7c-1.6 0-2.6-1.2-2.2-2.8l.6-3.2H5a2 2 0 0 1-2-2.3l1.3-7A2 2 0 0 1 6.3 4H17" /></svg>,
 }
@@ -487,7 +492,7 @@ export function DishOrbitCarousel({
 
       <div className="dsh-canvas">
         <svg className="dsh-arc" viewBox="0 0 960 520" aria-hidden="true">
-          <path ref={arcRef} style={{ opacity: 0.2 }} />
+          <path ref={arcRef} style={{ opacity: 0.085 }} />
         </svg>
 
         <div className="dsh-top">
@@ -527,7 +532,7 @@ export function DishOrbitCarousel({
         <div className="dsh-acts">
           <button
             type="button"
-            className="dsh-btn"
+            className="dsh-btn dsh-btn-primary"
             onClick={() => {
               setTab((t) => (t === "overview" ? "ingredients" : "overview"))
               if (dish) onPlay?.(dish, index)
@@ -536,7 +541,7 @@ export function DishOrbitCarousel({
             {Icon.play}
             {tab === "overview" ? playLabel : tabOverviewLabel}
           </button>
-          <button type="button" className="dsh-btn" onClick={() => dish && onOrder?.(dish, index)}>{Icon.order}{orderLabel}</button>
+          <button type="button" className="dsh-btn dsh-btn-ghost" onClick={() => dish && onOrder?.(dish, index)}>{orderLabel}{Icon.order}</button>
         </div>
 
         <div className="dsh-card">
@@ -552,17 +557,15 @@ export function DishOrbitCarousel({
               <div key={i} ref={(el) => { bodies.current[i] = el }} className="dsh-body" aria-hidden={i !== index}>
                 <div className="dsh-rate">
                   <div className="dsh-badge" style={{ background: d.accent }}>
-                    {d.badgeText ? (
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16" stroke="#722F37" strokeWidth="1.5" /></svg>
-                    ) : (
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
-                    )}
+                    <span className="dsh-num" aria-label={d.badgeText ? "Kegiatan " + d.badgeText : "Rated " + d.rating.toFixed(1) + " out of 5"}>
+                      {d.badgeText ?? d.rating.toFixed(1)}
+                    </span>
                   </div>
-                  <span className="dsh-num" aria-label={d.badgeText ? "Kegiatan " + d.badgeText : "Rated " + d.rating.toFixed(1) + " out of 5"}>
-                    {d.badgeText ?? d.rating.toFixed(1)}
-                  </span>
+                  <div className="dsh-rate-meta">
+                    <span className="dsh-rate-kicker">Agenda #{d.badgeText ?? String(i + 1).padStart(2, "0")}</span>
+                    <p className="dsh-chef">{d.chef}</p>
+                  </div>
                 </div>
-                <p className="dsh-chef">{d.chef}</p>
                 <p className="dsh-kit">{d.kitchen ?? " "}</p>
                 {tab === "overview" || !d.ingredients?.length ? (
                   <p className="dsh-desc">{d.description}</p>
@@ -593,7 +596,7 @@ export function DishOrbitCarousel({
         </div>
 
         <div className="dsh-strip">
-          <button type="button" className="dsh-btn" aria-label="Previous dish" onClick={() => step(-1)}>
+          <button type="button" className="dsh-btn dsh-arrow" aria-label="Agenda sebelumnya" onClick={() => step(-1)}>
             <svg viewBox="0 0 12 16" aria-hidden="true"><path d="M11 0v16L0 8z" /></svg>
           </button>
           <div className="dsh-win">
@@ -608,7 +611,7 @@ export function DishOrbitCarousel({
               ))}
             </div>
           </div>
-          <button type="button" className="dsh-btn" aria-label="Next dish" onClick={() => step(1)}>
+          <button type="button" className="dsh-btn dsh-arrow" aria-label="Agenda berikutnya" onClick={() => step(1)}>
             <svg viewBox="0 0 12 16" aria-hidden="true"><path d="M1 0v16l11-8z" /></svg>
           </button>
         </div>

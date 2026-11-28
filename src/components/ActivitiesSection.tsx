@@ -150,7 +150,7 @@ export default function ActivitiesSection() {
   return (
     <section id="kegiatan-lab" className="relative border-t border-[#722F37]/15 bg-[#EFDFBB]">
       {/* Section Header */}
-      <div className="mx-auto max-w-6xl px-6 pb-0 pt-24">
+      <div className="mx-auto max-w-6xl px-6 pb-2 pt-20">
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           Agenda Laboratorium
         </span>
