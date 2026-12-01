@@ -73,8 +73,7 @@ export default function PracticumModules() {
 
   return (
     <section
-      id="modul-praktikum"
-      className="relative border-b border-[#722F37]/15 bg-[#EFDFBB] py-24"
+      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-24"
     >
       <div className="mx-auto max-w-6xl px-6">
         {/* Section Header */}

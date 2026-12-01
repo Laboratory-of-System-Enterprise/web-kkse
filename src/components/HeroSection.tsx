@@ -29,11 +29,11 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       paper="#EFDFBB"
       ink="#722F37"
       taglineColor="#4E1D23"
-      height="100svh"
+      height="100dvh"
       hint={false}
     >
       {/* Full-Screen Hero Canvas (Edge-to-Edge) */}
-      <div className="h-screen w-full bg-[#1A080B]">
+      <div className="h-[100dvh] w-full bg-[#1A080B]">
         <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#1A080B]">
           {/* =============================================================
               BACKGROUND PHOTO (Foto Bersama Asisten Lab)

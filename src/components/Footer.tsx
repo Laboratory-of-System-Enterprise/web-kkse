@@ -10,7 +10,6 @@ export default function Footer() {
 
   return (
     <footer
-      id="footer"
       className="relative z-10 flex flex-col overflow-hidden bg-[#722F37] pt-24 text-[#FAF5EA] sm:pt-24 md:pt-20"
     >
       {/* Top Grid Content */}

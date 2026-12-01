@@ -98,7 +98,7 @@ export default function ResearchTracks() {
   const selectedTrack = tracks.find((t) => t.id === activeTab) || tracks[0];
 
   return (
-    <section id="riset-klaster" className="py-24 bg-gradient-to-b from-[#EFDFBB] via-[#FAF5EA] to-[#EFDFBB] relative border-b border-[#722F37]/15">
+    <section className="min-h-[100dvh] flex flex-col justify-center py-24 bg-gradient-to-b from-[#EFDFBB] via-[#FAF5EA] to-[#EFDFBB] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">

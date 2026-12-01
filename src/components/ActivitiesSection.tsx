@@ -98,7 +98,6 @@ const lseActivities: PictureRailItem[] = [
 export default function ActivitiesSection() {
   return (
     <PictureRailGallery
-      id="kegiatan-lab"
       items={lseActivities}
       mode="carousel"
       eyebrow="Agenda Laboratorium"
@@ -111,7 +110,7 @@ export default function ActivitiesSection() {
         close: "Tutup",
         open: "Klik bingkai untuk melihat",
       }}
-      className="border-t border-[#722F37]/15 py-14 sm:py-20"
+      className="min-h-[100dvh] flex flex-col justify-center py-14 sm:py-20"
     />
   );
 }

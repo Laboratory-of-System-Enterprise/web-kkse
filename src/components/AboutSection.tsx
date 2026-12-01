@@ -5,7 +5,7 @@ import { Server, ShieldCheck, Target, Award, Database, Network, Sparkles, Shirt 
 
 export default function AboutSection() {
   return (
-    <section id="tentang-lab" className="py-24 bg-gradient-to-b from-[#FAF5EA] via-[#EFDFBB] to-[#FAF5EA] relative overflow-hidden border-b border-[#722F37]/15">
+    <section className="min-h-[100dvh] flex flex-col justify-center py-24 bg-gradient-to-b from-[#FAF5EA] via-[#EFDFBB] to-[#FAF5EA] relative overflow-hidden">
       {/* Decorative subtle background grid */}
       <div className="absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
 

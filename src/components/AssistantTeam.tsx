@@ -232,8 +232,7 @@ export default function AssistantTeam() {
 
   return (
     <section
-      id="tim-asisten"
-      className="relative border-b border-[#722F37]/15 bg-[#EFDFBB] py-20 sm:py-24"
+      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-20 sm:py-24"
     >
       {/* Header & Tabs */}
       <div className="mx-auto max-w-6xl px-6 text-center">

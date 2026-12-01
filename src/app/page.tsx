@@ -9,6 +9,7 @@ import PracticumModules from "@/components/PracticumModules";
 import AssistantTeam from "@/components/AssistantTeam";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import { SectionDeck, DeckSection } from "@/components/ui/section-deck";
 
 export default function Home() {
   const handleScrollToSection = (id: string) => {
@@ -19,20 +20,45 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-x-clip">
-      <main className="flex-1">
-        <HeroSection 
-          onExploreClick={() => handleScrollToSection("tentang-lab")}
-          onRecruitmentClick={() => handleScrollToSection("kegiatan-lab")}
-        />
-        <AboutSection />
-        <ResearchTracks />
-        <ActivitiesSection />
-        <PracticumModules />
-        <AssistantTeam />
-        <ContactSection />
-      </main>
-      <Footer />
+    <div className="relative min-h-screen flex flex-col bg-[#240B0E] text-foreground overflow-x-clip">
+      <SectionDeck>
+        <main className="contents">
+          <DeckSection index={0} anchorId="beranda">
+            <HeroSection
+              onExploreClick={() => handleScrollToSection("tentang-lab")}
+              onRecruitmentClick={() => handleScrollToSection("kegiatan-lab")}
+            />
+          </DeckSection>
+
+          <DeckSection index={1} anchorId="tentang-lab">
+            <AboutSection />
+          </DeckSection>
+
+          <DeckSection index={2} anchorId="riset-klaster">
+            <ResearchTracks />
+          </DeckSection>
+
+          <DeckSection index={3} anchorId="kegiatan-lab">
+            <ActivitiesSection />
+          </DeckSection>
+
+          <DeckSection index={4} anchorId="modul-praktikum">
+            <PracticumModules />
+          </DeckSection>
+
+          <DeckSection index={5} anchorId="tim-asisten">
+            <AssistantTeam />
+          </DeckSection>
+
+          <DeckSection index={6} anchorId="kontak">
+            <ContactSection />
+          </DeckSection>
+        </main>
+
+        <DeckSection index={7} anchorId="footer" isLast>
+          <Footer />
+        </DeckSection>
+      </SectionDeck>
     </div>
   );
 }

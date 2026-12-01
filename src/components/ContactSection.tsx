@@ -82,8 +82,7 @@ export default function ContactSection() {
 
   return (
     <section
-      id="kontak"
-      className="relative border-b border-[#722F37]/15 bg-[#FAF5EA] py-24"
+      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#FAF5EA] py-24"
     >
       <div className="mx-auto max-w-6xl px-6">
         {/* Section Header */}
