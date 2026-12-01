@@ -16,7 +16,7 @@ const lseActivities: PictureRailItem[] = [
     image:
       "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
     aspect: 1.45,
-    frame: "oak",
+    frame: "walnut",
     mat: true,
     drop: -0.02,
     details: [
@@ -33,7 +33,7 @@ const lseActivities: PictureRailItem[] = [
     image:
       "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
     aspect: 1.38,
-    frame: "black",
+    frame: "wine",
     mat: false,
     drop: 0.08,
     details: [
@@ -50,7 +50,7 @@ const lseActivities: PictureRailItem[] = [
     image:
       "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
     aspect: 1.48,
-    frame: "white",
+    frame: "cream",
     mat: true,
     drop: -0.01,
     details: [
@@ -67,7 +67,7 @@ const lseActivities: PictureRailItem[] = [
     image:
       "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
     aspect: 1.4,
-    frame: "oak",
+    frame: "walnut",
     mat: false,
     drop: 0.09,
     details: [
@@ -84,7 +84,7 @@ const lseActivities: PictureRailItem[] = [
     image:
       "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80",
     aspect: 1.45,
-    frame: "black",
+    frame: "wine",
     mat: true,
     drop: 0.02,
     details: [

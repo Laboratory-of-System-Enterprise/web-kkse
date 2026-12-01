@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-export type PictureFrameStyle = "black" | "oak" | "white";
+export type PictureFrameStyle = "wine" | "walnut" | "cream" | "black" | "oak" | "white";
 
 export interface PictureRailItem {
   id: string;
@@ -15,7 +15,7 @@ export interface PictureRailItem {
   image: string;
   /** Width ÷ height of the artwork. Defaults to 0.8 (a 4:5 portrait). */
   aspect?: number;
-  /** Frame moulding. Defaults to "black". */
+  /** Frame moulding. Defaults to "wine". */
   frame?: PictureFrameStyle;
   /** Adds a bevel-cut mat board around the artwork. */
   mat?: boolean;
@@ -85,22 +85,17 @@ const DRAG_COUPLING = 0.16;
 const NEIGHBOUR_KICK = 12;
 const DEG = 180 / Math.PI;
 
-const FRAME_BASE = {
-  black: "color-mix(in oklab, black 82%, white)",
-  oak: "color-mix(in oklab, burlywood 62%, peru)",
-  white: "color-mix(in oklab, white 96%, wheat)",
-} as const;
-const FRAME_RELIEF = {
-  black: [-0.45, 0.22, 0.06, -0.14, -0.5, 1],
-  oak: [-0.36, 0.18, 0.05, -0.12, -0.42, 1],
-  white: [-0.15, 0.05, 0.02, -0.05, -0.2, 0.55],
-} as const;
-const BRASS = "linear-gradient(to bottom, color-mix(in oklab, gold 35%, white) 0%, color-mix(in oklab, goldenrod 80%, white) 32%, color-mix(in oklab, darkgoldenrod 85%, black) 72%, color-mix(in oklab, darkgoldenrod 55%, black) 100%)";
-const BRASS_DIM = "linear-gradient(to bottom, color-mix(in oklab, goldenrod 50%, white) 0%, color-mix(in oklab, darkgoldenrod 78%, black) 38%, color-mix(in oklab, darkgoldenrod 48%, black) 100%)";
-const BRASS_SIDE = "linear-gradient(to right, color-mix(in oklab, goldenrod 70%, white), color-mix(in oklab, darkgoldenrod 80%, black) 70%, color-mix(in oklab, darkgoldenrod 50%, black))";
-const WARM = "color-mix(in oklab, white 55%, gold)";
-const PAPER = "color-mix(in oklab, white 95%, wheat)";
-const INK = "color-mix(in oklab, black 84%, white)";
+const CLAMP_METAL = "linear-gradient(to bottom, #F4E9CE 0%, #D8C398 42%, #9A7D56 100%)";
+const CLAMP_WINE = "linear-gradient(to bottom, #8C3C46 0%, #722F37 52%, #4E1D23 100%)";
+const WARM = "#FAF5EA";
+const PAPER = "#FAF5EA";
+const INK = "#4E1D23";
+
+function normalizeFrame(style: PictureFrameStyle | undefined): "wine" | "walnut" | "cream" {
+  if (style === "walnut" || style === "oak") return "walnut";
+  if (style === "cream" || style === "white") return "cream";
+  return "wine";
+}
 
 /** When the input happened, not when a busy main thread got to it (falls back to now for epoch-style stamps). */
 function stamp(event: { timeStamp: number }) {
@@ -112,17 +107,6 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
 
-function mix(color: string, amount: number) {
-  if (amount === 0) return color;
-  const keep = Math.round((1 - Math.min(1, Math.abs(amount))) * 1000) / 10;
-  return `color-mix(in oklab, ${color} ${keep}%, ${amount > 0 ? "white" : "black"})`;
-}
-
-function tone(amount: number) {
-  const c = `color-mix(in oklab, ${amount > 0 ? "white" : "black"} ${Math.round(Math.abs(amount) * 100)}%, transparent)`;
-  return `linear-gradient(${c}, ${c})`;
-}
-
 /** Real walls are never perfect: each frame rests a little crooked (±1.5°). */
 function restTilt(i: number) {
   return ((((i * 37 + 11) % 7) - 3) * 0.5);
@@ -132,10 +116,10 @@ type Shape = { frame: PictureFrameStyle; mold: number; mat: number; matB: number
 
 function shapeOf(item: PictureRailItem): Shape {
   const aspect = clamp(item.aspect ?? 0.8, 0.4, 2.5);
-  const frame = item.frame ?? "black";
-  const mold = frame === "oak" ? 0.068 : frame === "white" ? 0.058 : 0.046;
-  const mat = item.mat ? 0.11 : 0;
-  const matB = item.mat ? 0.022 : 0;
+  const frame = normalizeFrame(item.frame);
+  const mold = frame === "walnut" ? 0.066 : frame === "cream" ? 0.058 : 0.054;
+  const mat = item.mat ? 0.1 : 0;
+  const matB = item.mat ? 0.018 : 0;
   const iw = Math.sqrt(aspect);
   return { frame, mold, mat, matB, w: iw + 2 * (mold + mat), h: 1 / iw + 2 * (mold + mat) + matB };
 }
@@ -813,10 +797,16 @@ export function PictureRailGallery({
         onKeyDown={onKeyDown}
       >
         <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-0 z-[1]" style={{ top: layout.railTop, height: layout.railT }}>
-          <div className="absolute inset-x-0 top-full h-3 bg-black opacity-[0.07] blur-[5px] dark:opacity-40" />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, color-mix(in oklab, var(--color-card) 70%, white) 0%, var(--color-card) 16%, color-mix(in oklab, var(--color-card) 90%, black) 30%, color-mix(in oklab, var(--color-card) 96%, white) 46%, var(--color-card) 62%, color-mix(in oklab, var(--color-card) 84%, black) 86%, color-mix(in oklab, var(--color-card) 72%, black) 100%)", boxShadow: "0 1px 0 color-mix(in oklab, var(--color-foreground) 14%, transparent), 0 -1px 0 color-mix(in oklab, var(--color-foreground) 8%, transparent)" }} />
-          <div className="absolute inset-x-0 top-[30%] h-px bg-black opacity-10 dark:opacity-40" />
-          <div className="absolute inset-x-0 top-0 h-px bg-white opacity-80 dark:opacity-15" />
+          <div className="absolute inset-x-0 top-full h-3.5 bg-[#4E1D23] opacity-[0.14] blur-[6px]" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: "linear-gradient(to bottom, #8C3C46 0%, #582229 22%, #3D151A 48%, #722F37 82%, #4E1D23 100%)",
+              boxShadow: "0 1px 0 rgba(78,29,35,0.28), 0 -1px 0 rgba(250,245,234,0.25)",
+            }}
+          />
+          <div className="absolute inset-x-0 top-[44%] h-[2px] bg-black/35" />
+          <div className="absolute inset-x-0 top-0 h-px bg-[#FAF5EA]/45" />
         </div>
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
@@ -826,11 +816,17 @@ export function PictureRailGallery({
             const w = shape.w * U;
             const h = shape.h * U;
             const top = layout.tops[i] ?? 0;
+            const rOuter = clamp(U * 0.068, 9, 15);
             return (
               <div key={item.id} ref={(node) => { backs.current[i] = node; }} className="absolute left-0 top-0" style={{ width: w, height: 0, transformOrigin: `${w / 2}px ${layout.pivotY + 1}px`, visibility: lifted === i ? "hidden" : undefined }}>
-                <span ref={(node) => { washes.current[i] = node; }} data-wash className="absolute opacity-0 [--wash:color-mix(in_oklab,gold_28%,transparent)] dark:[--wash:color-mix(in_oklab,gold_30%,transparent)]" style={{ left: -w * 0.5, width: w * 2, top: top - h * 0.5, height: h * 1.75, background: "radial-gradient(closest-side, var(--wash), transparent)" }} />
-                <span className="absolute opacity-[0.22] dark:opacity-70" style={{ left: 0, top, width: w, height: h, filter: `blur(${blur.toFixed(1)}px)` }}>
-                  <span ref={(node) => { shadows.current[i] = node; }} className="absolute inset-0 rounded-[2px] bg-black" />
+                <span
+                  ref={(node) => { washes.current[i] = node; }}
+                  data-wash
+                  className="absolute opacity-0 [--wash:color-mix(in_oklab,#FAF5EA_65%,transparent)]"
+                  style={{ left: -w * 0.4, width: w * 1.8, top: top - h * 0.35, height: h * 1.6, background: "radial-gradient(closest-side, var(--wash), transparent)" }}
+                />
+                <span className="absolute opacity-[0.22]" style={{ left: 0, top, width: w, height: h, filter: `blur(${blur.toFixed(1)}px)` }}>
+                  <span ref={(node) => { shadows.current[i] = node; }} className="absolute inset-0 bg-[#3B1519]" style={{ borderRadius: rOuter }} />
                 </span>
               </div>
             );
@@ -844,10 +840,14 @@ export function PictureRailGallery({
           const h = shape.h * U;
           const top = layout.tops[i] ?? 0;
           const lit = current === i;
-          const ringY = top + h * 0.07;
+          const anchorY = top + 2;
+          const anchors = [w * 0.23, w * 0.77];
+          const rOuter = clamp(U * 0.068, 9, 15);
           return (
             <div key={item.id} ref={(node) => { hangs.current[i] = node; }} data-hang={i} className="pointer-events-none absolute left-0 top-0" style={{ width: w, height: 0, zIndex: lit ? 30 : 10 + i }}>
-              <Hook x={w / 2} railTop={layout.railTop} railT={layout.railT} pivotY={layout.pivotY} />
+              {anchors.map((ax) => (
+                <TrackGlider key={ax} x={ax} railTop={layout.railTop} railT={layout.railT} pivotY={layout.pivotY} />
+              ))}
               {item.tag && (
                 <span data-label className={`absolute whitespace-nowrap rounded-[3px] border border-border bg-card px-1.5 py-[3px] text-[10px] font-medium leading-none tabular-nums shadow-[0_1px_2px_color-mix(in_oklab,var(--color-foreground)_10%,transparent)] ${lit ? "text-card-foreground" : "text-muted-foreground"}`} style={{ top: top + h + 10, right: 0 }}>
                   {lit && <span aria-hidden="true" className="mr-1 inline-block size-1.5 rounded-full bg-chart-2 align-middle" />}
@@ -855,12 +855,12 @@ export function PictureRailGallery({
                 </span>
               )}
               <span ref={(node) => { swings.current[i] = node; }} data-swing className="absolute left-0 top-0" style={{ width: w, height: 0, transformOrigin: `${w / 2}px ${layout.pivotY + 1}px`, visibility: lifted === i ? "hidden" : undefined }}>
-                <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 overflow-visible text-foreground" width={Math.max(1, w)} height={Math.max(1, ringY)}>
-                  {[w * 0.2, w * 0.8].map((rx) => (
-                    <g key={rx}>
-                      <line x1={w / 2 + 0.7} y1={layout.pivotY + 1.8} x2={rx + 0.7} y2={ringY + 0.8} stroke="black" strokeOpacity="0.14" strokeWidth="1.4" />
-                      <line x1={w / 2} y1={layout.pivotY + 1} x2={rx} y2={ringY} stroke="currentColor" strokeOpacity="0.6" strokeWidth="1" />
-                      <line x1={w / 2 - 0.3} y1={layout.pivotY + 1} x2={rx - 0.3} y2={ringY} stroke="white" strokeOpacity="0.35" strokeWidth="0.4" />
+                <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 overflow-visible text-[#4E1D23]" width={Math.max(1, w)} height={Math.max(1, anchorY)}>
+                  {anchors.map((ax) => (
+                    <g key={ax}>
+                      <line x1={ax + 0.8} y1={layout.pivotY - 2} x2={ax + 0.8} y2={anchorY} stroke="black" strokeOpacity="0.16" strokeWidth="1.6" />
+                      <line x1={ax} y1={layout.pivotY - 2} x2={ax} y2={anchorY} stroke="currentColor" strokeOpacity="0.72" strokeWidth="1.3" />
+                      <line x1={ax - 0.35} y1={layout.pivotY - 2} x2={ax - 0.35} y2={anchorY} stroke="#FAF5EA" strokeOpacity="0.45" strokeWidth="0.45" />
                     </g>
                   ))}
                 </svg>
@@ -873,8 +873,8 @@ export function PictureRailGallery({
                   aria-label={item.title}
                   aria-describedby={`${uid}-caption`}
                   aria-pressed={lit}
-                  className="pointer-events-auto absolute cursor-pointer rounded-[2px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-ring"
-                  style={{ left: 0, top, width: w, height: h }}
+                  className="pointer-events-auto absolute cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-ring"
+                  style={{ left: 0, top, width: w, height: h, borderRadius: rOuter }}
                   onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
                   onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
                 >
@@ -951,77 +951,135 @@ export function PictureRailGallery({
   );
 }
 
-function Hook({ x, railTop, railT, pivotY }: { x: number; railTop: number; railT: number; pivotY: number }) {
-  const plate = clamp(railT * 0.36, 3, 6);
-  const height = pivotY - railTop + 6;
+function TrackGlider({ x, railTop, railT, pivotY }: { x: number; railTop: number; railT: number; pivotY: number }) {
+  const gw = Math.round(clamp(railT * 0.85, 9, 14));
+  const pinR = clamp(railT * 0.24, 2.5, 4);
+  const height = pivotY - railTop + pinR + 4;
   return (
-    <span aria-hidden="true" className="absolute" style={{ left: x - plate, top: railTop - 3, width: plate * 2, height }}>
-      <span className="absolute inset-x-0 top-0 rounded-full" style={{ height: 4, background: BRASS, boxShadow: "0 1px 1px color-mix(in oklab, black 30%, transparent)" }} />
-      <span className="absolute top-[3px] rounded-b-[1px]" style={{ left: plate * 0.5, width: plate, bottom: 5, background: BRASS_SIDE, boxShadow: "1px 1px 1.5px color-mix(in oklab, black 28%, transparent)" }} />
-      <svg aria-hidden="true" className="absolute bottom-0 left-0 overflow-visible" width={plate * 2} height={7} style={{ color: "color-mix(in oklab, darkgoldenrod 80%, black)" }}>
-        <path d={`M${plate * 0.62},0 Q${plate * 0.62},6.2 ${plate},6.2 Q${plate * 1.38},6.2 ${plate * 1.38},2.4`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
+    <span aria-hidden="true" className="absolute" style={{ left: x - gw / 2, top: railTop - 2, width: gw, height }}>
+      <span
+        className="absolute inset-x-0 top-0 block rounded-[3px]"
+        style={{
+          height: railT + 4,
+          background: CLAMP_METAL,
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 4px rgba(78,29,35,0.28)",
+        }}
+      >
+        <span className="absolute inset-x-[2px] top-[3px] bottom-[3px] rounded-[1.5px]" style={{ background: CLAMP_WINE }} />
+      </span>
+      <span
+        className="absolute left-1/2 -translate-x-1/2 rounded-full border border-[#4E1D23]/60"
+        style={{
+          bottom: 0,
+          width: pinR * 2,
+          height: pinR * 2,
+          background: CLAMP_METAL,
+          boxShadow: "0 1px 2px rgba(78,29,35,0.35)",
+        }}
+      />
     </span>
   );
 }
 
-function Moulding({ frame, m }: { frame: PictureFrameStyle; m: number }) {
-  const base = FRAME_BASE[frame];
-  const [outer, crest, shoulder, cove, lip, light] = FRAME_RELIEF[frame];
-  const sides = [
-    { key: "t", style: { left: 0, right: 0, top: 0, height: m, clipPath: `polygon(0 0, 100% 0, calc(100% - ${m}px) 100%, ${m}px 100%)` }, dir: "to bottom", along: "178.6deg", light: 0.16 },
-    { key: "l", style: { left: 0, top: 0, bottom: 0, width: m, clipPath: `polygon(0 0, 100% ${m}px, 100% calc(100% - ${m}px), 0 100%)` }, dir: "to right", along: "91.2deg", light: 0.04 },
-    { key: "r", style: { right: 0, top: 0, bottom: 0, width: m, clipPath: `polygon(0 ${m}px, 100% 0, 100% 100%, 0 calc(100% - ${m}px))` }, dir: "to left", along: "88.9deg", light: -0.14 },
-    { key: "b", style: { left: 0, right: 0, bottom: 0, height: m, clipPath: `polygon(${m}px 0, calc(100% - ${m}px) 0, 100% 100%, 0 100%)` }, dir: "to top", along: "1.3deg", light: -0.24 },
-  ];
+function EdgeClamps({ unit }: { unit: number }) {
+  const gripW = clamp(unit * 0.14, 16, 28);
+  const gripH = clamp(unit * 0.048, 6, 10);
+  const dot = Math.max(3, gripH * 0.45);
   return (
-    <>
-      {sides.map((side) => {
-        const layers = [tone(side.light * light)];
-        if (frame === "oak") layers.push(`repeating-linear-gradient(${side.along}, transparent 0 1.7px, color-mix(in oklab, sienna 26%, transparent) 1.7px 2.3px, transparent 2.3px 4.4px, color-mix(in oklab, saddlebrown 16%, transparent) 4.4px 4.9px, transparent 4.9px 7.6px)`);
-        layers.push(`linear-gradient(${side.dir}, ${mix(base, outer)} 0%, ${mix(base, crest)} 16%, ${mix(base, shoulder)} 32%, ${base} 56%, ${mix(base, cove)} 82%, ${mix(base, lip)} 100%)`);
-        return <span key={side.key} aria-hidden="true" className="absolute" style={{ ...side.style, background: layers.join(", ") }} />;
-      })}
-    </>
-  );
-}
-
-function Fixture({ width, hood, arm }: { width: number; hood: number; arm: number }) {
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ bottom: "100%", width, height: arm + hood }}>
-      {[0.26, 0.74].map((p) => (
-        <span key={p} className="absolute bottom-0" style={{ left: `calc(${p * 100}% - 0.75px)`, width: 1.5, height: arm + hood * 0.5, background: "linear-gradient(to right, color-mix(in oklab, goldenrod 60%, white), color-mix(in oklab, darkgoldenrod 70%, black))" }} />
+    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 block">
+      {[0.23, 0.77].map((pos) => (
+        <span
+          key={pos}
+          className="absolute block rounded-[3px]"
+          style={{
+            left: `calc(${pos * 100}% - ${gripW / 2}px)`,
+            top: -gripH * 0.45,
+            width: gripW,
+            height: gripH,
+            background: CLAMP_METAL,
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 4px rgba(78,29,35,0.28)",
+          }}
+        >
+          <span
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              width: dot,
+              height: dot,
+              background: "#4E1D23",
+              boxShadow: "0 0 0 0.75px rgba(250,245,234,0.4)",
+            }}
+          />
+        </span>
       ))}
-      <span className="absolute inset-x-0 top-0 rounded-full" style={{ height: hood, background: BRASS_DIM, boxShadow: "0 1px 2px color-mix(in oklab, black 35%, transparent)" }} />
-      <span className="absolute top-0 rounded-full bg-white opacity-30" style={{ left: "8%", right: "8%", height: Math.max(1, hood * 0.22), marginTop: hood * 0.12 }} />
     </span>
   );
 }
 
-function FrameArt({ item, shape, unit, lit, lightRef, glareRef, dimRef }: {
+const FRAME_GRADIENT = {
+  wine: "linear-gradient(155deg, #8C3C46 0%, #722F37 48%, #4E1D23 100%)",
+  walnut: "repeating-linear-gradient(92deg, transparent 0 3px, rgba(239,223,187,0.05) 3px 4px, transparent 4px 8px), linear-gradient(155deg, #6E4234 0%, #523025 52%, #3B2018 100%)",
+  cream: "linear-gradient(155deg, #FAF5EA 0%, #EFE2C5 55%, #E3CFA8 100%)",
+} as const;
+
+function FrameArt({ item, shape, unit, lit, hideClamps, lightRef, glareRef, dimRef }: {
   item: PictureRailItem;
   shape: Shape;
   unit: number;
   lit?: number;
+  hideClamps?: boolean;
   lightRef?: (node: HTMLSpanElement | null) => void;
   glareRef?: (node: HTMLSpanElement | null) => void;
   dimRef?: (node: HTMLSpanElement | null) => void;
 }) {
-  const m = Math.max(2, shape.mold * unit);
+  const styleKey = normalizeFrame(shape.frame);
+  const m = Math.max(4, shape.mold * unit);
   const mat = shape.mat * unit;
   const matB = shape.matB * unit;
-  const fixture = clamp(shape.w * unit * 0.46, 30, 190);
-  const hood = clamp(unit * 0.05, 4, 12);
-  const arm = clamp(unit * 0.07, 5, 20);
-  const above = arm + hood;
-  const bevel = clamp(unit * 0.012, 1, 3);
+  const bevel = clamp(unit * 0.012, 1, 2.5);
+  const rOuter = clamp(unit * 0.068, 9, 15);
+  const rInnerMat = Math.max(4, rOuter - m * 0.55);
+  const rPhoto = Math.max(3, rInnerMat - (mat > 0 ? 3 : 0));
+  const rimHighlight =
+    styleKey === "cream"
+      ? "inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(114,47,55,0.18), 0 0 0 1px rgba(114,47,55,0.24)"
+      : "inset 0 1px 0 rgba(250,245,234,0.28), inset 0 -1.5px 0 rgba(0,0,0,0.32), 0 0 0 0.8px rgba(78,29,35,0.45)";
+
   return (
     <>
-      <Fixture width={fixture} hood={hood} arm={arm} />
-      <span className="absolute inset-0 block rounded-[1.5px]" style={{ boxShadow: "0 0 0 0.6px color-mix(in oklab, black 45%, transparent)" }}>
-        <Moulding frame={shape.frame} m={m} />
-        <span className="absolute block overflow-hidden" style={{ inset: m, background: mat ? `linear-gradient(to bottom, ${PAPER}, color-mix(in oklab, white 89%, wheat))` : "var(--color-muted)" }}>
-          <span className="absolute block overflow-hidden bg-muted" style={{ backgroundImage: "radial-gradient(120% 90% at 28% 18%, color-mix(in oklab, var(--color-foreground) 9%, transparent), transparent 70%)", left: mat, right: mat, top: mat, bottom: mat + matB, boxShadow: mat ? `0 0 0 ${bevel}px color-mix(in oklab, white 97%, wheat), 0 0 0 ${bevel + 0.6}px color-mix(in oklab, black 16%, transparent), ${bevel * 0.6}px ${bevel}px ${bevel * 1.6}px ${bevel}px color-mix(in oklab, black 9%, transparent)` : undefined }}>
+      {!hideClamps && <EdgeClamps unit={unit} />}
+      <span
+        className="absolute inset-0 block"
+        style={{
+          borderRadius: rOuter,
+          background: FRAME_GRADIENT[styleKey],
+          boxShadow: rimHighlight,
+        }}
+      >
+        <span
+          className="absolute block overflow-hidden"
+          style={{
+            inset: m,
+            borderRadius: rInnerMat,
+            background: mat ? "linear-gradient(160deg, #FAF5EA 0%, #EFE2C4 100%)" : "var(--color-muted)",
+            boxShadow:
+              styleKey === "cream"
+                ? "inset 0 0 0 1px rgba(114,47,55,0.16), 0 1px 2px rgba(78,29,35,0.1)"
+                : "inset 0 1.5px 3px rgba(0,0,0,0.22), 0 0 0 0.8px rgba(250,245,234,0.25)",
+          }}
+        >
+          <span
+            className="absolute block overflow-hidden bg-muted"
+            style={{
+              left: mat,
+              right: mat,
+              top: mat,
+              bottom: mat + matB,
+              borderRadius: mat > 0 ? rPhoto : Math.max(2, rInnerMat - 1),
+              boxShadow: mat
+                ? `0 0 0 ${bevel}px #FAF5EA, 0 0 0 ${bevel + 0.8}px rgba(114,47,55,0.2), inset 0 1.5px 4px rgba(78,29,35,0.18)`
+                : "inset 0 1.5px 4px rgba(78,29,35,0.22)",
+            }}
+          >
             <img
               src={item.image}
               alt=""
@@ -1033,19 +1091,48 @@ function FrameArt({ item, shape, unit, lit, lightRef, glareRef, dimRef }: {
               className="pointer-events-none absolute inset-0 size-full select-none object-cover opacity-0 transition-opacity duration-500 data-[failed]:hidden data-[loaded]:opacity-100 motion-reduce:transition-none"
             />
           </span>
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 block" style={{ boxShadow: `inset 0 ${(m * 0.45).toFixed(1)}px ${(m * 0.9).toFixed(1)}px color-mix(in oklab, black 30%, transparent), inset ${(m * 0.2).toFixed(1)}px 0 ${(m * 0.5).toFixed(1)}px color-mix(in oklab, black 12%, transparent), inset 0 0 0 0.5px color-mix(in oklab, black 45%, transparent)` }} />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 block overflow-hidden">
-            <span className="absolute inset-0 block" style={{ background: "linear-gradient(to bottom, color-mix(in oklab, white 9%, transparent), transparent 30%)" }} />
-            <span ref={glareRef} data-glare className="absolute inset-y-0 -left-1/2 block w-[200%]" style={{ background: "linear-gradient(112deg, transparent 37%, color-mix(in oklab, white 10%, transparent) 43.5%, color-mix(in oklab, white 4%, transparent) 50%, transparent 56%)" }} />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 block overflow-hidden"
+            style={{ borderRadius: rInnerMat }}
+          >
+            <span className="absolute inset-0 block" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.12), transparent 28%)" }} />
+            <span ref={glareRef} data-glare className="absolute inset-y-0 -left-1/2 block w-[200%]" style={{ background: "linear-gradient(112deg, transparent 38%, rgba(250,245,234,0.15) 44%, rgba(255,255,255,0.05) 50%, transparent 56%)" }} />
           </span>
         </span>
-        <span ref={lightRef} data-light aria-hidden="true" className="pointer-events-none absolute block opacity-0 mix-blend-screen" style={{ left: 0, right: 0, top: -above, bottom: 0, ...(lit === undefined ? null : { opacity: lit }) }}>
-          <span className="absolute left-1/2 block -translate-x-1/2 rounded-full" style={{ top: 0, width: fixture, height: hood, background: BRASS, opacity: 0.55 }} />
-          <span className="absolute left-1/2 block -translate-x-1/2 rounded-full" style={{ top: hood * 0.6, width: fixture * 0.86, height: Math.max(2, hood * 0.45), background: WARM, boxShadow: `0 0 ${(hood * 1.8).toFixed(1)}px ${(hood * 0.6).toFixed(1)}px color-mix(in oklab, gold 55%, transparent)` }} />
-          <span className="absolute block" style={{ left: m * 0.4, right: m * 0.4, top: above - 1, height: m * 1.8, background: `radial-gradient(55% 100% at 50% 0%, color-mix(in oklab, ${WARM} 75%, transparent), transparent)` }} />
-          <span className="absolute block" style={{ left: m, right: m, top: above + m * 0.2, bottom: m, background: `radial-gradient(95% 78% at 50% 0%, color-mix(in oklab, ${WARM} 50%, transparent) 0%, color-mix(in oklab, ${WARM} 18%, transparent) 46%, transparent 80%)` }} />
+        <span
+          ref={lightRef}
+          data-light
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 block overflow-hidden opacity-0 mix-blend-screen"
+          style={{ borderRadius: rOuter, ...(lit === undefined ? null : { opacity: lit }) }}
+        >
+          <span
+            className="absolute block"
+            style={{
+              left: m * 0.5,
+              right: m * 0.5,
+              top: 0,
+              height: m * 1.4,
+              background: `radial-gradient(65% 100% at 50% 0%, color-mix(in oklab, ${WARM} 55%, transparent), transparent)`,
+            }}
+          />
+          <span
+            className="absolute block"
+            style={{
+              inset: m,
+              borderRadius: rInnerMat,
+              background: `radial-gradient(95% 75% at 50% 10%, color-mix(in oklab, ${WARM} 34%, transparent) 0%, color-mix(in oklab, ${WARM} 10%, transparent) 50%, transparent 82%)`,
+            }}
+          />
         </span>
-        <span ref={dimRef} data-dim aria-hidden="true" className="pointer-events-none absolute inset-0 block bg-black opacity-0" />
+        <span
+          ref={dimRef}
+          data-dim
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 block bg-[#2A0E12] opacity-0"
+          style={{ borderRadius: rOuter }}
+        />
       </span>
     </>
   );
@@ -1054,50 +1141,68 @@ function FrameArt({ item, shape, unit, lit, lightRef, glareRef, dimRef }: {
 function FrameBack({ item, shape, unit }: { item: PictureRailItem; shape: Shape; unit: number }) {
   const w = shape.w * unit;
   const h = shape.h * unit;
-  const edge = Math.max(4, shape.mold * unit * 0.85);
+  const edge = Math.max(5, shape.mold * unit * 0.9);
   const cw = w - edge * 2;
   const ch = h - edge * 2;
   const tape = clamp(unit * 0.035, 4, 12);
-  const ringY = ch * 0.24;
-  const rings = [cw * 0.16, cw * 0.84];
-  const sag = ringY + ch * 0.13;
+  const ringY = ch * 0.16;
+  const rings = [cw * 0.23, cw * 0.77];
+  const rOuter = clamp(unit * 0.068, 9, 15);
   const font = clamp(unit * 0.034, 8.5, 13);
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[2px]" style={{ background: `repeating-linear-gradient(90.6deg, transparent 0 3px, color-mix(in oklab, sienna 12%, transparent) 3px 3.6px, transparent 3.6px 8px), linear-gradient(to bottom, color-mix(in oklab, burlywood 70%, white), color-mix(in oklab, burlywood 85%, sienna))`, boxShadow: "inset 0 0 0 0.6px color-mix(in oklab, black 40%, transparent)" }}>
-      <div className="absolute" style={{ inset: edge, background: "repeating-linear-gradient(33deg, transparent 0 2.6px, color-mix(in oklab, sienna 7%, transparent) 2.6px 3.4px), repeating-linear-gradient(-61deg, transparent 0 4px, color-mix(in oklab, white 6%, transparent) 4px 4.8px), linear-gradient(160deg, color-mix(in oklab, tan 82%, white), color-mix(in oklab, tan 70%, sienna))", boxShadow: `inset 0 0 0 ${tape}px color-mix(in oklab, peru 52%, tan), inset 0 0 0 ${tape + 0.6}px color-mix(in oklab, sienna 30%, transparent), 0 0 0 0.5px color-mix(in oklab, black 30%, transparent)` }}>
+    <div
+      className="absolute inset-0 overflow-hidden"
+      style={{
+        borderRadius: rOuter,
+        background: "linear-gradient(155deg, #6E323A 0%, #522127 55%, #3B161B 100%)",
+        boxShadow: "inset 0 0 0 1px rgba(250,245,234,0.18)",
+      }}
+    >
+      <div
+        className="absolute overflow-hidden"
+        style={{
+          inset: edge,
+          borderRadius: Math.max(4, rOuter - edge * 0.55),
+          background: "linear-gradient(160deg, #D8C398 0%, #C6AF80 100%)",
+          boxShadow: `inset 0 0 0 ${tape}px rgba(114,47,55,0.22), 0 0 0 1px rgba(78,29,35,0.25)`,
+        }}
+      >
         <svg aria-hidden="true" className="absolute inset-0 overflow-visible" width={cw} height={ch}>
-          <path d={`M${rings[0]},${ringY + 5} Q${cw / 2},${sag + 10} ${rings[1]},${ringY + 5}`} fill="none" stroke="color-mix(in oklab, black 30%, transparent)" strokeWidth="2.2" transform="translate(0.8 1.4)" />
-          <path d={`M${rings[0]},${ringY + 5} Q${cw / 2},${sag + 10} ${rings[1]},${ringY + 5}`} fill="none" stroke="color-mix(in oklab, gray 70%, white)" strokeWidth="1.6" />
-          <path d={`M${rings[0]},${ringY + 5} Q${cw / 2},${sag + 10} ${rings[1]},${ringY + 5}`} fill="none" stroke="white" strokeOpacity="0.55" strokeWidth="0.5" strokeDasharray="1.2 1.6" />
-          {rings.map((rx, k) => (
+          <line x1={rings[0]} y1={ringY} x2={rings[1]} y2={ringY} stroke="#4E1D23" strokeOpacity="0.35" strokeWidth="1.6" strokeDasharray="3 2.5" />
+          {rings.map((rx) => (
             <g key={rx}>
-              <path d={`M${rx + (k ? -4 : 4)},${ringY + 5} l${k ? -9 : 9},2.2 l${k ? 1.6 : -1.6},1.4 l${k ? -8 : 8},1.6`} fill="none" stroke="color-mix(in oklab, gray 60%, white)" strokeWidth="1.1" strokeLinecap="round" />
-              <rect x={rx - 5} y={ringY - 9} width="10" height="13" rx="2" fill="color-mix(in oklab, gray 55%, white)" stroke="color-mix(in oklab, black 35%, transparent)" strokeWidth="0.6" />
-              <circle cx={rx} cy={ringY - 5} r="1.5" fill="color-mix(in oklab, gray 70%, black)" />
-              <circle cx={rx} cy={ringY + 0.4} r="1.5" fill="color-mix(in oklab, gray 70%, black)" />
-              <path d={`M${rx - 4.5},${ringY + 3} Q${rx - 4.5},${ringY + 10} ${rx},${ringY + 10} Q${rx + 4.5},${ringY + 10} ${rx + 4.5},${ringY + 3}`} fill="none" stroke="color-mix(in oklab, gray 45%, white)" strokeWidth="2" />
-              <path d={`M${rx - 4.5},${ringY + 3} Q${rx - 4.5},${ringY + 10} ${rx},${ringY + 10}`} fill="none" stroke="white" strokeOpacity="0.6" strokeWidth="0.6" />
-            </g>
-          ))}
-          {[[tape * 2.2, ch - tape * 2.2], [cw - tape * 2.2, ch - tape * 2.2]].map(([bx, by]) => (
-            <g key={`${bx}`}>
-              <circle cx={bx} cy={by} r={clamp(unit * 0.03, 3, 7)} fill="color-mix(in oklab, black 70%, white)" />
-              <circle cx={(bx ?? 0) - 0.8} cy={(by ?? 0) - 0.9} r={clamp(unit * 0.012, 1, 2.6)} fill="white" fillOpacity="0.35" />
+              <rect x={rx - 6} y={ringY - 7} width="12" height="14" rx="3" fill="#722F37" stroke="#FAF5EA" strokeOpacity="0.45" strokeWidth="0.8" />
+              <circle cx={rx} cy={ringY} r="2.2" fill="#FAF5EA" />
             </g>
           ))}
         </svg>
-        <div data-back-label className="absolute left-1/2 -translate-x-1/2 rounded-[2px] text-left" style={{ bottom: ch * 0.14, width: clamp(cw * 0.66, 120, 300), padding: `${font * 0.8}px ${font}px`, fontSize: font, lineHeight: 1.35, background: PAPER, color: INK, boxShadow: "0 1px 2px color-mix(in oklab, black 25%, transparent), inset 0 0 0 0.5px color-mix(in oklab, black 12%, transparent)" }}>
-          <p className="uppercase" style={{ fontSize: "0.7em", letterSpacing: "0.2em", opacity: 0.6 }}>Arsip Kegiatan LSE</p>
-          <p className="font-semibold" style={{ fontSize: "1.18em", marginTop: "0.25em" }}>{item.title}</p>
-          {(item.artist || item.year) && <p>{[item.artist, item.year].filter(Boolean).join(", ")}</p>}
+        <div
+          data-back-label
+          className="absolute left-1/2 -translate-x-1/2 rounded-lg text-left"
+          style={{
+            bottom: ch * 0.14,
+            width: clamp(cw * 0.72, 128, 310),
+            padding: `${font * 0.9}px ${font * 1.1}px`,
+            fontSize: font,
+            lineHeight: 1.38,
+            background: PAPER,
+            color: INK,
+            border: "1px solid rgba(114,47,55,0.16)",
+            boxShadow: "0 4px 12px rgba(78,29,35,0.14)",
+          }}
+        >
+          <p className="font-semibold uppercase text-[#722F37]/70" style={{ fontSize: "0.7em", letterSpacing: "0.18em" }}>
+            LSE Exhibition Archive
+          </p>
+          <p className="font-bold text-[#722F37]" style={{ fontSize: "1.16em", marginTop: "0.25em" }}>
+            {item.title}
+          </p>
+          {(item.artist || item.year) && <p className="text-[#722F37]/80">{[item.artist, item.year].filter(Boolean).join(" · ")}</p>}
           {item.details && item.details.length > 0 && (
-            <ul className="mt-[0.35em] border-t pt-[0.35em]" style={{ borderColor: "color-mix(in oklab, black 14%, transparent)" }}>
+            <ul className="mt-[0.45em] border-t border-[#722F37]/15 pt-[0.4em] text-[#722F37]/85">
               {item.details.map((line) => <li key={line}>{line}</li>)}
             </ul>
           )}
-          <svg aria-hidden="true" viewBox="0 0 120 26" className="mt-[0.3em] block h-[1.9em] w-auto" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3,18 C10,4 14,4 13,14 C12,22 18,20 22,12 C25,6 27,8 26,15 C30,10 34,9 35,15 C37,21 43,6 48,9 C52,12 47,20 54,17 C60,14 63,7 66,12 C69,18 74,14 79,11 C84,8 88,16 94,13 C100,10 106,11 116,8" />
-          </svg>
         </div>
       </div>
     </div>
@@ -1263,7 +1368,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
           >
             <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
               <div data-face="front" className="absolute inset-0 [backface-visibility:hidden]">
-                <FrameArt item={item} shape={shape} unit={unit} lit={0.85} />
+                <FrameArt item={item} shape={shape} unit={unit} lit={0.85} hideClamps />
               </div>
               <div data-face="back" className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: "rotateY(180deg)" }}>
                 <FrameBack item={item} shape={shape} unit={unit} />
