@@ -37,16 +37,16 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-// Unified critically-damped curve across wheel, touch, keyboard, and anchor scrolls
-const SPRING_STIFFNESS = 920;
-const SPRING_DAMPING = 38;
-const SPRING_MASS = 0.28;
+// Crisp critically-damped tracking across all scroll inputs (zero sluggish lag)
+const SPRING_STIFFNESS = 1400;
+const SPRING_DAMPING = 52;
+const SPRING_MASS = 0.24;
 
-// Liquid continuous wheel inertia (Lenis-tuned) & anti-overshoot section jeda gate
-const WHEEL_EASE_RATE = 8.5;
-const GATE_HOLD_CONT_MS = 650; // minimum dwell when user spins non-stop across a section
-const GATE_HOLD_PAUSE_MS = 380; // minimum dwell after landing when user pauses between flicks
-const GATE_PAUSE_GAP_MS = 210; // wheel idle gap indicating a deliberate fresh scroll gesture
+// Snappy continuous wheel glide & non-sticky anti-overshoot section jeda gate
+const WHEEL_EASE_RATE = 16.0;
+const GATE_HOLD_CONT_MS = 280; // brief momentum drain when spinning continuously past a section
+const GATE_HOLD_PAUSE_MS = 200; // minimum settle after landing before accepting fresh flick
+const GATE_PAUSE_GAP_MS = 140; // idle gap indicating a deliberate new scroll gesture
 
 function canInnerScroll(target: EventTarget | null, deltaY: number): boolean {
   let el = target as Node | null;
@@ -182,7 +182,7 @@ export function SectionDeck({
 
       const isActive = eRem > 0.0004 || preLeave > 0.0004 || lEase > 0.0004;
       if (!isActive) {
-        frame.style.transform = slot.index === 0 ? "translate3d(0, 0, 0)" : "translate3d(0, 0, 0) scale(1) rotateX(0deg)";
+        frame.style.transform = "translate3d(0, 0, 0) scale(1)";
         frame.style.transformOrigin = "";
       } else {
         const h = slot.height || vh;
@@ -191,13 +191,9 @@ export function SectionDeck({
             ? Math.max(vh * 0.45, h - vh * 0.48)
             : Math.min(h * 0.45, vh * 0.42);
         frame.style.transformOrigin = `50% ${Math.round(originY)}px`;
-
-        if (slot.index === 0) {
-          frame.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-        } else {
-          const rotateX = -3.8 * eRem + 2.6 * lEase;
-          frame.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateX(${rotateX.toFixed(2)}deg)`;
-        }
+        // Pure GPU-affine 2D matrix (translate3d + scale) keeps heavy child galleries (PictureRailGallery /
+        // TeamLanyardRail) cached in VRAM without Chromium 3D perspective re-rasterization stutter.
+        frame.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
       }
     }
   }, []);
@@ -582,7 +578,7 @@ export function DeckSection({
 
   const effectiveDwell = isLast
     ? undefined
-    : dwellHeight ?? (index === 0 ? "clamp(260px, 40vh, 380px)" : "clamp(210px, 32vh, 320px)");
+    : dwellHeight ?? (index === 0 ? "clamp(160px, 22vh, 220px)" : "clamp(115px, 16vh, 170px)");
 
   React.useLayoutEffect(() => {
     if (!deck) return;
@@ -621,17 +617,14 @@ export function DeckSection({
       <div
         ref={stickyRef}
         className={cn("sticky w-full", className)}
-        style={{
-          zIndex: (index + 1) * 10,
-          perspective: index > 0 ? "1800px" : undefined,
-        }}
+        style={{ zIndex: (index + 1) * 10 }}
       >
         <div
           ref={frameRef}
           className={cn(
-            "relative w-full overflow-hidden will-change-transform [backface-visibility:hidden]",
+            "relative w-full overflow-clip will-change-transform [backface-visibility:hidden] [contain:layout_style_paint]",
             index > 0 &&
-              "rounded-t-[26px] sm:rounded-t-[34px] shadow-[0_-24px_70px_-14px_rgba(20,6,8,0.42)] ring-1 ring-inset ring-[#722F37]/15",
+              "rounded-t-[26px] sm:rounded-t-[34px] shadow-[0_-10px_24px_rgba(20,6,8,0.26)] border-t border-[#722F37]/20",
           )}
         >
           {children}

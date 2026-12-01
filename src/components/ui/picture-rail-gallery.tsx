@@ -67,11 +67,10 @@ const RAIL_MAX_UNIT = 150;
 const CAROUSEL_MAX_UNIT = 188;
 const LIFT_SCALE = 0.06;
 /**
- * Chromium rasterizes a layer under a rotated perspective transform at about 1 CSS px, so a lifted print went soft on
- * retina screens. Each frame is laid out at twice its size (CSS zoom) and scaled back inside the same 3D transform:
- * identical geometry, a sharp photo while it tilts.
+ * Native 1x GPU-composited sizing avoids 4x texture bloat and CSS zoom/scale re-rasterization churn
+ * during page deck scrolling.
  */
-const SUPERSAMPLE = 2;
+const SUPERSAMPLE = 1;
 const LIFT_GROW = 1.12;
 const LIFT_Z = 26;
 const TILT_X = -6;
@@ -762,7 +761,7 @@ export function PictureRailGallery({
       data-mode={layout.carousel ? "carousel" : "rail"}
       data-active={current ?? ""}
       aria-roledescription="picture rail gallery"
-      className={`relative isolate w-full overflow-hidden bg-background text-foreground ${className ?? ""}`}
+      className={`relative isolate w-full overflow-hidden [contain:layout_style_paint] bg-background text-foreground ${className ?? ""}`}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(72% 58% at 50% 44%, color-mix(in oklab, var(--color-foreground) 4%, transparent), transparent 78%)" }} />
       {(eyebrow || heading) && (
@@ -825,7 +824,7 @@ export function PictureRailGallery({
                   className="absolute opacity-0 [--wash:color-mix(in_oklab,#FAF5EA_65%,transparent)]"
                   style={{ left: -w * 0.4, width: w * 1.8, top: top - h * 0.35, height: h * 1.6, background: "radial-gradient(closest-side, var(--wash), transparent)" }}
                 />
-                <span className="absolute opacity-[0.22]" style={{ left: 0, top, width: w, height: h, filter: `blur(${blur.toFixed(1)}px)` }}>
+                <span className="absolute opacity-[0.22] will-change-transform [transform:translateZ(0)]" style={{ left: 0, top, width: w, height: h, filter: `blur(${blur.toFixed(1)}px)` }}>
                   <span ref={(node) => { shadows.current[i] = node; }} className="absolute inset-0 bg-[#3B1519]" style={{ borderRadius: rOuter }} />
                 </span>
               </div>
@@ -1104,7 +1103,7 @@ function FrameArt({ item, shape, unit, lit, hideClamps, lightRef, glareRef, dimR
           ref={lightRef}
           data-light
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 block overflow-hidden opacity-0 mix-blend-screen"
+          className="pointer-events-none absolute inset-0 block overflow-hidden opacity-0"
           style={{ borderRadius: rOuter, ...(lit === undefined ? null : { opacity: lit }) }}
         >
           <span
