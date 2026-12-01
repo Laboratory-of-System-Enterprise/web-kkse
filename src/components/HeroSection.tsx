@@ -309,9 +309,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           cardColor="#FAF5EA"
           surfaceTone="dark"
           cardWidth={224}
-          bottomReserve={84}
-          flipButtonPosition="bottom-center"
-          flipLabels={{ showBack: "Lihat Sisi Belakang", showFront: "Lihat Sisi Depan" }}
+          bottomReserve={56}
+          flipButton={false}
           height="100dvh"
         />
       </div>
