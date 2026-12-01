@@ -56,36 +56,38 @@ function LseCardFront() {
             className="h-full w-full object-contain"
           />
         </div>
-        <span className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/65">
-          LSE · 2026
+        <span className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#722F37]/75">
+          DSI.SE.11.14
         </span>
       </div>
 
       {/* Main title block */}
       <div className="relative z-10 px-4 text-left">
-        <p className="text-[8.5px] font-bold uppercase tracking-[0.22em] text-[#722F37]/75">
+        <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#722F37]/75">
           Laboratory of System
         </p>
         <h1
-          className="mt-0.5 text-[23px] font-black uppercase leading-[0.95] tracking-[0.01em] text-[#722F37]"
+          className="mt-0.5 text-[22px] font-black uppercase leading-[0.95] tracking-[0.01em] text-[#722F37]"
           style={{ fontFamily: DISPLAY_FONT }}
         >
           Enterprise
         </h1>
         <div className="my-2 h-[2px] w-7 rounded-full bg-[#D8C398]" />
-        <p className="text-[7.5px] font-semibold uppercase leading-snug tracking-[0.14em] text-[#722F37]/75">
+        <p className="text-[7.5px] font-semibold uppercase leading-snug tracking-[0.12em] text-[#722F37]/75">
           Jurusan Sistem Informasi
           <br />
           FTI Universitas Andalas
         </p>
       </div>
 
-      {/* Bottom Deep Wine accent tab */}
-      <div className="relative z-10 ml-5 flex items-center justify-between rounded-tl-[22px] bg-[#722F37] px-4 py-2.5 text-[#FAF5EA]">
-        <span className="font-mono text-[7.5px] font-semibold uppercase tracking-[0.18em] text-[#EFDFBB]">
-          Official Lab Pass
-        </span>
-        <span className="size-1.5 rounded-full bg-[#D8C398]" aria-hidden="true" />
+      {/* Bottom Deep Wine holder nameplate */}
+      <div className="relative z-10 ml-4 rounded-tl-[22px] bg-[#722F37] px-4 py-2.5 text-[#FAF5EA]">
+        <div className="font-mono text-[6.8px] font-semibold uppercase tracking-[0.14em] text-[#D8C398]">
+          Koordinator Asisten Lab
+        </div>
+        <div className="mt-0.5 text-[9.5px] font-bold leading-tight text-[#FAF5EA]">
+          Rafi Yandra Maulana Fauzi
+        </div>
       </div>
     </div>
   );
@@ -103,28 +105,30 @@ function LseCardBack() {
       <div className="relative z-10 px-4 pt-8">
         <div className="flex items-center gap-2">
           <Ornament className="w-5 text-[#D8C398]" />
-          <span className="font-mono text-[7.5px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/65">
-            Lab Identity
+          <span className="font-mono text-[7.5px] font-semibold uppercase tracking-[0.12em] text-[#722F37]/70">
+            DSI.SE.11.14
           </span>
         </div>
 
-        <div className="my-2.5 h-[2px] w-5 bg-[#722F37]" />
+        <div className="my-2 h-[2px] w-5 bg-[#722F37]" />
 
         <div
-          className="text-[14.5px] font-black uppercase leading-[1.08] tracking-tight text-[#722F37]"
+          className="text-[13.5px] font-black uppercase leading-[1.08] tracking-tight text-[#722F37]"
           style={{ fontFamily: DISPLAY_FONT }}
         >
-          Tim Asisten &amp; Riset
+          Rafi Yandra
+          <br />
+          Maulana Fauzi
         </div>
-        <p className="mt-1 text-[7.5px] font-semibold uppercase tracking-[0.14em] text-[#722F37]/70">
-          Pusat Riset Sistem Korporat
+        <p className="mt-1 text-[7.5px] font-bold uppercase tracking-[0.14em] text-[#722F37]/75">
+          Koordinator Asisten Lab
         </p>
 
-        <ul className="mt-3 space-y-1.5">
+        <ul className="mt-2.5 space-y-1">
           {COMPETENCY_TAGS.map((tag) => (
             <li
               key={tag}
-              className="flex items-center gap-1.5 text-[8.5px] font-semibold text-[#722F37]/85"
+              className="flex items-center gap-1.5 text-[8px] font-semibold text-[#722F37]/85"
             >
               <span className="size-1 shrink-0 rounded-full bg-[#722F37]" aria-hidden="true" />
               <span>{tag}</span>
@@ -134,7 +138,7 @@ function LseCardBack() {
       </div>
 
       {/* Bottom Deep Wine base echoing the card stock & strap tone */}
-      <div className="relative z-10 flex h-[37%] flex-col justify-end overflow-hidden rounded-tl-[32px] bg-[#722F37] p-4 text-[#FAF5EA]">
+      <div className="relative z-10 flex h-[34%] flex-col justify-end overflow-hidden rounded-tl-[32px] bg-[#722F37] p-4 text-[#FAF5EA]">
         <Ornament
           className="pointer-events-none absolute -left-[28px] -top-[42px] w-[195px] max-w-none text-[#D8C398]/20"
         />
@@ -142,13 +146,13 @@ function LseCardBack() {
           className="pointer-events-none absolute left-[135px] -top-[36px] h-[180px] w-[10px] max-w-none rotate-[62deg] text-[#D8C398]/35"
         />
         <div className="relative z-10">
-          <div className="font-mono text-[7px] uppercase tracking-[0.18em] text-[#D8C398]">
-            ID · LSE-UNAND-01
+          <div className="font-mono text-[7px] uppercase tracking-[0.16em] text-[#D8C398]">
+            NO. ANGGOTA · DSI.SE.11.14
           </div>
-          <div className="mt-0.5 text-[8.5px] font-bold leading-snug text-[#FAF5EA]">
-            Fakultas Teknologi Informasi
+          <div className="mt-0.5 text-[8px] font-bold leading-snug text-[#FAF5EA]">
+            Laboratory of System Enterprise
             <br />
-            Universitas Andalas
+            FTI Universitas Andalas
           </div>
         </div>
       </div>
