@@ -112,40 +112,70 @@ export function swingAngle(top: Pt, bottom: Pt) {
 const DISPLAY = '"Archivo Black", "Anton", "Arial Narrow", Impact, sans-serif'
 const SCRIPT = '"Segoe Script", "Brush Script MT", "Snell Roundhand", cursive'
 
-/** A mandala: rings, petals, a bead circle and a flower in the middle. */
-function drawMandala(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+/** An Enterprise Architecture blueprint motif: layered rings, orthogonal bus traces, and BPMN diamond nodes. */
+function drawEnterpriseBlueprint(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
   ctx.save()
   ctx.translate(cx, cy)
   ctx.lineWidth = Math.max(0.8, r * 0.018)
-  for (const k of [1, 0.9, 0.62, 0.26]) {
+
+  // Architectural layer rings (Business, Data, Application, Technology)
+  for (const k of [0.96, 0.56, 0.24]) {
     ctx.beginPath()
     ctx.arc(0, 0, r * k, 0, Math.PI * 2)
     ctx.stroke()
   }
-  for (let i = 0; i < 16; i++) {
-    ctx.save()
-    ctx.rotate((i / 16) * Math.PI * 2)
-    ctx.beginPath()
-    ctx.ellipse(0, -r * 0.76, r * 0.07, r * 0.13, 0, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.rotate(Math.PI / 16)
-    ctx.beginPath()
-    ctx.arc(0, -r * 0.95, r * 0.018, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
+  ctx.save()
+  ctx.setLineDash([r * 0.08, r * 0.05])
+  ctx.beginPath()
+  ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.restore()
+
+  // Octagonal enterprise frame linking the 8 system sectors
+  ctx.beginPath()
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8
+    const x = Math.cos(a) * r * 0.68
+    const y = Math.sin(a) * r * 0.68
+    if (i === 0) ctx.moveTo(x, y)
+    else ctx.lineTo(x, y)
   }
+  ctx.closePath()
+  ctx.stroke()
+
+  // Radial data-bus traces + diamond BPMN gateway nodes
   for (let i = 0; i < 8; i++) {
     ctx.save()
     ctx.rotate((i / 8) * Math.PI * 2)
     ctx.beginPath()
-    ctx.moveTo(0, -r * 0.26)
-    ctx.bezierCurveTo(r * 0.12, -r * 0.4, r * 0.1, -r * 0.52, 0, -r * 0.6)
-    ctx.bezierCurveTo(-r * 0.1, -r * 0.52, -r * 0.12, -r * 0.4, 0, -r * 0.26)
+    ctx.moveTo(0, -r * 0.24)
+    ctx.lineTo(0, -r * 0.96)
     ctx.stroke()
+
+    const nodeY = -r * 0.78
+    const ds = r * 0.055
+    ctx.beginPath()
+    ctx.moveTo(0, nodeY - ds)
+    ctx.lineTo(ds, nodeY)
+    ctx.lineTo(0, nodeY + ds)
+    ctx.lineTo(-ds, nodeY)
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.beginPath()
+    ctx.arc(0, -r * 0.96, r * 0.022, 0, Math.PI * 2)
+    ctx.fill()
     ctx.restore()
   }
+
+  // Center core square rotated 45 deg
+  const cs = r * 0.09
   ctx.beginPath()
-  ctx.arc(0, 0, r * 0.07, 0, Math.PI * 2)
+  ctx.moveTo(0, -cs)
+  ctx.lineTo(cs, 0)
+  ctx.lineTo(0, cs)
+  ctx.lineTo(-cs, 0)
+  ctx.closePath()
   ctx.fill()
   ctx.restore()
 }
@@ -186,9 +216,9 @@ function makeStrap(
     let x = width * 0.4
     let flip = 1
     while (x < length) {
-      // a mandala too big for the strap, so only an arc of it shows
-      ctx.globalAlpha = 0.55
-      drawMandala(ctx, x + width * 1.3, width * (0.5 + flip * 0.28), width * 1.35)
+      // Oversized enterprise blueprint motif cropped cleanly across the ribbon
+      ctx.globalAlpha = 0.52
+      drawEnterpriseBlueprint(ctx, x + width * 1.3, width * (0.5 + flip * 0.28), width * 1.35)
       x += width * 2.8
       ctx.globalAlpha = 0.95
       ctx.font = scriptFont
@@ -228,32 +258,54 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-export function Ornament({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
-  const ring = Array.from({ length: 16 }, (_, i) => i * 22.5)
+const OCT_VERTICES = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * Math.PI * 2 + Math.PI / 8
+  return `${(Math.cos(a) * 66).toFixed(1)},${(Math.sin(a) * 66).toFixed(1)}`
+}).join(" ")
+
+export function EnterpriseBlueprint({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  const spokes = Array.from({ length: 8 }, (_, i) => i * 45)
+  const ticks = Array.from({ length: 24 }, (_, i) => i * 15)
   return (
-    <svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor" strokeWidth={1.4} className={className} style={style} aria-hidden="true">
-      <circle r={96} />
-      <circle r={86} />
-      <circle r={60} />
-      <circle r={25} />
-      {ring.map((a) => (
-        <ellipse key={a} cx={0} cy={-73} rx={6.5} ry={12} transform={"rotate(" + a + ")"} />
+    <svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor" strokeWidth={1.35} className={className} style={style} aria-hidden="true">
+      {/* Concentric architecture layers */}
+      <circle r={95} />
+      <circle r={80} strokeDasharray="6 4" />
+      <polygon points={OCT_VERTICES} />
+      <circle r={42} />
+      <circle r={18} strokeDasharray="3 3" />
+
+      {/* Outer calibration ticks */}
+      {ticks.map((a) => (
+        <line key={"t" + a} x1={0} y1={-95} x2={0} y2={a % 45 === 0 ? -87 : -91} transform={"rotate(" + a + ")"} />
       ))}
-      {ring.map((a) => (
-        <circle key={"d" + a} cx={0} cy={-91} r={1.8} fill="currentColor" transform={"rotate(" + (a + 11.25) + ")"} />
+
+      {/* Orthogonal & diagonal system bus traces + BPMN diamond nodes */}
+      {spokes.map((a) => (
+        <g key={"s" + a} transform={"rotate(" + a + ")"}>
+          <line x1={0} y1={-18} x2={0} y2={-95} />
+          <polygon points="0,-84 4.5,-79.5 0,-75 -4.5,-79.5" fill="currentColor" stroke="none" />
+          <circle cx={0} cy={-42} r={2.4} fill="currentColor" stroke="none" />
+        </g>
       ))}
-      {ring.slice(0, 8).map((_, i) => (
-        <path key={"p" + i} d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform={"rotate(" + i * 45 + ")"} />
-      ))}
-      <circle r={6} fill="currentColor" />
+
+      {/* Core enterprise diamond */}
+      <polygon points="0,-9 9,0 0,9 -9,0" fill="currentColor" stroke="none" />
     </svg>
   )
 }
 
-export function Arrow({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+export function ProcessFlowVector({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <svg viewBox="0 0 20 200" fill="none" stroke="currentColor" strokeWidth={1.4} className={className} style={style} aria-hidden="true">
-      <path d="M10 4 L10 196 M3 18 L10 4 L17 18 M4 182 L10 170 L16 182 M4 194 L10 182 L16 194" />
+    <svg viewBox="0 0 24 200" fill="none" stroke="currentColor" strokeWidth={1.4} className={className} style={style} aria-hidden="true">
+      {/* Process mining start diamond node */}
+      <polygon points="12,4 18,10 12,16 6,10" />
+      <line x1={12} y1={16} x2={12} y2={188} strokeDasharray="5 3" />
+      {/* Intermediate gateway nodes */}
+      <circle cx={12} cy={64} r={2.2} fill="currentColor" stroke="none" />
+      <rect x={9.5} y={124} width={5} height={5} transform="rotate(45 12 126.5)" fill="currentColor" stroke="none" />
+      {/* Directional flow chevrons */}
+      <path d="M5 178 L12 186 L19 178 M6 188 L12 195 L18 188" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -673,9 +725,9 @@ export default function LanyardBadge({
 
   const defaultFront = (
     <div className="relative h-full w-full" style={{ background: cardColor, color: inkColor }}>
-      <Ornament className="absolute" style={{ width: 300 * s, right: -130 * s, top: 100 * s, maxWidth: "none" }} />
-      <Ornament className="absolute" style={{ width: 210 * s, left: -40 * s, bottom: -70 * s, maxWidth: "none", opacity: 0.8 }} />
-      <Arrow className="absolute" style={{ width: 14 * s, height: 250 * s, left: 26 * s, top: 110 * s, transform: "rotate(-14deg)", maxWidth: "none" }} />
+      <EnterpriseBlueprint className="absolute" style={{ width: 300 * s, right: -130 * s, top: 100 * s, maxWidth: "none" }} />
+      <EnterpriseBlueprint className="absolute" style={{ width: 210 * s, left: -40 * s, bottom: -70 * s, maxWidth: "none", opacity: 0.8 }} />
+      <ProcessFlowVector className="absolute" style={{ width: 16 * s, height: 250 * s, left: 26 * s, top: 110 * s, transform: "rotate(-14deg)", maxWidth: "none" }} />
       <div className="absolute" style={{ left: 22 * s, top: 34 * s, right: 22 * s }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 22 * s, lineHeight: 1.05, textTransform: "uppercase", letterSpacing: "0.01em", color: strapColor }}>
           {title}
@@ -688,16 +740,16 @@ export default function LanyardBadge({
   )
   const defaultBack = (
     <div className="relative h-full w-full" style={{ background: cardColor }}>
-      <Ornament className="absolute" style={{ width: 150 * s, right: -30 * s, top: 30 * s, color: inkColor, opacity: 0.6, maxWidth: "none" }} />
+      <EnterpriseBlueprint className="absolute" style={{ width: 150 * s, right: -30 * s, top: 30 * s, color: inkColor, opacity: 0.6, maxWidth: "none" }} />
       <div className="absolute" style={{ left: 22 * s, top: 70 * s, color: strapColor }}>
-        <Ornament style={{ width: 26 * s, color: inkColor }} />
+        <EnterpriseBlueprint style={{ width: 26 * s, color: inkColor }} />
         <div style={{ width: 16 * s, height: 2 * s, background: strapColor, margin: 14 * s + "px 0 " + 8 * s + "px" }} />
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 17 * s, lineHeight: 1.05, textTransform: "uppercase" }}>{name}</div>
         <div style={{ fontSize: 7 * s, marginTop: 3 * s, letterSpacing: "0.14em", textTransform: "uppercase", opacity: 0.7 }}>{role}</div>
       </div>
       <div className="absolute overflow-hidden" style={{ left: 0, right: 0, bottom: 0, height: "44%", background: strapColor, borderTopLeftRadius: 40 * s, color: cardColor }}>
-        <Ornament className="absolute" style={{ width: 230 * s, left: -20 * s, top: -40 * s, opacity: 0.2, color: inkColor, maxWidth: "none" }} />
-        <Arrow className="absolute" style={{ width: 12 * s, height: 220 * s, left: 150 * s, top: -40 * s, transform: "rotate(62deg)", color: inkColor, opacity: 0.45, maxWidth: "none" }} />
+        <EnterpriseBlueprint className="absolute" style={{ width: 230 * s, left: -20 * s, top: -40 * s, opacity: 0.2, color: inkColor, maxWidth: "none" }} />
+        <ProcessFlowVector className="absolute" style={{ width: 14 * s, height: 220 * s, left: 150 * s, top: -40 * s, transform: "rotate(62deg)", color: inkColor, opacity: 0.45, maxWidth: "none" }} />
       </div>
     </div>
   )

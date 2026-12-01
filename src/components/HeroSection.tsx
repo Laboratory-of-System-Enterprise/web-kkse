@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import TigerTearReveal from "@/components/ui/tiger-tear-reveal";
-import LanyardBadge, { Arrow, Ornament } from "@/components/ui/lanyard-badge";
+import LanyardBadge, { EnterpriseBlueprint, ProcessFlowVector } from "@/components/ui/lanyard-badge";
 import { ArrowUpRight } from "lucide-react";
 
 interface HeroSectionProps {
@@ -30,15 +30,15 @@ const NAV_LINKS = [
 function LseCardFront() {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
-      {/* Subtle architectural filigree matching the woven lanyard motif */}
-      <Ornament
+      {/* Subtle architectural blueprint filigree matching the woven lanyard motif */}
+      <EnterpriseBlueprint
         className="pointer-events-none absolute -right-[108px] top-[98px] w-[250px] max-w-none text-[#D8C398]/55"
       />
-      <Ornament
+      <EnterpriseBlueprint
         className="pointer-events-none absolute -left-[44px] -bottom-[58px] w-[176px] max-w-none text-[#D8C398]/45"
       />
-      <Arrow
-        className="pointer-events-none absolute left-[20px] top-[116px] h-[200px] w-[12px] max-w-none -rotate-[14deg] text-[#D8C398]/60"
+      <ProcessFlowVector
+        className="pointer-events-none absolute left-[20px] top-[116px] h-[200px] w-[14px] max-w-none -rotate-[14deg] text-[#D8C398]/60"
       />
 
       {/* Top identity stamp below the metal clip slot */}
@@ -91,14 +91,14 @@ function LseCardFront() {
 function LseCardBack() {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
-      <Ornament
+      <EnterpriseBlueprint
         className="pointer-events-none absolute -right-[36px] top-[24px] w-[140px] max-w-none text-[#D8C398]/50"
       />
 
-      {/* Upper Assistant Role & Competency List */}
+      {/* Upper Assistant Role */}
       <div className="relative z-10 px-4 pt-8">
         <div className="flex items-center gap-2">
-          <Ornament className="w-5 text-[#D8C398]" />
+          <EnterpriseBlueprint className="w-5 text-[#D8C398]" />
           <span className="font-mono text-[7.5px] font-semibold uppercase tracking-[0.12em] text-[#722F37]/70">
             DSI.SE.11.14
           </span>
@@ -121,11 +121,11 @@ function LseCardBack() {
 
       {/* Bottom Deep Wine base echoing the card stock & strap tone */}
       <div className="relative z-10 flex h-[40%] flex-col justify-end overflow-hidden rounded-tl-[32px] bg-[#722F37] p-4 text-[#FAF5EA]">
-        <Ornament
+        <EnterpriseBlueprint
           className="pointer-events-none absolute -left-[28px] -top-[42px] w-[195px] max-w-none text-[#D8C398]/20"
         />
-        <Arrow
-          className="pointer-events-none absolute left-[135px] -top-[36px] h-[180px] w-[10px] max-w-none rotate-[62deg] text-[#D8C398]/35"
+        <ProcessFlowVector
+          className="pointer-events-none absolute left-[135px] -top-[36px] h-[180px] w-[12px] max-w-none rotate-[62deg] text-[#D8C398]/35"
         />
         <div className="relative z-10">
           <div className="font-mono text-[7px] uppercase tracking-[0.16em] text-[#D8C398]">
