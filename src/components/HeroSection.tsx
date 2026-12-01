@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import TigerTearReveal from "@/components/ui/tiger-tear-reveal";
-import LanyardBadge, { EnterpriseBlueprint, ProcessFlowVector } from "@/components/ui/lanyard-badge";
+import LanyardBadge from "@/components/ui/lanyard-badge";
 import { ArrowUpRight } from "lucide-react";
 
 interface HeroSectionProps {
@@ -26,20 +26,34 @@ const NAV_LINKS = [
   { label: "Praktikum", id: "modul-praktikum" },
 ] as const;
 
+/** Renders the official LSE logo silhouette as a monochrome shadow watermark. */
+function LseLogoShadow({ className = "" }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none aspect-square ${className}`}
+      style={{
+        backgroundColor: "currentColor",
+        WebkitMaskImage: 'url("/images/lse-logo.png")',
+        maskImage: 'url("/images/lse-logo.png")',
+        WebkitMaskSize: "contain",
+        maskSize: "contain",
+        WebkitMaskRepeat: "no-repeat",
+        maskRepeat: "no-repeat",
+        WebkitMaskPosition: "center",
+        maskPosition: "center",
+      }}
+    />
+  );
+}
+
 /** Front face of the hanging LSE official ID card (224 x 336 proportioned). */
 function LseCardFront() {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
-      {/* Subtle architectural blueprint filigree matching the woven lanyard motif */}
-      <EnterpriseBlueprint
-        className="pointer-events-none absolute -right-[108px] top-[98px] w-[250px] max-w-none text-[#D8C398]/55"
-      />
-      <EnterpriseBlueprint
-        className="pointer-events-none absolute -left-[44px] -bottom-[58px] w-[176px] max-w-none text-[#D8C398]/45"
-      />
-      <ProcessFlowVector
-        className="pointer-events-none absolute left-[20px] top-[116px] h-[200px] w-[14px] max-w-none -rotate-[14deg] text-[#D8C398]/60"
-      />
+      {/* Subtle monochrome shadow silhouettes of the official LSE emblem */}
+      <LseLogoShadow className="absolute -right-[78px] top-[102px] w-[195px] -rotate-[12deg] text-[#D8C398]/35" />
+      <LseLogoShadow className="absolute -left-[44px] -bottom-[28px] w-[145px] rotate-[16deg] text-[#D8C398]/25" />
 
       {/* Top identity stamp below the metal clip slot */}
       <div className="relative z-10 flex items-center justify-between px-4 pt-7">
@@ -87,18 +101,16 @@ function LseCardFront() {
   );
 }
 
-/** Back face of the hanging LSE card: assistant identity, tracks, and affiliation. */
+/** Back face of the hanging LSE card: assistant identity and affiliation. */
 function LseCardBack() {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
-      <EnterpriseBlueprint
-        className="pointer-events-none absolute -right-[36px] top-[24px] w-[140px] max-w-none text-[#D8C398]/50"
-      />
+      <LseLogoShadow className="absolute -right-[34px] top-[34px] w-[122px] -rotate-[10deg] text-[#D8C398]/30" />
 
       {/* Upper Assistant Role */}
       <div className="relative z-10 px-4 pt-8">
         <div className="flex items-center gap-2">
-          <EnterpriseBlueprint className="w-5 text-[#D8C398]" />
+          <LseLogoShadow className="w-4 text-[#722F37]/55" />
           <span className="font-mono text-[7.5px] font-semibold uppercase tracking-[0.12em] text-[#722F37]/70">
             DSI.SE.11.14
           </span>
@@ -121,12 +133,7 @@ function LseCardBack() {
 
       {/* Bottom Deep Wine base echoing the card stock & strap tone */}
       <div className="relative z-10 flex h-[40%] flex-col justify-end overflow-hidden rounded-tl-[32px] bg-[#722F37] p-4 text-[#FAF5EA]">
-        <EnterpriseBlueprint
-          className="pointer-events-none absolute -left-[28px] -top-[42px] w-[195px] max-w-none text-[#D8C398]/20"
-        />
-        <ProcessFlowVector
-          className="pointer-events-none absolute left-[135px] -top-[36px] h-[180px] w-[12px] max-w-none rotate-[62deg] text-[#D8C398]/35"
-        />
+        <LseLogoShadow className="absolute -left-[12px] -top-[22px] w-[162px] rotate-[10deg] text-[#EFDFBB]/[0.13]" />
         <div className="relative z-10">
           <div className="font-mono text-[7px] uppercase tracking-[0.16em] text-[#D8C398]">
             NO. ANGGOTA · DSI.SE.11.14
@@ -290,6 +297,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           back={<LseCardBack />}
           strapText="laboratory of system"
           strapLabel="LSE UNAND"
+          strapLogoUrl="/images/lse-logo.png"
           strapColor="#722F37"
           inkColor="#D8C398"
           cardColor="#FAF5EA"

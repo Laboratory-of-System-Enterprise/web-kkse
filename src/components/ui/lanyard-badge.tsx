@@ -32,6 +32,8 @@ export interface LanyardBadgeProps {
   strapText?: string
   /** Condensed label printed along the strap, between the script lines. */
   strapLabel?: string
+  /** Optional transparent logo URL rendered as a subtle monochrome watermark on the strap. */
+  strapLogoUrl?: string
   /** Strap colour, #rrggbb. */
   strapColor?: string
   /** Ornament and print colour, on the strap and the built-in card. */
@@ -112,72 +114,23 @@ export function swingAngle(top: Pt, bottom: Pt) {
 const DISPLAY = '"Archivo Black", "Anton", "Arial Narrow", Impact, sans-serif'
 const SCRIPT = '"Segoe Script", "Brush Script MT", "Snell Roundhand", cursive'
 
-/** An Enterprise Architecture blueprint motif: layered rings, orthogonal bus traces, and BPMN diamond nodes. */
-function drawEnterpriseBlueprint(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
-  ctx.save()
-  ctx.translate(cx, cy)
-  ctx.lineWidth = Math.max(0.8, r * 0.018)
-
-  // Architectural layer rings (Business, Data, Application, Technology)
-  for (const k of [0.96, 0.56, 0.24]) {
-    ctx.beginPath()
-    ctx.arc(0, 0, r * k, 0, Math.PI * 2)
-    ctx.stroke()
-  }
-  ctx.save()
-  ctx.setLineDash([r * 0.08, r * 0.05])
-  ctx.beginPath()
-  ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.restore()
-
-  // Octagonal enterprise frame linking the 8 system sectors
-  ctx.beginPath()
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8
-    const x = Math.cos(a) * r * 0.68
-    const y = Math.sin(a) * r * 0.68
-    if (i === 0) ctx.moveTo(x, y)
-    else ctx.lineTo(x, y)
-  }
-  ctx.closePath()
-  ctx.stroke()
-
-  // Radial data-bus traces + diamond BPMN gateway nodes
-  for (let i = 0; i < 8; i++) {
-    ctx.save()
-    ctx.rotate((i / 8) * Math.PI * 2)
-    ctx.beginPath()
-    ctx.moveTo(0, -r * 0.24)
-    ctx.lineTo(0, -r * 0.96)
-    ctx.stroke()
-
-    const nodeY = -r * 0.78
-    const ds = r * 0.055
-    ctx.beginPath()
-    ctx.moveTo(0, nodeY - ds)
-    ctx.lineTo(ds, nodeY)
-    ctx.lineTo(0, nodeY + ds)
-    ctx.lineTo(-ds, nodeY)
-    ctx.closePath()
-    ctx.fill()
-
-    ctx.beginPath()
-    ctx.arc(0, -r * 0.96, r * 0.022, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
-  }
-
-  // Center core square rotated 45 deg
-  const cs = r * 0.09
-  ctx.beginPath()
-  ctx.moveTo(0, -cs)
-  ctx.lineTo(cs, 0)
-  ctx.lineTo(0, cs)
-  ctx.lineTo(-cs, 0)
-  ctx.closePath()
-  ctx.fill()
-  ctx.restore()
+/** Creates a monochrome ink-tinted copy of a transparent logo for subtle strap watermarks. */
+function makeTintedLogo(img: HTMLImageElement, ink: string): HTMLCanvasElement | null {
+  if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return null
+  const t = document.createElement("canvas")
+  const size = 96
+  t.width = size
+  t.height = size
+  const tctx = t.getContext("2d")
+  if (!tctx) return null
+  const scale = Math.min(size / img.naturalWidth, size / img.naturalHeight)
+  const w = img.naturalWidth * scale
+  const h = img.naturalHeight * scale
+  tctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h)
+  tctx.globalCompositeOperation = "source-in"
+  tctx.fillStyle = ink
+  tctx.fillRect(0, 0, size, size)
+  return t
 }
 
 /**
@@ -188,7 +141,7 @@ function makeStrap(
   length: number,
   width: number,
   dpr: number,
-  opts: { color: string; ink: string; text: string; label: string; plain?: boolean },
+  opts: { color: string; ink: string; text: string; label: string; logoImg?: HTMLImageElement | null; plain?: boolean },
 ) {
   const c = document.createElement("canvas")
   c.width = Math.max(1, Math.round(width * dpr))
@@ -201,6 +154,7 @@ function makeStrap(
   ctx.strokeStyle = ctx.fillStyle = opts.ink
 
   if (!opts.plain) {
+    const tinted = opts.logoImg ? makeTintedLogo(opts.logoImg, opts.ink) : null
     ctx.save()
     ctx.beginPath()
     ctx.rect(0, 0, length, width)
@@ -212,14 +166,20 @@ function makeStrap(
     const scriptW = ctx.measureText(opts.text).width
     ctx.font = labelFont
     const labelW = ctx.measureText(opts.label).width
-    const gap = width * 0.6
-    let x = width * 0.4
+    const gap = width * 0.65
+    let x = width * 0.35
     let flip = 1
     while (x < length) {
-      // Oversized enterprise blueprint motif cropped cleanly across the ribbon
-      ctx.globalAlpha = 0.52
-      drawEnterpriseBlueprint(ctx, x + width * 1.3, width * (0.5 + flip * 0.28), width * 1.35)
-      x += width * 2.8
+      if (tinted) {
+        ctx.save()
+        ctx.globalAlpha = 0.28
+        ctx.translate(x + width * 0.9, width * (0.5 + flip * 0.14))
+        ctx.rotate(flip * 0.25)
+        const s = width * 1.25
+        ctx.drawImage(tinted, -s / 2, -s / 2, s, s)
+        ctx.restore()
+        x += width * 2.1
+      }
       ctx.globalAlpha = 0.95
       ctx.font = scriptFont
       ctx.fillText(opts.text, x, width * 0.52)
@@ -319,6 +279,7 @@ export default function LanyardBadge({
   role = "EA · ERP · Process Mining",
   strapText = "laboratory of system",
   strapLabel = "LSE UNAND",
+  strapLogoUrl,
   strapColor = "#722F37",
   inkColor = "#D8C398",
   cardColor = "#FAF5EA",
@@ -348,9 +309,9 @@ export default function LanyardBadge({
   const ringR = Math.max(7, Math.round(cw * 0.036))
   const clipH = Math.round(cw * 0.1)
 
-  const look = React.useRef({ strapText, strapLabel, strapColor, inkColor })
-  look.current = { strapText, strapLabel, strapColor, inkColor }
-  const lookKey = [strapText, strapLabel, strapColor, inkColor].join("|")
+  const look = React.useRef({ strapText, strapLabel, strapLogoUrl, strapColor, inkColor })
+  look.current = { strapText, strapLabel, strapLogoUrl, strapColor, inkColor }
+  const lookKey = [strapText, strapLabel, strapLogoUrl ?? "", strapColor, inkColor].join("|")
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -359,6 +320,9 @@ export default function LanyardBadge({
     const inner = innerRef.current
     const ctx = canvas?.getContext("2d")
     if (!root || !canvas || !card || !inner || !ctx) return
+
+    let disposed = false
+    let logoImg: HTMLImageElement | null = null
 
     const sw = Math.max(14, Math.round(cw * 0.1))
     const lowLen = sw * 2.2
@@ -398,6 +362,24 @@ export default function LanyardBadge({
       return { ids, rest }
     }
 
+    const rebuildTextures = () => {
+      const c = look.current
+      const opts = { color: c.strapColor, ink: c.inkColor, text: c.strapText, label: c.strapLabel, logoImg }
+      strapTex = makeStrap(strandRest * N + 4, sw, dpr, opts)
+      plainTex = makeStrap(lowLen + 4, sw * 0.8, dpr, { ...opts, plain: true })
+    }
+
+    if (look.current.strapLogoUrl) {
+      const img = new Image()
+      logoImg = img
+      img.onload = () => {
+        if (disposed || !strapTex) return
+        rebuildTextures()
+        draw()
+      }
+      img.src = look.current.strapLogoUrl
+    }
+
     const build = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       W = Math.max(1, root.clientWidth)
@@ -427,10 +409,7 @@ export default function LanyardBadge({
       low = lo.ids
       strandRest = l.rest
 
-      const c = look.current
-      const opts = { color: c.strapColor, ink: c.inkColor, text: c.strapText, label: c.strapLabel }
-      strapTex = makeStrap(strandRest * N + 4, sw, dpr, opts)
-      plainTex = makeStrap(lowLen + 4, sw * 0.8, dpr, { ...opts, plain: true })
+      rebuildTextures()
 
       if (reduced) {
         for (let i = 0; i < 900; i++) {
@@ -669,6 +648,7 @@ export default function LanyardBadge({
     observer.observe(root)
 
     return () => {
+      disposed = true
       stopRaf()
       io.disconnect()
       document.removeEventListener("visibilitychange", onVisibilityChange)
