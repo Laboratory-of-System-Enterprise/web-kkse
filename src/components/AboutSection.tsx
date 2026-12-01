@@ -2,9 +2,7 @@
 
 import * as React from "react";
 import { Sparkles } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-type AboutTab = "visi" | "misi";
+import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/sketch-tabs";
 
 const VISION_QUOTE =
   "Menjadi pusat riset dan inkubasi talenta arsitektur sistem enterprise yang bereputasi internasional, unggul dalam integrasi rantai proses bisnis digital, tata kelola teknologi enterprise, dan kecerdasan analitik proses transaksional skala besar pada tahun 2030.";
@@ -24,10 +22,10 @@ const MISSION_ITEMS = [
   },
 ] as const;
 
-const TABS: { id: AboutTab; label: string }[] = [
+const TABS = [
   { id: "visi", label: "Visi Laboratorium" },
   { id: "misi", label: "Misi Laboratorium" },
-];
+] as const;
 
 /** Faint centered double closing-quote watermark behind the capsule statement. */
 function QuoteWatermark() {
@@ -51,27 +49,6 @@ function QuoteWatermark() {
 }
 
 export default function AboutSection() {
-  const [activeTab, setActiveTab] = React.useState<AboutTab>("visi");
-  const tabRefs = React.useRef<Record<AboutTab, HTMLButtonElement | null>>({
-    visi: null,
-    misi: null,
-  });
-
-  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
-    let nextIndex: number | null = null;
-    if (e.key === "ArrowRight") nextIndex = (currentIndex + 1) % TABS.length;
-    else if (e.key === "ArrowLeft") nextIndex = (currentIndex - 1 + TABS.length) % TABS.length;
-    else if (e.key === "Home") nextIndex = 0;
-    else if (e.key === "End") nextIndex = TABS.length - 1;
-
-    if (nextIndex !== null) {
-      e.preventDefault();
-      const target = TABS[nextIndex].id;
-      setActiveTab(target);
-      tabRefs.current[target]?.focus();
-    }
-  };
-
   return (
     <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
@@ -89,66 +66,36 @@ export default function AboutSection() {
           </p>
         </div>
 
-        {/* Minimalist Pill Switcher (Visi / Misi) */}
-        <div className="flex justify-center mb-4">
-          <div
-            role="tablist"
-            aria-label="Visi dan Misi Laboratorium"
-            className="inline-flex items-center p-1 rounded-full bg-[#EFE1C3]/75 border border-[#722F37]/10"
-          >
-            {TABS.map((tab, idx) => {
-              const selected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[tab.id] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`about-tab-${tab.id}`}
-                  aria-selected={selected}
-                  aria-controls={`about-panel-${tab.id}`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setActiveTab(tab.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={cn(
-                    "px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/40",
-                    selected
-                      ? "bg-[#722F37] text-[#FAF5EA] shadow-sm"
-                      : "text-[#722F37]/70 hover:text-[#722F37]"
-                  )}
-                >
+        {/* Sketch Underline Tabs + Stadium Capsule Quote Panel */}
+        <Tabs defaultValue="visi" seed={2026} roughness={1.15} bowing={1.8}>
+          <div className="flex justify-center mb-3.5">
+            <TabList aria-label="Visi dan Misi Laboratorium" className="justify-center">
+              {TABS.map((tab) => (
+                <Tab key={tab.id} value={tab.id} className="text-sm sm:text-[15px]">
                   {tab.label}
-                </button>
-              );
-            })}
+                </Tab>
+              ))}
+            </TabList>
           </div>
-        </div>
 
-        {/* Main Stadium / Capsule Quote Container */}
-        <div className="relative rounded-[2.5rem] sm:rounded-full bg-[#EFE0C1]/75 px-7 sm:px-16 md:px-24 py-9 sm:py-11 min-h-[210px] sm:min-h-[225px] flex items-center justify-center overflow-hidden">
-          <QuoteWatermark />
+          {/* Main Stadium / Capsule Quote Container */}
+          <div className="relative rounded-[2.5rem] sm:rounded-full bg-[#EFE0C1]/75 px-7 sm:px-16 md:px-24 py-9 sm:py-11 min-h-[210px] sm:min-h-[225px] flex items-center justify-center overflow-hidden">
+            <QuoteWatermark />
 
-          {activeTab === "visi" ? (
-            <div
-              role="tabpanel"
-              id="about-panel-visi"
-              aria-labelledby="about-tab-visi"
-              tabIndex={0}
-              className="relative z-10 max-w-2xl mx-auto text-center focus-visible:outline-none"
+            <TabPanel
+              value="visi"
+              style={{ paddingTop: 0 }}
+              className="relative z-10 max-w-2xl mx-auto text-center"
             >
               <blockquote className="text-base sm:text-xl md:text-[21px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
                 &ldquo;{VISION_QUOTE}&rdquo;
               </blockquote>
-            </div>
-          ) : (
-            <div
-              role="tabpanel"
-              id="about-panel-misi"
-              aria-labelledby="about-tab-misi"
-              tabIndex={0}
-              className="relative z-10 w-full max-w-4xl mx-auto focus-visible:outline-none"
+            </TabPanel>
+
+            <TabPanel
+              value="misi"
+              style={{ paddingTop: 0 }}
+              className="relative z-10 w-full max-w-4xl mx-auto"
             >
               <ol className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-0 md:divide-x md:divide-[#722F37]/12">
                 {MISSION_ITEMS.map((item) => (
@@ -165,9 +112,9 @@ export default function AboutSection() {
                   </li>
                 ))}
               </ol>
-            </div>
-          )}
-        </div>
+            </TabPanel>
+          </div>
+        </Tabs>
 
         {/* Compact Harmonized Filosofi Identitas Resmi Capsule */}
         <div className="mt-5 sm:mt-6 max-w-4xl mx-auto rounded-2xl md:rounded-full bg-[#F6ECDA] border border-[#722F37]/12 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
