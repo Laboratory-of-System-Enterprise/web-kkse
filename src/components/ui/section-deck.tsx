@@ -159,6 +159,7 @@ export function SectionDeck({
 
       if (reduced) {
         frame.style.transform = "translate3d(0, 0, 0)";
+        if (slot.index === 0) frame.style.borderRadius = "";
         if (slot.scrimEl) {
           slot.scrimEl.style.opacity = leave > 0.01 ? (leave * 0.22).toFixed(3) : "0";
         }
@@ -184,6 +185,7 @@ export function SectionDeck({
       if (!isActive) {
         frame.style.transform = "translate3d(0, 0, 0) scale(1)";
         frame.style.transformOrigin = "";
+        if (slot.index === 0) frame.style.borderRadius = "";
       } else {
         const h = slot.height || vh;
         const originY =
@@ -194,6 +196,14 @@ export function SectionDeck({
         // Pure GPU-affine 2D matrix (translate3d + scale) keeps heavy child galleries (PictureRailGallery /
         // TeamLanyardRail) cached in VRAM without Chromium 3D perspective re-rasterization stutter.
         frame.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+        // Round Hero (`index === 0`) once it starts detaching so its corners match `index > 0` cards
+        // while keeping `0px` full-screen edge-to-edge at rest (`scrollY = 0`) for TigerTearReveal onboarding.
+        if (slot.index === 0) {
+          const heroCap = window.innerWidth < 640 ? 26 : 34;
+          const heroR = Math.min(heroCap, smoothstep(0, 0.72, preLeave + lEase) * heroCap);
+          frame.style.borderRadius = heroR > 0.25 ? `${heroR.toFixed(1)}px` : "";
+        }
       }
     }
   }, []);
