@@ -232,47 +232,46 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-20 sm:py-24"
+      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-4 sm:py-5"
     >
       {/* Header & Tabs */}
-      <div className="mx-auto max-w-6xl px-6 text-center">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#722F37]/25 bg-[#FAF5EA] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#722F37]">
-          <Sparkles className="h-3.5 w-3.5 text-[#722F37]" />
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-[#722F37]/25 bg-[#FAF5EA] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#722F37]">
+          <Sparkles className="h-3 w-3 text-[#722F37]" />
           CORPS ASISTEN LABORATORIUM
         </div>
-        <h2 className="mb-4 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-5xl">
+        <h2 className="mb-1 text-2xl font-black tracking-tight text-[#722F37] sm:text-3xl">
           Tanda Pengenal &amp; Tim Asisten
         </h2>
-        <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#722F37]/80 sm:text-base">
-          Korps asisten Laboratory of System Enterprise terdiri dari puluhan asisten lintas angkatan.
-          Geser rel secara horizontal, tarik pita lanyard, atau klik kartu untuk melihat detail profil.
+        <p className="mx-auto max-w-2xl text-xs leading-snug text-[#722F37]/80">
+          Geser rel secara horizontal, tarik pita lanyard, atau klik kartu untuk melihat detail profil asisten &amp; alumni.
         </p>
 
         {/* Tab Controls */}
-        <div className="mt-8 flex justify-center">
-          <div className="inline-flex gap-2 rounded-2xl border border-[#722F37]/20 bg-[#FAF5EA]/85 p-1.5 shadow-sm">
+        <div className="mt-2.5 flex justify-center">
+          <div className="inline-flex gap-1.5 rounded-xl border border-[#722F37]/20 bg-[#FAF5EA]/85 p-1 shadow-xs">
             <button
               type="button"
               onClick={() => setActiveTab("active")}
-              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1 text-xs font-semibold transition-all duration-200 ${
                 activeTab === "active"
                   ? "border border-[#722F37] bg-[#722F37] text-[#FAF5EA] shadow-sm"
                   : "text-[#722F37]/75 hover:bg-[#722F37]/10 hover:text-[#722F37]"
               }`}
             >
-              <Users className="h-4 w-4" />
+              <Users className="h-3.5 w-3.5" />
               <span>Asisten Aktif ({activeMembers.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("alumni")}
-              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1 text-xs font-semibold transition-all duration-200 ${
                 activeTab === "alumni"
                   ? "border border-[#722F37] bg-[#722F37] text-[#FAF5EA] shadow-sm"
                   : "text-[#722F37]/75 hover:bg-[#722F37]/10 hover:text-[#722F37]"
               }`}
             >
-              <Award className="h-4 w-4" />
+              <Award className="h-3.5 w-3.5" />
               <span>Alumni Hall of Fame ({alumniMembers.length})</span>
             </button>
           </div>
@@ -280,7 +279,7 @@ export default function AssistantTeam() {
       </div>
 
       {/* Full-Width Interactive Team Lanyard Rail */}
-      <div className="mt-6 w-full">
+      <div className="mt-1 w-full">
         <TeamLanyardRail
           key={activeTab}
           items={currentMembers}
