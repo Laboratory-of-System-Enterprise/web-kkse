@@ -9,7 +9,6 @@ type SlotRecord = {
   stickyEl: HTMLElement | null;
   frameEl: HTMLElement | null;
   scrimEl: HTMLElement | null;
-  shadowEl: HTMLElement | null;
   isLast: boolean;
   height: number;
   flowTop: number;
@@ -36,12 +35,12 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-// Snappy critically-damped spring layered over unified inertial scroll (zero bounce, zero lag)
-const SPRING_STIFFNESS = 680;
-const SPRING_DAMPING = 32;
-const SPRING_MASS = 0.3;
+// Unified critically-damped curve across wheel, touch, keyboard, and anchor scrolls
+const SPRING_STIFFNESS = 920;
+const SPRING_DAMPING = 38;
+const SPRING_MASS = 0.28;
 
-// Lenis-tuned exponential wheel inertia (rate ~8.5/s): immediate first-frame response + liquid glide
+// Liquid continuous wheel inertia (Lenis-tuned)
 const WHEEL_EASE_RATE = 8.5;
 
 function canInnerScroll(target: EventTarget | null, deltaY: number): boolean {
@@ -61,13 +60,13 @@ function canInnerScroll(target: EventTarget | null, deltaY: number): boolean {
 }
 
 /**
- * Scroll-dealt 3D section deck with unified 120fps inertial wheel smoothing:
- * - Intercepts desktop mouse-wheel ticks (`!e.defaultPrevented`) inside the exact same rAF loop as
- *   3D card transforms so scroll motion and section stacking move in lockstep with zero frame jitter.
- * - Uses pure GPU compositor properties (`transform`, `opacity`, `border-radius`) — zero heavy DOM
- *   `filter: blur()` repaints that stall mid-frame on large full-page sections.
- * - Yields automatically to `TigerTearReveal`, modals (`role="dialog"`), horizontal carousels,
- *   scrollbar drags, keyboard scrolling, and `scrollIntoView`.
+ * Flicker-free scroll-dealt 3D section deck:
+ * - Never mutates `border-radius` or `will-change` per frame (prevents Chromium clip-mask/layer flash).
+ * - Never calls `getBoundingClientRect()` inside the rAF scroll loop (prevents layout thrashing).
+ * - Keeps `backdrop-blur` elements in Hero (`index === 0`) free of 3D `rotateX` matrix distortion
+ *   to prevent D3D11/ANGLE compositor blinking on Windows Chrome.
+ * - Uses sub-pixel float scroll position (`sc.current`) during wheel glide so card motion stays
+ *   butter-smooth without integer `scrollY` quantization jitter.
  */
 export function SectionDeck({
   className,
@@ -83,29 +82,29 @@ export function SectionDeck({
   const lastTimeRef = React.useRef<number>(0);
   const reducedRef = React.useRef<boolean>(false);
   const viewportHRef = React.useRef<number>(900);
-  const viewportWRef = React.useRef<number>(1280);
 
-  // Unified inertial wheel scroller state (synced bidirectionally with native scroll)
   const scrollRef = React.useRef({
     current: 0,
     target: 0,
+    lastWrittenY: 0,
     active: false,
+    writing: false,
   });
 
+  // Deterministic flow offset sum — zero `getBoundingClientRect()` during rAF!
   const measureSlots = React.useCallback(() => {
     if (typeof window === "undefined") return;
     const vh = window.innerHeight || 900;
-    const vw = window.innerWidth || 1280;
     viewportHRef.current = vh;
-    viewportWRef.current = vw;
-    const scrollY = window.scrollY;
 
     const ordered = Array.from(slotsRef.current.values()).sort((a, b) => a.index - b.index);
+    let runningTop = 0;
     for (const slot of ordered) {
-      if (!slot.stickyEl || !slot.anchorEl) continue;
+      if (!slot.stickyEl) continue;
       const h = slot.stickyEl.offsetHeight;
       slot.height = h;
-      slot.flowTop = slot.anchorEl.getBoundingClientRect().top + scrollY;
+      slot.flowTop = runningTop;
+      runningTop += h;
 
       const stickyTop = Math.min(0, Math.round(vh - h));
       slot.stickyEl.style.top = `${stickyTop}px`;
@@ -115,9 +114,6 @@ export function SectionDeck({
 
   const applyFrameStyles = React.useCallback((ordered: SlotRecord[], reduced: boolean) => {
     const vh = viewportHRef.current || 900;
-    const isMobile = (viewportWRef.current || 1280) < 640;
-    const shoulderRadius = isMobile ? 24 : 34;
-    const sinkRadius = isMobile ? 20 : 28;
 
     for (let i = 0; i < ordered.length; i++) {
       const slot = ordered[i];
@@ -129,71 +125,44 @@ export function SectionDeck({
       const leave = nextSlot ? clamp01(springsRef.current.get(nextSlot.index)?.value ?? 0) : 0;
 
       if (reduced) {
-        frame.style.transform = "";
-        frame.style.willChange = "auto";
-        frame.style.borderTopLeftRadius = slot.index > 0 ? `${shoulderRadius}px` : "";
-        frame.style.borderTopRightRadius = slot.index > 0 ? `${shoulderRadius}px` : "";
-        frame.style.borderBottomLeftRadius = "";
-        frame.style.borderBottomRightRadius = "";
+        frame.style.transform = "translate3d(0, 0, 0)";
         if (slot.scrimEl) {
-          slot.scrimEl.style.opacity = leave > 0.02 ? (leave * 0.22).toFixed(3) : "0";
-        }
-        if (slot.shadowEl) {
-          slot.shadowEl.style.opacity = slot.index > 0 ? "1" : "0";
+          slot.scrimEl.style.opacity = leave > 0.01 ? (leave * 0.22).toFixed(3) : "0";
         }
         continue;
       }
 
-      // Smooth eased entry (zero abrupt arrival corner snap) & magnetic cushioned braking on exit
       const eEase = 1 - Math.pow(1 - enter, 2.1);
       const eRem = 1 - eEase;
       const lEase = smoothstep(0, 1, leave);
       const lCushion = 1 - (1 - leave) * (1 - leave);
 
-      const settleEdge = slot.isLast || slot.index === 0 ? 0 : smoothstep(0.62, 1.0, enter);
-      const topR =
-        slot.index === 0
-          ? lEase * sinkRadius
-          : Math.max((1 - settleEdge) * shoulderRadius, lEase * sinkRadius);
-      const bottomR = lEase * sinkRadius;
-
-      frame.style.borderTopLeftRadius = topR > 0.25 ? `${topR.toFixed(1)}px` : "";
-      frame.style.borderTopRightRadius = topR > 0.25 ? `${topR.toFixed(1)}px` : "";
-      frame.style.borderBottomLeftRadius = bottomR > 0.25 ? `${bottomR.toFixed(1)}px` : "";
-      frame.style.borderBottomRightRadius = bottomR > 0.25 ? `${bottomR.toFixed(1)}px` : "";
-
       if (slot.scrimEl) {
-        const scrimOpacity = lEase * 0.44;
+        const scrimOpacity = lEase * 0.42;
         slot.scrimEl.style.opacity = scrimOpacity > 0.002 ? scrimOpacity.toFixed(3) : "0";
       }
 
-      if (slot.shadowEl) {
-        const edgeGlow = slot.index > 0 ? Math.max(slot.isLast ? 0.85 : 0, (1 - settleEdge) * 0.9) : 0;
-        slot.shadowEl.style.opacity = edgeGlow > 0.01 ? edgeGlow.toFixed(3) : "0";
-      }
+      const scale = 1 - 0.05 * eRem - 0.06 * lEase;
+      const translateY = 18 * eRem - 32 * lCushion;
 
-      const scale = 1 - 0.055 * eRem - 0.065 * lEase;
-      const translateY = 24 * eRem - 36 * lCushion;
-      const rotateX = -4.5 * eRem + 3.2 * lEase;
-
-      const isSettled =
-        Math.abs(1 - scale) < 0.0004 &&
-        Math.abs(translateY) < 0.06 &&
-        Math.abs(rotateX) < 0.015;
-
-      if (isSettled) {
-        frame.style.transform = "";
+      const isActive = eRem > 0.0004 || lEase > 0.0004;
+      if (!isActive) {
+        frame.style.transform = slot.index === 0 ? "translate3d(0, 0, 0)" : "translate3d(0, 0, 0) scale(1) rotateX(0deg)";
         frame.style.transformOrigin = "";
-        frame.style.willChange = "auto";
       } else {
         const h = slot.height || vh;
         const originY =
           leave >= eRem
             ? Math.max(vh * 0.45, h - vh * 0.48)
             : Math.min(h * 0.45, vh * 0.42);
-        frame.style.willChange = "transform";
         frame.style.transformOrigin = `50% ${Math.round(originY)}px`;
-        frame.style.transform = `perspective(1800px) translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateX(${rotateX.toFixed(2)}deg)`;
+
+        if (slot.index === 0) {
+          frame.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        } else {
+          const rotateX = -3.8 * eRem + 2.6 * lEase;
+          frame.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateX(${rotateX.toFixed(2)}deg)`;
+        }
       }
     }
   }, []);
@@ -207,13 +176,12 @@ export function SectionDeck({
 
       const vh = viewportHRef.current || 900;
       const reduced = reducedRef.current;
-
-      // 1) Step inertial smooth scroll BEFORE reading transforms so both stay 100% locked in the same frame
       const sc = scrollRef.current;
+
       let scrollMoving = false;
       if (sc.active && !reduced) {
         const diff = sc.target - sc.current;
-        if (Math.abs(diff) < 0.35) {
+        if (Math.abs(diff) < 0.25) {
           sc.current = sc.target;
           sc.active = false;
         } else {
@@ -221,22 +189,20 @@ export function SectionDeck({
           sc.current += diff * alpha;
           scrollMoving = true;
         }
+        sc.writing = true;
+        sc.lastWrittenY = sc.current;
         window.scrollTo({ top: sc.current, behavior: "instant" });
+        sc.writing = false;
       } else {
         sc.current = window.scrollY;
         sc.target = sc.current;
+        sc.lastWrittenY = sc.current;
       }
 
-      const scrollY = window.scrollY;
+      // Use true sub-pixel `sc.current` while gliding so card transforms never step at 1px
+      const scrollPos = sc.active ? sc.current : window.scrollY;
       const ordered = Array.from(slotsRef.current.values()).sort((a, b) => a.index - b.index);
 
-      for (const slot of ordered) {
-        if (slot.anchorEl) {
-          slot.flowTop = slot.anchorEl.getBoundingClientRect().top + scrollY;
-        }
-      }
-
-      // 2) Advance critically damped spring curves
       let springMoving = false;
       const subSteps = Math.max(1, Math.ceil(dt / 0.008));
       const hStep = dt / subSteps;
@@ -245,7 +211,7 @@ export function SectionDeck({
         let target = 1;
         if (slot.index > 0) {
           const span = Math.max(240, Math.min(slot.height || vh, vh) * (slot.isLast ? 0.92 : 1.0));
-          const enteredPx = vh - (slot.flowTop - scrollY);
+          const enteredPx = vh - (slot.flowTop - scrollPos);
           target = clamp01(enteredPx / span);
         }
 
@@ -261,6 +227,7 @@ export function SectionDeck({
           continue;
         }
 
+        // Single unified critically-damped equation across all input modes (zero branch switching)
         for (let k = 0; k < subSteps; k++) {
           const force = -SPRING_STIFFNESS * (st.value - target) - SPRING_DAMPING * st.velocity;
           const accel = force / SPRING_MASS;
@@ -268,7 +235,7 @@ export function SectionDeck({
           st.value += st.velocity * hStep;
         }
 
-        if (Math.abs(st.value - target) > 0.0005 || Math.abs(st.velocity) > 0.002) {
+        if (Math.abs(st.value - target) > 0.0003 || Math.abs(st.velocity) > 0.002) {
           springMoving = true;
         } else {
           st.value = target;
@@ -302,7 +269,6 @@ export function SectionDeck({
         stickyEl: null,
         frameEl: null,
         scrimEl: null,
-        shadowEl: null,
         isLast: false,
         height: 900,
         flowTop: 0,
@@ -331,11 +297,15 @@ export function SectionDeck({
 
     scrollRef.current.current = window.scrollY;
     scrollRef.current.target = window.scrollY;
+    scrollRef.current.lastWrittenY = window.scrollY;
 
     const onWheel = (e: WheelEvent) => {
-      if (reducedRef.current) return;
-      // Yield to TigerTearReveal, horizontal carousels, zoom gestures, or open dialogs
-      if (e.defaultPrevented || e.ctrlKey) return;
+      const sc = scrollRef.current;
+      // Yield cleanly whenever TigerTearReveal or horizontal galleries prevented default
+      if (e.defaultPrevented || e.ctrlKey || reducedRef.current) {
+        sc.active = false;
+        return;
+      }
       if (document.body.style.overflow === "hidden") return;
       if ((e.target as Element | null)?.closest?.('[role="dialog"]')) return;
       if (Math.abs(e.deltaX) >= Math.abs(e.deltaY) || Math.abs(e.deltaY) < 0.01) return;
@@ -353,14 +323,12 @@ export function SectionDeck({
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
       if (maxScroll <= 0) return;
 
-      const sc = scrollRef.current;
-      // Sync with actual scrollY if starting a new gesture
       if (!sc.active) {
         sc.current = window.scrollY;
         sc.target = window.scrollY;
+        sc.lastWrittenY = sc.current;
       }
 
-      // Let scroll-up at scrollY=0 pass through cleanly to TigerTearReveal
       if (sc.target <= 0.5 && dy < 0 && window.scrollY <= 1) return;
 
       e.preventDefault();
@@ -369,16 +337,34 @@ export function SectionDeck({
       scheduleTick();
     };
 
-    const onScroll = () => {
+    const onExternalInteraction = () => {
       const sc = scrollRef.current;
-      // Detect external scrolls (scrollbar drag, keyboard, scrollIntoView) and re-sync immediately
-      if (!sc.active && Math.abs(window.scrollY - sc.current) > 2) {
-        sc.current = window.scrollY;
-        sc.target = window.scrollY;
-      } else if (sc.active && Math.abs(window.scrollY - sc.current) > 35) {
+      if (sc.active) {
         sc.active = false;
         sc.current = window.scrollY;
         sc.target = window.scrollY;
+      }
+    };
+
+    const onAnchorClick = (e: MouseEvent) => {
+      const anchor = (e.target as Element | null)?.closest?.('a[href^="#"], button');
+      if (anchor) onExternalInteraction();
+    };
+
+    const onScroll = () => {
+      const sc = scrollRef.current;
+      // Ignore synthetic scroll events triggered by our own rAF `window.scrollTo`
+      if (sc.writing) return;
+      if (!sc.active) {
+        sc.current = window.scrollY;
+        sc.target = window.scrollY;
+        sc.lastWrittenY = window.scrollY;
+      } else if (Math.abs(window.scrollY - sc.lastWrittenY) > 120) {
+        // Real external jump (e.g., scrollIntoView / Home / scrollbar drag)
+        sc.active = false;
+        sc.current = window.scrollY;
+        sc.target = window.scrollY;
+        sc.lastWrittenY = window.scrollY;
       }
       scheduleTick();
     };
@@ -390,6 +376,9 @@ export function SectionDeck({
 
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onExternalInteraction, { passive: true });
+    window.addEventListener("touchstart", onExternalInteraction, { passive: true });
+    window.addEventListener("mousedown", onAnchorClick, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
 
     measureSlots();
@@ -404,6 +393,9 @@ export function SectionDeck({
       media.removeEventListener("change", updateReduced);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onExternalInteraction);
+      window.removeEventListener("touchstart", onExternalInteraction);
+      window.removeEventListener("mousedown", onAnchorClick);
       window.removeEventListener("resize", onResize);
       window.clearTimeout(timer);
       if (rafRef.current) {
@@ -436,8 +428,8 @@ export function SectionDeck({
 
 /**
  * Individual card wrapper inside `SectionDeck`.
- * Keeps an invisible non-sticky anchor sentinel BEFORE the sticky section so `scrollIntoView`
- * from anywhere on the page always resolves cleanly to the natural arrival top of the section.
+ * Uses static rounded shoulders (`index > 0`) + permanent GPU layer (`will-change-transform`)
+ * so card stacks slide with zero mask reallocation or flicker.
  */
 export function DeckSection({
   index,
@@ -457,7 +449,6 @@ export function DeckSection({
   const stickyRef = React.useRef<HTMLDivElement | null>(null);
   const frameRef = React.useRef<HTMLDivElement | null>(null);
   const scrimRef = React.useRef<HTMLDivElement | null>(null);
-  const shadowRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useLayoutEffect(() => {
     if (!deck) return;
@@ -466,7 +457,6 @@ export function DeckSection({
       stickyEl: stickyRef.current,
       frameEl: frameRef.current,
       scrimEl: scrimRef.current,
-      shadowEl: shadowRef.current,
       isLast,
     });
 
@@ -494,21 +484,19 @@ export function DeckSection({
       <div
         ref={stickyRef}
         className={cn("sticky w-full", className)}
-        style={{ zIndex: (index + 1) * 10 }}
+        style={{
+          zIndex: (index + 1) * 10,
+          perspective: index > 0 ? "1800px" : undefined,
+        }}
       >
         <div
           ref={frameRef}
-          className="relative w-full overflow-hidden shadow-[0_-28px_80px_-14px_rgba(20,6,8,0.48)]"
-        >
-          {index > 0 && (
-            <div
-              ref={shadowRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 z-40 h-px bg-gradient-to-r from-transparent via-[#722F37]/30 to-transparent"
-              style={{ opacity: 0 }}
-            />
+          className={cn(
+            "relative w-full overflow-hidden will-change-transform [backface-visibility:hidden]",
+            index > 0 &&
+              "rounded-t-[26px] sm:rounded-t-[34px] shadow-[0_-24px_70px_-14px_rgba(20,6,8,0.42)] ring-1 ring-inset ring-[#722F37]/15",
           )}
-
+        >
           {children}
 
           <div
