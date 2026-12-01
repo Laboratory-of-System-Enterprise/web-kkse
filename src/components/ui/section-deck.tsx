@@ -42,8 +42,11 @@ const SPRING_STIFFNESS = 920;
 const SPRING_DAMPING = 38;
 const SPRING_MASS = 0.28;
 
-// Liquid continuous wheel inertia (Lenis-tuned)
+// Liquid continuous wheel inertia (Lenis-tuned) & anti-overshoot section jeda gate
 const WHEEL_EASE_RATE = 8.5;
+const GATE_HOLD_CONT_MS = 650; // minimum dwell when user spins non-stop across a section
+const GATE_HOLD_PAUSE_MS = 380; // minimum dwell after landing when user pauses between flicks
+const GATE_PAUSE_GAP_MS = 210; // wheel idle gap indicating a deliberate fresh scroll gesture
 
 function canInnerScroll(target: EventTarget | null, deltaY: number): boolean {
   let el = target as Node | null;
@@ -81,6 +84,7 @@ export function SectionDeck({
   const slotsRef = React.useRef<Map<number, SlotRecord>>(new Map());
   const springsRef = React.useRef<Map<number, SpringState>>(new Map());
   const dwellSpringsRef = React.useRef<Map<number, SpringState>>(new Map());
+  const stopsRef = React.useRef<number[]>([]);
   const rafRef = React.useRef<number>(0);
   const lastTimeRef = React.useRef<number>(0);
   const reducedRef = React.useRef<boolean>(false);
@@ -92,9 +96,13 @@ export function SectionDeck({
     lastWrittenY: 0,
     active: false,
     writing: false,
+    gateStop: null as number | null,
+    gateDir: 0 as -1 | 0 | 1,
+    gateArrivedAt: 0,
+    lastWheelAt: 0,
   });
 
-  // Deterministic flow offset sum — zero `getBoundingClientRect()` during rAF!
+  // Deterministic flow offset sum + canonical landing stops — zero `getBoundingClientRect()` during rAF!
   const measureSlots = React.useCallback(() => {
     if (typeof window === "undefined") return;
     const vh = window.innerHeight || 900;
@@ -115,6 +123,25 @@ export function SectionDeck({
       slot.stickyEl.style.top = `${stickyTop}px`;
       slot.stickyEl.style.zIndex = String((slot.index + 1) * 10);
     }
+
+    const maxScroll = Math.max(0, runningTop - vh);
+    const rawStops: number[] = [];
+    for (const slot of ordered) {
+      rawStops.push(Math.min(slot.flowTop, maxScroll));
+      if (!slot.isLast && slot.height > vh + 24) {
+        rawStops.push(Math.min(slot.flowTop + (slot.height - vh), maxScroll));
+      }
+    }
+    rawStops.push(maxScroll);
+    rawStops.sort((a, b) => a - b);
+
+    const cleanStops: number[] = [];
+    for (const s of rawStops) {
+      if (cleanStops.length === 0 || s - cleanStops[cleanStops.length - 1] > 40) {
+        cleanStops.push(s);
+      }
+    }
+    stopsRef.current = cleanStops;
   }, []);
 
   const applyFrameStyles = React.useCallback((ordered: SlotRecord[], reduced: boolean) => {
@@ -205,6 +232,10 @@ export function SectionDeck({
         sc.current = window.scrollY;
         sc.target = sc.current;
         sc.lastWrittenY = sc.current;
+      }
+
+      if (sc.gateStop !== null && sc.gateArrivedAt === 0 && Math.abs(sc.current - sc.gateStop) <= 8) {
+        sc.gateArrivedAt = now;
       }
 
       // Use true sub-pixel `sc.current` while gliding so card transforms never step at 1px
@@ -329,6 +360,9 @@ export function SectionDeck({
       // Yield cleanly whenever TigerTearReveal or horizontal galleries prevented default
       if (e.defaultPrevented || e.ctrlKey || reducedRef.current) {
         sc.active = false;
+        sc.gateStop = null;
+        sc.gateDir = 0;
+        sc.gateArrivedAt = 0;
         return;
       }
       if (document.body.style.overflow === "hidden") return;
@@ -354,16 +388,81 @@ export function SectionDeck({
         sc.lastWrittenY = sc.current;
       }
 
-      if (sc.target <= 0.5 && dy < 0 && window.scrollY <= 1) return;
+      if (sc.target <= 0.5 && dy < 0 && window.scrollY <= 1) {
+        sc.gateStop = null;
+        sc.gateDir = 0;
+        sc.gateArrivedAt = 0;
+        return;
+      }
 
       e.preventDefault();
-      sc.target = clamp(sc.target + dy, 0, maxScroll);
+      const now = performance.now();
+      const dir: -1 | 1 = dy > 0 ? 1 : -1;
+
+      if (sc.gateStop !== null) {
+        if (dir !== sc.gateDir) {
+          sc.gateStop = null;
+          sc.gateDir = 0;
+          sc.gateArrivedAt = 0;
+        } else {
+          const quietGap = now - sc.lastWheelAt;
+          const arrivedAge = sc.gateArrivedAt > 0 ? now - sc.gateArrivedAt : -1;
+          const settledEnough =
+            sc.gateArrivedAt > 0 &&
+            (arrivedAge >= GATE_HOLD_CONT_MS ||
+              (arrivedAge >= GATE_HOLD_PAUSE_MS && quietGap >= GATE_PAUSE_GAP_MS));
+
+          if (!settledEnough) {
+            sc.lastWheelAt = now;
+            sc.target = sc.gateStop;
+            sc.active = true;
+            scheduleTick();
+            return;
+          }
+          sc.gateStop = null;
+          sc.gateDir = 0;
+          sc.gateArrivedAt = 0;
+        }
+      }
+
+      let nextTarget = clamp(sc.target + dy, 0, maxScroll);
+      const stops = stopsRef.current;
+
+      if (dir > 0) {
+        const nextStop = stops.find((s) => s > sc.current + 12);
+        if (nextStop !== undefined && nextTarget > nextStop) {
+          nextTarget = nextStop;
+          sc.gateStop = nextStop;
+          sc.gateDir = 1;
+          sc.gateArrivedAt = Math.abs(sc.current - nextStop) <= 8 ? now : 0;
+        }
+      } else {
+        let prevStop: number | undefined;
+        for (let i = stops.length - 1; i >= 0; i--) {
+          if (stops[i] < sc.current - 12) {
+            prevStop = stops[i];
+            break;
+          }
+        }
+        if (prevStop !== undefined && nextTarget < prevStop) {
+          nextTarget = prevStop;
+          sc.gateStop = prevStop;
+          sc.gateDir = -1;
+          sc.gateArrivedAt = Math.abs(sc.current - prevStop) <= 8 ? now : 0;
+        }
+      }
+
+      sc.lastWheelAt = now;
+      sc.target = nextTarget;
       sc.active = true;
       scheduleTick();
     };
 
     const onExternalInteraction = () => {
       const sc = scrollRef.current;
+      sc.gateStop = null;
+      sc.gateDir = 0;
+      sc.gateArrivedAt = 0;
       if (sc.active) {
         sc.active = false;
         sc.current = window.scrollY;
@@ -387,6 +486,9 @@ export function SectionDeck({
       } else if (Math.abs(window.scrollY - sc.lastWrittenY) > 120) {
         // Real external jump (e.g., scrollIntoView / Home / scrollbar drag)
         sc.active = false;
+        sc.gateStop = null;
+        sc.gateDir = 0;
+        sc.gateArrivedAt = 0;
         sc.current = window.scrollY;
         sc.target = window.scrollY;
         sc.lastWrittenY = window.scrollY;
