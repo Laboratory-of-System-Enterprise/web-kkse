@@ -1,123 +1,201 @@
 "use client";
 
 import * as React from "react";
+import * as THREE from "three";
 import { RotateCw, RotateCcw, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { createLabJacketAssembly } from "@/lib/build-jacket-mesh";
+
+export type ViewZone = "front" | "sideLeft" | "sideRight" | "back";
 
 export interface JacketAttribute {
   id: string;
-  side: "front" | "back";
+  zone: ViewZone;
   column: "left" | "right";
   badge: string;
   title: string;
   meaning: string;
-  /** Pin position in percentage (0..100) relative to aligned 900x1020 jacket canvas */
-  pinX: number;
-  pinY: number;
+  /** Exact 3D anchor position [x, y, z] in jacket local world space */
+  anchor3d: [number, number, number];
 }
 
 const JACKET_ATTRIBUTES: JacketAttribute[] = [
-  // ================= FRONT ATTRIBUTES =================
+  // ================= FRONT (0 deg) =================
   {
     id: "collar-wine",
-    side: "front",
+    zone: "front",
     column: "left",
     badge: "01 · KERAH",
     title: "Kerah Deep Wine (#722F37)",
     meaning:
       "Simbol integritas akademik, keteguhan analisis sistem, dan kehormatan korps asisten LSE.",
-    pinX: 42.5,
-    pinY: 16.0,
+    anchor3d: [-0.15, 0.67, 0.195],
   },
   {
     id: "emblem-e",
-    side: "front",
+    zone: "front",
     column: "left",
     badge: "02 · DADA KANAN",
     title: 'Emblem Sirkuit "E"',
     meaning:
       "Jalur sirkuit huruf E melambangkan konektivitas Enterprise Architecture, aliran ERP, dan otomasi proses bisnis.",
-    pinX: 33.8,
-    pinY: 31.5,
+    anchor3d: [-0.31, 0.40, 0.215],
   },
   {
     id: "canvas-cream",
-    side: "front",
+    zone: "front",
     column: "left",
     badge: "03 · MATERIAL",
     title: "Canvas Dutch Cream (#EFDFBB)",
     meaning:
       "Warna dasar melambangkan keterbukaan kolaborasi ilmiah dan fondasi arsitektur informasi yang bersih.",
-    pinX: 37.8,
-    pinY: 64.0,
+    anchor3d: [-0.25, -0.32, 0.215],
   },
   {
     id: "name-tag",
-    side: "front",
+    zone: "front",
     column: "right",
     badge: "04 · DADA KIRI",
     title: "Badge Identitas DSI.SE.I.01",
     meaning:
       "Penanda resmi anggota Departemen Sistem Informasi – System Enterprise beserta kode registrasi korps asisten.",
-    pinX: 73.2,
-    pinY: 33.8,
+    anchor3d: [0.47, 0.35, 0.105],
   },
   {
     id: "patch-g1",
-    side: "front",
+    zone: "front",
     column: "right",
     badge: "05 · LENGAN KIRI",
     title: "Patch Generasi Pertama (G'1)",
     meaning:
       "Menandai garis angkatan dan estafet kepeloporan asisten dalam riset serta pengajaran praktikum ERP & MPB.",
-    pinX: 83.8,
-    pinY: 42.8,
+    anchor3d: [0.73, 0.31, 0.05],
   },
 
-  // ================= BACK ATTRIBUTES =================
+  // ================= LEFT ARM SIDE VIEW (-90 deg) =================
+  {
+    id: "side-l-collar",
+    zone: "sideLeft",
+    column: "left",
+    badge: "01 · KERAH 3D",
+    title: "Lipatan Kerah Deep Wine",
+    meaning:
+      "Kerah tegak berlipat melingkari leher penuh, memadukan wibawa seragam dinas korps asisten dengan siluet modern.",
+    anchor3d: [0.14, 0.85, -0.09],
+  },
+  {
+    id: "side-l-silhouette",
+    zone: "sideLeft",
+    column: "left",
+    badge: "02 · POTONGAN",
+    title: "Siluet Work Jacket 3D Boxy",
+    meaning:
+      "Konstruksi lengan silindris penuh dan potongan dada terstruktur untuk kenyamanan asistensi praktikum & riset lapangan.",
+    anchor3d: [0.27, 0.30, 0.205],
+  },
+  {
+    id: "side-l-g1",
+    zone: "sideLeft",
+    column: "right",
+    badge: "03 · LENGAN KIRI",
+    title: "Emblem Angkatan (G'1)",
+    meaning:
+      "Tersemat melingkar pada sisi luar lengan kiri sebagai identitas historis generasi perdana hingga Alumni Hall of Fame.",
+    anchor3d: [0.73, 0.31, 0.05],
+  },
+  {
+    id: "side-l-cuff",
+    zone: "sideLeft",
+    column: "right",
+    badge: "04 · DETAIL JAHITAN",
+    title: "Kanvas Twill & Manset Kancing",
+    meaning:
+      "Kain katun kanvas bertekstur twill padat dengan pengunci kancing snap pada pergelangan lengan.",
+    anchor3d: [0.68, -0.78, -0.05],
+  },
+
+  // ================= RIGHT ARM SIDE VIEW (+90 deg) =================
+  {
+    id: "side-r-collar",
+    zone: "sideRight",
+    column: "left",
+    badge: "01 · KERAH 3D",
+    title: "Kerah Berkontur Deep Wine",
+    meaning:
+      "Menjaga keseimbangan visual Deep Wine (#722F37) dan Dutch Cream (#EFDFBB) saat tampak profil dari sisi kanan.",
+    anchor3d: [-0.14, 0.85, -0.04],
+  },
+  {
+    id: "side-r-silhouette",
+    zone: "sideRight",
+    column: "left",
+    badge: "02 · KONSTRUKSI",
+    title: "Proporsi Tubuh & Bahu Lengan",
+    meaning:
+      "Sambungan jahitan bahu ergonomis menghubungkan bidang dada dan lengan kanan tanpa menyisakan lipatan berlebih.",
+    anchor3d: [-0.62, 0.36, 0.0],
+  },
+  {
+    id: "side-r-back",
+    zone: "sideRight",
+    column: "right",
+    badge: "03 · JAHITAN SISI",
+    title: "Jahitan Ganda Rusuk & Yoke",
+    meaning:
+      "Jahitan penyatu panel depan-belakang berkekuatan tinggi menjaga struktur kotak work jacket tetap rapi sepanjang waktu.",
+    anchor3d: [-0.47, -0.08, -0.05],
+  },
+  {
+    id: "side-r-cuff",
+    zone: "sideRight",
+    column: "right",
+    badge: "04 · LENGAN KANAN",
+    title: "Manset Kancing Logam Matte",
+    meaning:
+      "Bagian ujung lengan dilengkapi kancing snap logam tersembunyi guna menyesuaikan lingkar pergelangan asisten.",
+    anchor3d: [-0.68, -0.78, -0.04],
+  },
+
+  // ================= BACK (180 deg) =================
   {
     id: "back-collar",
-    side: "back",
+    zone: "back",
     column: "left",
     badge: "01 · KONSTRUKSI",
     title: "Yoke Bahu & Kerah Ganda",
     meaning:
       "Konstruksi jahitan ganda berdaya tahan tinggi untuk mendukung mobilitas praktikum, studi kasus, dan riset lapangan.",
-    pinX: 41.5,
-    pinY: 14.5,
+    anchor3d: [0.16, 0.76, -0.17],
   },
   {
     id: "back-patch-g1",
-    side: "back",
+    zone: "back",
     column: "left",
     badge: "02 · LENGAN",
     title: "Emblem Angkatan Asisten",
     meaning:
       "Identitas lintas angkatan yang mengikat solidaritas asisten aktif hingga Alumni Hall of Fame LSE Unand.",
-    pinX: 12.8,
-    pinY: 35.8,
+    anchor3d: [0.71, 0.25, -0.06],
   },
   {
     id: "back-typography",
-    side: "back",
+    zone: "back",
     column: "right",
     badge: "03 · PUNGGUNG ATAS",
     title: '"Laboratory of Enterprise System"',
     meaning:
       "Tipografi khas punggung menegaskan misi keilmuan inti pada rekayasa proses bisnis dan sistem informasi perusahaan.",
-    pinX: 68.5,
-    pinY: 29.8,
+    anchor3d: [-0.36, 0.43, -0.205],
   },
   {
     id: "back-lse-seal",
-    side: "back",
+    zone: "back",
     column: "right",
     badge: "04 · SEGEL RESMI",
     title: 'Oval "LSE · Information System"',
     meaning:
       "Segel afiliasi resmi di Departemen Sistem Informasi, Fakultas Teknologi Informasi, Universitas Andalas.",
-    pinX: 62.5,
-    pinY: 46.2,
+    anchor3d: [-0.26, 0.08, -0.22],
   },
 ];
 
@@ -125,100 +203,125 @@ function normalizeAngleDeg(deg: number): number {
   return ((deg % 360) + 360) % 360;
 }
 
+function zoneForYaw(deg: number): { zone: ViewZone; strength: number } {
+  const n = normalizeAngleDeg(deg);
+  if (n <= 52 || n >= 308) {
+    const dist = Math.min(n, 360 - n);
+    return { zone: "front", strength: Math.max(0.35, 1 - dist / 62) };
+  }
+  if (n > 52 && n < 128) {
+    const dist = Math.abs(n - 90);
+    return { zone: "sideRight", strength: Math.max(0.35, 1 - dist / 46) };
+  }
+  if (n >= 128 && n <= 232) {
+    const dist = Math.abs(n - 180);
+    return { zone: "back", strength: Math.max(0.35, 1 - dist / 62) };
+  }
+  // 232 .. 308 -> -90 deg (wearer left arm G'1 faces camera!)
+  const dist = Math.abs(n - 270);
+  return { zone: "sideLeft", strength: Math.max(0.35, 1 - dist / 46) };
+}
+
+function defaultActiveForZone(z: ViewZone): string {
+  if (z === "front") return "emblem-e";
+  if (z === "sideLeft") return "side-l-g1";
+  if (z === "sideRight") return "side-r-silhouette";
+  return "back-lse-seal";
+}
+
 /**
- * Interactive 3D volumetric jacket viewer with real-time SVG leader arrows pointing
- * to attributes on both front and back faces as the user drags/rotates 360 degrees.
+ * Interactive Three.js WebGL 3D volumetric jacket viewer with 360-degree drag/pitch tilt
+ * and camera-projected SVG leader arrows pointing directly to 3D surface landmarks.
  */
 export function LabJacketStage() {
   const stageRef = React.useRef<HTMLDivElement | null>(null);
-  const garmentRef = React.useRef<HTMLDivElement | null>(null);
-  const rotorRef = React.useRef<HTMLDivElement | null>(null);
-  const coreWrapRef = React.useRef<HTMLDivElement | null>(null);
-  const sheenFrontRef = React.useRef<HTMLDivElement | null>(null);
-  const sheenBackRef = React.useRef<HTMLDivElement | null>(null);
+  const canvasWrapRef = React.useRef<HTMLDivElement | null>(null);
   const cardRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
   const lineRefs = React.useRef<Record<string, SVGPathElement | null>>({});
   const pinRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
   const svgRef = React.useRef<SVGSVGElement | null>(null);
 
-  const [facingSide, setFacingSide] = React.useState<"front" | "back">("front");
-  const [faceStrength, setFaceStrength] = React.useState<number>(1);
+  const [viewZone, setViewZone] = React.useState<ViewZone>("front");
+  const [zoneStrength, setZoneStrength] = React.useState<number>(1);
   const [autoSpin, setAutoSpin] = React.useState<boolean>(false);
   const [activeId, setActiveId] = React.useState<string>("emblem-e");
   const [dragging, setDragging] = React.useState<boolean>(false);
+  const [texturesReady, setTexturesReady] = React.useState<boolean>(false);
+
+  const threeRef = React.useRef<{
+    renderer: THREE.WebGLRenderer;
+    scene: THREE.Scene;
+    camera: THREE.PerspectiveCamera;
+    jacket: THREE.Group;
+    projVec: THREE.Vector3;
+    disposeAssembly: () => void;
+  } | null>(null);
 
   const sim = React.useRef({
     ry: 0,
     targetRy: 0,
     vy: 0,
-    rx: 0,
-    targetRx: 0,
+    rx: 3, // gentle studio pitch
+    targetRx: 3,
     vrx: 0,
     autoSpin: false,
     isDragging: false,
     dragStartX: 0,
+    dragStartY: 0,
     dragStartRy: 0,
+    dragStartRx: 3,
     lastPointerX: 0,
     lastPointerT: 0,
     raf: 0,
     lastTime: 0,
-    facing: "front" as "front" | "back",
+    zone: "front" as ViewZone,
     strength: 1,
   });
 
-  // Update exact SVG leader lines & pin overlay coordinates every animation frame
-  const syncCalloutGeometry = React.useCallback((ryDeg: number, rxDeg: number, side: "front" | "back", vis: number) => {
+  const renderAndSync = React.useCallback((zoneNow: ViewZone, strengthNow: number) => {
+    const t = threeRef.current;
     const stage = stageRef.current;
-    const garment = garmentRef.current;
+    const wrap = canvasWrapRef.current;
     const svg = svgRef.current;
-    if (!stage || !garment || !svg) return;
+    if (!t || !stage || !wrap || !svg) return;
+
+    const s = sim.current;
+    t.jacket.rotation.y = (s.ry * Math.PI) / 180;
+    t.jacket.rotation.x = (s.rx * Math.PI) / 180;
+    t.jacket.updateMatrixWorld(true);
+    t.renderer.render(t.scene, t.camera);
 
     const stageRect = stage.getBoundingClientRect();
-    const gRect = garment.getBoundingClientRect();
-    if (stageRect.width < 10 || gRect.width < 10) return;
+    const canvasRect = wrap.getBoundingClientRect();
+    if (stageRect.width < 10 || canvasRect.width < 10) return;
 
-    const sw = stageRect.width;
-    const sh = stageRect.height;
-    svg.setAttribute("viewBox", `0 0 ${sw} ${sh}`);
+    svg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
 
-    const radY = (ryDeg * Math.PI) / 180;
-    const radX = (rxDeg * Math.PI) / 180;
-    const cosY = Math.cos(radY);
-    const sinY = Math.sin(radY);
-    const cosX = Math.cos(radX);
+    const cLeft = canvasRect.left - stageRect.left;
+    const cTop = canvasRect.top - stageRect.top;
+    const cw = canvasRect.width;
+    const ch = canvasRect.height;
 
-    if (coreWrapRef.current) {
-      coreWrapRef.current.style.opacity = Math.pow(Math.abs(sinY), 1.4).toFixed(3);
-    }
+    const attrs = JACKET_ATTRIBUTES.filter((a) => a.zone === zoneNow);
+    const vProj = t.projVec;
 
-    const gCx = gRect.left - stageRect.left + gRect.width / 2;
-    const gCy = gRect.top - stageRect.top + gRect.height / 2;
-
-    const attrs = JACKET_ATTRIBUTES.filter((a) => a.side === side);
     for (const attr of attrs) {
       const card = cardRefs.current[attr.id];
       const path = lineRefs.current[attr.id];
       const pinBtn = pinRefs.current[attr.id];
 
-      // Local centered coordinate in unrotated garment space
-      const lx = ((attr.pinX - 50) / 100) * gRect.width;
-      const ly = ((attr.pinY - 50) / 100) * gRect.height;
-      // Rotate horizontally around Y (mirror lx when showing rotated 180 back face)
-      const faceSign = side === "front" ? 1 : -1;
-      const rxLocal = lx * faceSign;
-      const zOff = 6 * faceSign;
+      vProj.set(attr.anchor3d[0], attr.anchor3d[1], attr.anchor3d[2]);
+      t.jacket.localToWorld(vProj);
+      vProj.project(t.camera);
 
-      const wx = rxLocal * cosY + zOff * sinY;
-      const wy = ly * cosX;
-
-      const pinX = gCx + wx;
-      const pinY = gCy + wy;
+      const pinX = cLeft + (vProj.x * 0.5 + 0.5) * cw;
+      const pinY = cTop + (-vProj.y * 0.5 + 0.5) * ch;
 
       if (pinBtn) {
         pinBtn.style.left = `${pinX.toFixed(1)}px`;
         pinBtn.style.top = `${pinY.toFixed(1)}px`;
-        pinBtn.style.opacity = vis > 0.04 ? vis.toFixed(2) : "0";
-        pinBtn.style.pointerEvents = vis > 0.35 ? "auto" : "none";
+        pinBtn.style.opacity = strengthNow > 0.1 ? strengthNow.toFixed(2) : "0";
+        pinBtn.style.pointerEvents = strengthNow > 0.35 ? "auto" : "none";
       }
 
       if (card && path) {
@@ -231,7 +334,6 @@ export function LabJacketStage() {
           const startY = cRect.top - stageRect.top + cRect.height / 2;
           const elbowX = startX + (isLeft ? 28 : -28);
 
-          // Crisp horizontal shoulder -> angled arrow straight to pin on the jacket
           const dx = pinX - elbowX;
           const dy = pinY - startY;
           const dist = Math.hypot(dx, dy) || 1;
@@ -239,8 +341,11 @@ export function LabJacketStage() {
           const tx = elbowX + (dx / dist) * stopDist;
           const ty = startY + (dy / dist) * stopDist;
 
-          path.setAttribute("d", `M ${startX.toFixed(1)} ${startY.toFixed(1)} L ${elbowX.toFixed(1)} ${startY.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`);
-          path.style.opacity = vis > 0.04 ? vis.toFixed(2) : "0";
+          path.setAttribute(
+            "d",
+            `M ${startX.toFixed(1)} ${startY.toFixed(1)} L ${elbowX.toFixed(1)} ${startY.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`,
+          );
+          path.style.opacity = strengthNow > 0.1 ? strengthNow.toFixed(2) : "0";
         } else {
           path.style.opacity = "0";
         }
@@ -263,51 +368,31 @@ export function LabJacketStage() {
       }
 
       if (!s.isDragging) {
-        const forceY = -140 * (s.ry - s.targetRy) - 21 * s.vy;
+        const forceY = -135 * (s.ry - s.targetRy) - 20 * s.vy;
         s.vy += forceY * dt;
         s.ry += s.vy * dt;
+
+        const forceX = -150 * (s.rx - s.targetRx) - 22 * s.vrx;
+        s.vrx += forceX * dt;
+        s.rx += s.vrx * dt;
       }
 
-      const forceX = -180 * (s.rx - s.targetRx) - 24 * s.vrx;
-      s.vrx += forceX * dt;
-      s.rx += s.vrx * dt;
-
-      if (rotorRef.current) {
-        rotorRef.current.style.transform = `rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg)`;
-      }
-
-      const norm = normalizeAngleDeg(s.ry);
-      const rad = (norm * Math.PI) / 180;
-      const cos = Math.cos(rad);
-      const sin = Math.sin(rad);
-
-      if (sheenFrontRef.current) {
-        sheenFrontRef.current.style.opacity = String(Math.max(0, 0.28 * Math.abs(sin)).toFixed(3));
-        sheenFrontRef.current.style.transform = `translateX(${(sin * 42).toFixed(1)}%)`;
-      }
-      if (sheenBackRef.current) {
-        sheenBackRef.current.style.opacity = String(Math.max(0, 0.26 * Math.abs(sin)).toFixed(3));
-        sheenBackRef.current.style.transform = `translateX(${(-sin * 42).toFixed(1)}%)`;
-      }
-
-      const nextSide: "front" | "back" = cos >= 0 ? "front" : "back";
-      // Fade callouts smoothly near edge-on view (between ~68deg and 112deg)
-      const nextStrength = Math.max(0, Math.min(1, (Math.abs(cos) - 0.22) / 0.45));
-
-      if (nextSide !== s.facing) {
-        s.facing = nextSide;
-        setFacingSide(nextSide);
-        setActiveId(nextSide === "front" ? "emblem-e" : "back-lse-seal");
+      const { zone: nextZone, strength: nextStrength } = zoneForYaw(s.ry);
+      if (nextZone !== s.zone) {
+        s.zone = nextZone;
+        setViewZone(nextZone);
+        setActiveId(defaultActiveForZone(nextZone));
       }
       if (Math.abs(nextStrength - s.strength) > 0.04) {
         s.strength = nextStrength;
-        setFaceStrength(nextStrength);
+        setZoneStrength(nextStrength);
       }
 
-      syncCalloutGeometry(s.ry, s.rx, nextSide, nextStrength);
+      renderAndSync(nextZone, nextStrength);
 
-      const movingY = s.autoSpin || s.isDragging || Math.abs(s.ry - s.targetRy) > 0.08 || Math.abs(s.vy) > 0.3;
-      const movingX = Math.abs(s.rx - s.targetRx) > 0.05 || Math.abs(s.vrx) > 0.2;
+      const movingY =
+        s.autoSpin || s.isDragging || Math.abs(s.ry - s.targetRy) > 0.08 || Math.abs(s.vy) > 0.25;
+      const movingX = Math.abs(s.rx - s.targetRx) > 0.06 || Math.abs(s.vrx) > 0.2;
       if (movingY || movingX) {
         s.raf = requestAnimationFrame(step);
       } else {
@@ -316,58 +401,122 @@ export function LabJacketStage() {
         s.vy = 0;
         s.vrx = 0;
         s.lastTime = 0;
-        if (rotorRef.current) {
-          rotorRef.current.style.transform = `rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg)`;
-        }
-        syncCalloutGeometry(s.ry, s.rx, nextSide, nextStrength);
+        renderAndSync(nextZone, nextStrength);
       }
     };
 
     s.lastTime = 0;
     s.raf = requestAnimationFrame(step);
-  }, [syncCalloutGeometry]);
+  }, [renderAndSync]);
 
+  // Initialize Three.js WebGLRenderer, studio lighting, and 3D garment assembly
   React.useEffect(() => {
-    const syncOnce = () => {
+    const container = canvasWrapRef.current;
+    if (!container) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.domElement.className = "block h-full w-full pointer-events-none select-none";
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
+    camera.position.set(0, 0.02, 4.45);
+
+    // Warm LSE Studio 3-Point Lighting so fabrics, creases, embroidery, and cylindrical sleeves pop in 3D
+    const hemi = new THREE.HemisphereLight(0xfff5e4, 0x3b1218, 1.35);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff4df, 1.45);
+    keyLight.position.set(2.8, 3.2, 4.2);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xeedbbd, 0.88);
+    fillLight.position.set(-3.4, 1.4, 2.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xf6dfbd, 0.92);
+    rimLight.position.set(0.5, 2.4, -4.0);
+    scene.add(rimLight);
+
+    const { group: jacket, dispose: disposeAssembly } = createLabJacketAssembly(() => {
+      setTexturesReady(true);
       const s = sim.current;
-      syncCalloutGeometry(s.ry, s.rx, s.facing, s.strength);
+      renderAndSync(s.zone, s.strength);
+    });
+    scene.add(jacket);
+
+    threeRef.current = {
+      renderer,
+      scene,
+      camera,
+      jacket,
+      projVec: new THREE.Vector3(),
+      disposeAssembly,
     };
-    syncOnce();
-    const t = window.setTimeout(syncOnce, 180);
-    window.addEventListener("resize", syncOnce, { passive: true });
-    const stageEl = stageRef.current;
+
+    const syncSize = () => {
+      const r = container.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      camera.aspect = r.width / r.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(r.width, r.height, false);
+      const s = sim.current;
+      renderAndSync(s.zone, s.strength);
+    };
+
+    syncSize();
+    const t0 = window.setTimeout(syncSize, 160);
     const ro =
-      typeof ResizeObserver !== "undefined" && stageEl
-        ? new ResizeObserver(() => syncOnce())
-        : null;
-    if (ro && stageEl) ro.observe(stageEl);
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => syncSize()) : null;
+    ro?.observe(container);
+    if (stageRef.current) ro?.observe(stageRef.current);
+    window.addEventListener("resize", syncSize, { passive: true });
 
     return () => {
-      window.clearTimeout(t);
-      window.removeEventListener("resize", syncOnce);
+      window.clearTimeout(t0);
       ro?.disconnect();
+      window.removeEventListener("resize", syncSize);
       if (sim.current.raf) {
         cancelAnimationFrame(sim.current.raf);
         sim.current.raf = 0;
       }
+      disposeAssembly();
+      renderer.dispose();
+      threeRef.current = null;
+      if (container) container.innerHTML = "";
     };
-  }, [syncCalloutGeometry]);
+  }, [renderAndSync]);
 
   React.useEffect(() => {
     const s = sim.current;
-    syncCalloutGeometry(s.ry, s.rx, facingSide, faceStrength);
-  }, [facingSide, faceStrength, activeId, syncCalloutGeometry]);
+    renderAndSync(viewZone, zoneStrength);
+  }, [viewZone, zoneStrength, activeId, texturesReady, renderAndSync]);
 
-  const turnToSide = (side: "front" | "back") => {
+  const turnToAngle = (targetBaseDeg: number, pitchDeg = 3) => {
     const s = sim.current;
     s.autoSpin = false;
     setAutoSpin(false);
     const turns = Math.round(s.ry / 360);
-    let next = turns * 360 + (side === "back" ? 180 : 0);
+    let next = turns * 360 + targetBaseDeg;
     if (next - s.ry > 180) next -= 360;
     if (s.ry - next > 180) next += 360;
     s.targetRy = next;
-    setActiveId(side === "front" ? "emblem-e" : "back-lse-seal");
+    s.targetRx = pitchDeg;
     kickLoop();
   };
 
@@ -376,53 +525,53 @@ export function LabJacketStage() {
     const next = !s.autoSpin;
     s.autoSpin = next;
     setAutoSpin(next);
-    if (next) kickLoop();
+    if (next) {
+      s.targetRx = 4;
+      kickLoop();
+    } else {
+      s.targetRy = s.ry;
+    }
   };
 
-  const rotateBy = (deltaDeg: number) => {
+  const stepRotate = (deltaDeg: number) => {
     const s = sim.current;
     s.autoSpin = false;
     setAutoSpin(false);
-    s.targetRy = s.ry + deltaDeg;
+    s.targetRy += deltaDeg;
     kickLoop();
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as Element)?.closest?.("[data-jacket-pin]")) return;
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = sim.current;
     s.autoSpin = false;
     setAutoSpin(false);
     s.isDragging = true;
-    setDragging(true);
     s.dragStartX = e.clientX;
+    s.dragStartY = e.clientY;
     s.dragStartRy = s.ry;
+    s.dragStartRx = s.rx;
     s.lastPointerX = e.clientX;
     s.lastPointerT = performance.now();
     s.vy = 0;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
     kickLoop();
   };
 
-  const onPointerMove = (e: React.PointerEvent) => {
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = sim.current;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const relY = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    s.targetRx = Math.max(-9, Math.min(9, -relY * 14));
-
-    if (!s.isDragging) {
-      kickLoop();
-      return;
-    }
-
+    if (!s.isDragging) return;
     const dx = e.clientX - s.dragStartX;
-    s.ry = s.dragStartRy + dx * 0.52;
+    const dy = e.clientY - s.dragStartY;
+    s.ry = s.dragStartRy + dx * 0.56;
+    // Allow subtle realistic 3D pitch inspection (-22 deg .. +24 deg)
+    s.rx = Math.max(-22, Math.min(24, s.dragStartRx + dy * 0.22));
     s.targetRy = s.ry;
+    s.targetRx = s.rx;
 
     const now = performance.now();
     const dt = Math.max(8, now - s.lastPointerT);
-    s.vy = ((e.clientX - s.lastPointerX) * 0.52 / dt) * 650;
+    s.vy = (((e.clientX - s.lastPointerX) * 0.56) / dt) * 650;
     s.lastPointerX = e.clientX;
     s.lastPointerT = now;
     kickLoop();
@@ -430,34 +579,30 @@ export function LabJacketStage() {
 
   const onPointerUpOrCancel = () => {
     const s = sim.current;
-    if (!s.isDragging) {
-      s.targetRx = 0;
-      kickLoop();
-      return;
-    }
+    if (!s.isDragging) return;
     s.isDragging = false;
     setDragging(false);
-    // Add inertial release glide based on swipe speed
-    s.targetRy = s.ry + Math.max(-75, Math.min(75, s.vy * 0.16));
-    s.targetRx = 0;
+    s.targetRy = s.ry + Math.max(-80, Math.min(80, s.vy * 0.16));
+    s.targetRx = 3; // ease gently back to eye-level studio pitch
     kickLoop();
   };
 
   const visibleAttrs = React.useMemo(
-    () => JACKET_ATTRIBUTES.filter((a) => a.side === facingSide),
-    [facingSide],
+    () => JACKET_ATTRIBUTES.filter((a) => a.zone === viewZone),
+    [viewZone],
   );
   const leftAttrs = visibleAttrs.filter((a) => a.column === "left");
   const rightAttrs = visibleAttrs.filter((a) => a.column === "right");
-  const selectedAttr =
-    visibleAttrs.find((a) => a.id === activeId) ?? visibleAttrs[0];
+  const selectedAttr = visibleAttrs.find((a) => a.id === activeId) ?? visibleAttrs[0];
+
+  const isSideZone = viewZone === "sideLeft" || viewZone === "sideRight";
 
   return (
     <div
       ref={stageRef}
       className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-3 sm:px-6"
     >
-      {/* Dynamic SVG Arrow Overlay connecting side cards cleanly to attributes on the 3D jacket (Desktop md+) */}
+      {/* Dynamic SVG Arrow Overlay projecting live from 3D jacket vertices to attribute cards (Desktop md+) */}
       <svg
         ref={svgRef}
         aria-hidden="true"
@@ -467,29 +612,29 @@ export function LabJacketStage() {
           <marker
             id="lse-callout-arrow"
             viewBox="0 0 10 10"
-            refX="7"
+            refX="7.5"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerWidth="5.5"
+            markerHeight="5.5"
             orient="auto-start-reverse"
           >
-            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#EFDFBB" />
+            <path d="M 1 2 L 8.5 5 L 1 8 z" fill="#EFDFBB" />
           </marker>
           <marker
             id="lse-callout-arrow-active"
             viewBox="0 0 10 10"
-            refX="7"
+            refX="7.5"
             refY="5"
-            markerWidth="7"
-            markerHeight="7"
+            markerWidth="6.5"
+            markerHeight="6.5"
             orient="auto-start-reverse"
           >
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="#FAF5EA" />
+            <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#FAF5EA" />
           </marker>
         </defs>
 
         {visibleAttrs.map((attr) => {
-          const isSel = selectedAttr?.id === attr.id;
+          const isSel = activeId === attr.id;
           return (
             <path
               key={attr.id}
@@ -497,11 +642,9 @@ export function LabJacketStage() {
                 lineRefs.current[attr.id] = node;
               }}
               fill="none"
-              stroke={isSel ? "#FAF5EA" : "rgba(239, 223, 187, 0.55)"}
-              strokeWidth={isSel ? 1.85 : 1.15}
+              stroke={isSel ? "#FAF5EA" : "rgba(239,223,187,0.62)"}
+              strokeWidth={isSel ? 2.1 : 1.35}
               strokeDasharray={isSel ? undefined : "4 3"}
-              strokeLinecap="round"
-              strokeLinejoin="round"
               markerEnd={isSel ? "url(#lse-callout-arrow-active)" : "url(#lse-callout-arrow)"}
               className="transition-[stroke,stroke-width] duration-200"
             />
@@ -509,15 +652,18 @@ export function LabJacketStage() {
         })}
       </svg>
 
-      {/* Main 3-Column Studio Composition: Left Attribute Callouts | Center 3D Jacket | Right Attribute Callouts */}
-      <div className="relative z-10 grid w-full grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)_minmax(0,15.5rem)] lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)_minmax(0,17.5rem)] lg:gap-4">
-        {/* Left Attribute Meanings (Desktop) */}
+      {/* Main Responsive Stage: Left Callout Column + Center 3D WebGL Jacket + Right Callout Column */}
+      <div className="relative flex w-full flex-1 items-center justify-center gap-4 lg:gap-6">
+        {/* Desktop Left Callouts */}
         <div
-          className="hidden flex-col gap-2.5 md:flex"
-          style={{ opacity: Math.max(0.15, faceStrength) }}
+          className="relative z-30 hidden w-[250px] shrink-0 flex-col gap-2.5 md:flex lg:w-[275px]"
+          style={{
+            opacity: zoneStrength,
+            transition: "opacity 200ms ease-out",
+          }}
         >
           {leftAttrs.map((attr) => {
-            const isSel = selectedAttr?.id === attr.id;
+            const isSel = activeId === attr.id;
             return (
               <button
                 key={attr.id}
@@ -538,7 +684,7 @@ export function LabJacketStage() {
                 <span className="block font-mono text-[10px] font-bold tracking-[0.16em] text-[#EFDFBB]/75">
                   {attr.badge}
                 </span>
-                <p className="mt-0.5 text-xs font-bold text-[#FAF5EA] leading-snug">
+                <p className="mt-0.5 text-xs font-bold leading-snug text-[#FAF5EA]">
                   {attr.title}
                 </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-[#EFDFBB]/80">
@@ -549,12 +695,12 @@ export function LabJacketStage() {
           })}
         </div>
 
-        {/* Center Interactive 3D Jacket Turntable */}
+        {/* Center Interactive Three.js 3D Jacket Canvas */}
         <div className="relative flex flex-col items-center justify-center">
           {/* Warm studio ambient halo behind garment */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[84%] w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-80 blur-2xl"
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[84%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-80 blur-2xl"
             style={{
               background:
                 "radial-gradient(circle, rgba(239,223,187,0.18) 0%, rgba(114,47,55,0.22) 52%, transparent 78%)",
@@ -562,157 +708,43 @@ export function LabJacketStage() {
           />
 
           <div
-            ref={garmentRef}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUpOrCancel}
             onPointerCancel={onPointerUpOrCancel}
-            onPointerLeave={() => {
-              if (!sim.current.isDragging) {
-                sim.current.targetRx = 0;
-                kickLoop();
-              }
-            }}
+            onDoubleClick={() => turnToAngle(0, 3)}
             role="region"
             aria-label="Model 3D Jaket Resmi Laboratory of System Enterprise — seret untuk memutar 360 derajat"
             className={cn(
-              "relative aspect-[900/1020] w-[235px] sm:w-[285px] md:w-[320px] lg:w-[365px] max-h-[54dvh] sm:max-h-[58dvh] select-none touch-pan-y",
+              "relative aspect-[4/4.35] w-[250px] sm:w-[300px] md:w-[340px] lg:w-[385px] max-h-[55dvh] sm:max-h-[58dvh] select-none touch-none",
               dragging ? "cursor-grabbing" : "cursor-grab",
             )}
-            style={{ perspective: "1400px" }}
           >
-            {/* 3D Rotating Garment Assembly */}
+            {/* Three.js WebGL Canvas Mount */}
+            <div ref={canvasWrapRef} className="size-full" />
+
+            {/* Subtle ground studio reflection disc under jacket */}
             <div
-              ref={rotorRef}
-              className="relative size-full [transform-style:preserve-3d]"
-            >
-              {/* Volumetric mid-fabric core slabs: fade in smoothly via |sin(ry)| during 3D spin so 0° & 180° stay razor-clean */}
-              <div
-                ref={coreWrapRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]"
-                style={{ opacity: 0 }}
-              >
-                {[1, 3].map((zOffset) => (
-                  <div
-                    key={`f-${zOffset}`}
-                    className="pointer-events-none absolute inset-0 [backface-visibility:hidden]"
-                    style={{ transform: `translateZ(${zOffset}px) scale(0.992)` }}
-                  >
-                    <img
-                      src="/images/jacket-front-clean.png"
-                      alt=""
-                      draggable={false}
-                      className="size-full object-contain brightness-[0.45] contrast-125"
-                    />
-                  </div>
-                ))}
-                {[1, 3].map((zOffset) => (
-                  <div
-                    key={`b-${zOffset}`}
-                    className="pointer-events-none absolute inset-0 [backface-visibility:hidden]"
-                    style={{ transform: `rotateY(180deg) translateZ(${zOffset}px) scale(0.992)` }}
-                  >
-                    <img
-                      src="/images/jacket-back-clean.png"
-                      alt=""
-                      draggable={false}
-                      className="size-full object-contain brightness-[0.45] contrast-125"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              {/* Front Studio Face (facing 0 deg) */}
-              <div
-                className="pointer-events-none absolute inset-0 [backface-visibility:hidden]"
-                style={{ transform: "translateZ(5px)" }}
-              >
-                <img
-                  src="/images/jacket-front-clean.png"
-                  alt="Tampak depan jaket resmi Laboratory of System Enterprise"
-                  draggable={false}
-                  className="size-full object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.55)]"
-                />
-                {/* Dynamic lighting sheen masked strictly to the front garment silhouette */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 overflow-hidden"
-                  style={{
-                    WebkitMaskImage: "url(/images/jacket-front-clean.png)",
-                    maskImage: "url(/images/jacket-front-clean.png)",
-                    WebkitMaskSize: "contain",
-                    maskSize: "contain",
-                    WebkitMaskPosition: "center",
-                    maskPosition: "center",
-                    WebkitMaskRepeat: "no-repeat",
-                    maskRepeat: "no-repeat",
-                  }}
-                >
-                  <div
-                    ref={sheenFrontRef}
-                    className="size-full opacity-0"
-                    style={{
-                      background:
-                        "linear-gradient(108deg, transparent 34%, rgba(255,250,238,0.34) 50%, transparent 66%)",
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Back Studio Face (facing 180 deg) */}
-              <div
-                className="pointer-events-none absolute inset-0 [backface-visibility:hidden]"
-                style={{ transform: "rotateY(180deg) translateZ(5px)" }}
-              >
-                <img
-                  src="/images/jacket-back-clean.png"
-                  alt="Tampak belakang jaket resmi Laboratory of System Enterprise"
-                  draggable={false}
-                  className="size-full object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.55)]"
-                />
-                {/* Dynamic lighting sheen masked strictly to the back garment silhouette */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 overflow-hidden"
-                  style={{
-                    WebkitMaskImage: "url(/images/jacket-back-clean.png)",
-                    maskImage: "url(/images/jacket-back-clean.png)",
-                    WebkitMaskSize: "contain",
-                    maskSize: "contain",
-                    WebkitMaskPosition: "center",
-                    maskPosition: "center",
-                    WebkitMaskRepeat: "no-repeat",
-                    maskRepeat: "no-repeat",
-                  }}
-                >
-                  <div
-                    ref={sheenBackRef}
-                    className="size-full opacity-0"
-                    style={{
-                      background:
-                        "linear-gradient(108deg, transparent 34%, rgba(255,250,238,0.32) 50%, transparent 66%)",
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-[18%] bottom-1 h-4 rounded-full opacity-55 blur-md"
+              style={{
+                background:
+                  "radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, transparent 72%)",
+              }}
+            />
           </div>
-
-          {/* Ground contact studio shadow */}
-          <div
-            aria-hidden="true"
-            className="-mt-3 h-4 w-44 sm:w-56 rounded-[50%] bg-black/55 blur-md"
-          />
         </div>
 
-        {/* Right Attribute Meanings (Desktop) */}
+        {/* Desktop Right Callouts */}
         <div
-          className="hidden flex-col gap-2.5 md:flex"
-          style={{ opacity: Math.max(0.15, faceStrength) }}
+          className="relative z-30 hidden w-[250px] shrink-0 flex-col gap-2.5 md:flex lg:w-[275px]"
+          style={{
+            opacity: zoneStrength,
+            transition: "opacity 200ms ease-out",
+          }}
         >
           {rightAttrs.map((attr) => {
-            const isSel = selectedAttr?.id === attr.id;
+            const isSel = activeId === attr.id;
             return (
               <button
                 key={attr.id}
@@ -733,7 +765,7 @@ export function LabJacketStage() {
                 <span className="block font-mono text-[10px] font-bold tracking-[0.16em] text-[#EFDFBB]/75">
                   {attr.badge}
                 </span>
-                <p className="mt-0.5 text-xs font-bold text-[#FAF5EA] leading-snug">
+                <p className="mt-0.5 text-xs font-bold leading-snug text-[#FAF5EA]">
                   {attr.title}
                 </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-[#EFDFBB]/80">
@@ -745,111 +777,141 @@ export function LabJacketStage() {
         </div>
       </div>
 
-      {/* Glowing Hotspot Pins rendered directly in Stage Coordinate Space tracking the 3D Jacket */}
-      {visibleAttrs.map((attr, idx) => {
-        const isSel = selectedAttr?.id === attr.id;
-        return (
-          <button
-            key={attr.id}
-            ref={(node) => {
-              pinRefs.current[attr.id] = node;
-            }}
-            type="button"
-            data-jacket-pin
-            aria-label={`${attr.title}: ${attr.meaning}`}
-            onMouseEnter={() => setActiveId(attr.id)}
-            onClick={() => setActiveId(attr.id)}
-            className={cn(
-              "absolute z-30 -translate-x-1/2 -translate-y-1/2 flex size-5 sm:size-6 items-center justify-center rounded-full border transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#EFDFBB]",
-              isSel
-                ? "scale-125 border-[#FAF5EA] bg-[#722F37] text-[#FAF5EA] shadow-[0_0_0_4px_rgba(239,223,187,0.38)]"
-                : "border-[#EFDFBB]/85 bg-[#240B0E]/90 text-[#EFDFBB] hover:scale-110",
-            )}
-          >
-            <span className="hidden md:block size-1.5 rounded-full bg-[#FAF5EA]" />
-            <span className="md:hidden font-mono text-[9px] font-bold">{idx + 1}</span>
-          </button>
-        );
-      })}
+      {/* Projected 3D Attribute Pins directly anchored to the WebGL surface */}
+      <div className="pointer-events-none absolute inset-0 z-30">
+        {visibleAttrs.map((attr) => {
+          const isSel = activeId === attr.id;
+          return (
+            <button
+              key={attr.id}
+              ref={(node) => {
+                pinRefs.current[attr.id] = node;
+              }}
+              type="button"
+              onClick={() => setActiveId(attr.id)}
+              onMouseEnter={() => setActiveId(attr.id)}
+              aria-label={`${attr.title}: ${attr.meaning}`}
+              className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-1 transition-transform duration-150 hover:scale-125 focus:outline-none"
+              style={{ opacity: 0 }}
+            >
+              <span
+                className={cn(
+                  "relative flex size-6 items-center justify-center rounded-full border shadow-md transition-all",
+                  isSel
+                    ? "border-[#FAF5EA] bg-[#722F37] ring-4 ring-[#EFDFBB]/35"
+                    : "border-[#EFDFBB]/85 bg-[#240B0E]/90 group-hover:bg-[#722F37]",
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-2 rounded-full transition-colors",
+                    isSel ? "bg-[#FAF5EA]" : "bg-[#EFDFBB]",
+                  )}
+                />
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-      {/* Mobile Compact Meaning Card (shown below jacket on screens < md) */}
+      {/* Mobile Selected Attribute Meaning Card (< md screens) */}
       {selectedAttr && (
-        <div className="mt-2 w-full max-w-sm rounded-2xl border border-[#EFDFBB]/35 bg-[#240B0E]/90 px-3.5 py-2.5 text-center md:hidden">
-          <p className="font-mono text-[9px] font-bold tracking-[0.16em] text-[#EFDFBB]/75">
-            {selectedAttr.badge}
-          </p>
-          <p className="text-xs font-bold text-[#FAF5EA]">{selectedAttr.title}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-[#EFDFBB]/85">
+        <div className="relative z-30 mt-2 w-full max-w-md rounded-2xl border border-[#EFDFBB]/30 bg-[#22090D]/90 px-4 py-2.5 text-center backdrop-blur-md md:hidden">
+          <div className="flex items-center justify-center gap-2">
+            <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-[#EFDFBB]/80">
+              {selectedAttr.badge}
+            </span>
+            <span className="text-xs font-bold text-[#FAF5EA]">{selectedAttr.title}</span>
+          </div>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-[#EFDFBB]/85">
             {selectedAttr.meaning}
           </p>
         </div>
       )}
 
-      {/* Interactive Rotation Control Bar */}
-      <div className="relative z-30 mt-3 flex flex-wrap items-center justify-center gap-2">
-        <div className="inline-flex items-center rounded-full border border-white/15 bg-black/45 p-1 shadow-lg">
+      {/* Bottom 3D Interactive Controls & Instruction Hint */}
+      <div className="relative z-30 mt-2 flex flex-col items-center gap-1.5 pb-1">
+        <div className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/12 bg-black/45 p-1 backdrop-blur-md shadow-xl">
           <button
             type="button"
-            onClick={() => turnToSide("front")}
+            onClick={() => turnToAngle(0, 3)}
             className={cn(
-              "rounded-full px-3.5 py-1 text-[11px] font-semibold transition-colors",
-              facingSide === "front" && !autoSpin
-                ? "bg-[#EFDFBB] text-[#4E1D23]"
-                : "text-[#FAF5EA]/80 hover:text-white",
+              "rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-all",
+              viewZone === "front"
+                ? "bg-[#EFDFBB] text-[#4E1D23] shadow"
+                : "text-[#FAF5EA]/80 hover:bg-white/10 hover:text-white",
             )}
           >
-            Tampak Depan
+            Depan
           </button>
+
           <button
             type="button"
-            onClick={() => turnToSide("back")}
+            onClick={() => turnToAngle(-84, 3)}
             className={cn(
-              "rounded-full px-3.5 py-1 text-[11px] font-semibold transition-colors",
-              facingSide === "back" && !autoSpin
-                ? "bg-[#EFDFBB] text-[#4E1D23]"
-                : "text-[#FAF5EA]/80 hover:text-white",
+              "rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-all",
+              isSideZone
+                ? "bg-[#EFDFBB] text-[#4E1D23] shadow"
+                : "text-[#FAF5EA]/80 hover:bg-white/10 hover:text-white",
             )}
           >
-            Tampak Belakang
+            Samping
+          </button>
+
+          <button
+            type="button"
+            onClick={() => turnToAngle(180, 3)}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-all",
+              viewZone === "back"
+                ? "bg-[#EFDFBB] text-[#4E1D23] shadow"
+                : "text-[#FAF5EA]/80 hover:bg-white/10 hover:text-white",
+            )}
+          >
+            Belakang
+          </button>
+
+          <div className="mx-0.5 h-4 w-px bg-white/15" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => stepRotate(-45)}
+            title="Putar ke kiri 45°"
+            aria-label="Putar jaket ke kiri 45 derajat"
+            className="flex size-7 items-center justify-center rounded-full border border-white/10 text-[#FAF5EA]/85 transition-colors hover:bg-white/12 hover:text-white"
+          >
+            <RotateCcw className="size-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => stepRotate(45)}
+            title="Putar ke kanan 45°"
+            aria-label="Putar jaket ke kanan 45 derajat"
+            className="flex size-7 items-center justify-center rounded-full border border-white/10 text-[#FAF5EA]/85 transition-colors hover:bg-white/12 hover:text-white"
+          >
+            <RotateCw className="size-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleAutoSpin}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all",
+              autoSpin
+                ? "bg-[#722F37] text-[#FAF5EA] ring-1 ring-[#EFDFBB]/50"
+                : "border border-white/10 text-[#FAF5EA]/85 hover:bg-white/10",
+            )}
+          >
+            <Sparkles className="size-3" />
+            <span>{autoSpin ? "Hentikan Putar" : "Putar 360°"}</span>
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => rotateBy(-45)}
-          aria-label="Putar jaket ke kiri 45 derajat"
-          className="inline-flex size-8 items-center justify-center rounded-full border border-white/15 bg-black/45 text-[#EFDFBB] transition-colors hover:border-[#EFDFBB]/45 hover:bg-[#722F37]"
-        >
-          <RotateCcw className="size-3.5" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => rotateBy(45)}
-          aria-label="Putar jaket ke kanan 45 derajat"
-          className="inline-flex size-8 items-center justify-center rounded-full border border-white/15 bg-black/45 text-[#EFDFBB] transition-colors hover:border-[#EFDFBB]/45 hover:bg-[#722F37]"
-        >
-          <RotateCw className="size-3.5" />
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleAutoSpin}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors",
-            autoSpin
-              ? "border-[#EFDFBB] bg-[#722F37] text-[#FAF5EA]"
-              : "border-white/15 bg-black/45 text-[#EFDFBB]/90 hover:border-[#EFDFBB]/45",
-          )}
-        >
-          <Sparkles className="size-3" />
-          <span>{autoSpin ? "Hentikan Putar" : "Putar 360°"}</span>
-        </button>
+        <p className="text-[11px] font-medium tracking-wide text-[#EFDFBB]/65">
+          Seret jaket ke segala arah untuk memutar 3D · Klik panah atau pin untuk membaca makna atribut
+        </p>
       </div>
-
-      <p className="mt-1.5 text-[11px] text-[#EFDFBB]/60 select-none">
-        Seret jaket untuk memutar 360° · Klik atau arahkan kursor ke panah untuk melihat makna atribut
-      </p>
     </div>
   );
 }
