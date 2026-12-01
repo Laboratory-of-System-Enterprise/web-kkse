@@ -172,42 +172,32 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       height="100dvh"
       hint={false}
     >
-      {/* Full-Screen Dutch White / Cream Hero Stage (Edge-to-Edge) */}
-      <div className="relative h-[100dvh] w-full overflow-hidden bg-[#F5EBD4]">
+      {/* Full-Screen Hero Stage with Original Hallway Photography */}
+      <div className="relative h-[100dvh] w-full overflow-hidden bg-[#1A080B]">
         {/* =============================================================
-            Z-0: BACKGROUND LAB PHOTOGRAPH TONED IN WARM DUTCH WHITE / CREAM
+            Z-0: ORIGINAL HALLWAY PHOTOGRAPH & NEUTRAL EDITORIAL GRADIENT
            ============================================================= */}
         <div className="pointer-events-none absolute inset-0 z-0">
           <img
             src={HERO_IMAGE}
-            alt="Suasana Laboratory of System Enterprise"
-            className="h-full w-full object-cover object-center grayscale opacity-[0.17]"
+            alt="Laboratory of System Enterprise"
+            className="h-full w-full object-cover object-center"
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(250,245,234,0.82) 0%, rgba(239,223,187,0.48) 48%, rgba(250,245,234,0.88) 100%)",
-            }}
-          />
-          <div
-            className="absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:26px_26px] opacity-[0.06]"
-            aria-hidden="true"
-          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75" />
         </div>
 
         {/* =============================================================
-            Z-10: SUBTLE DEEP WINE DISTRESSED WORDMARK BACKDROP BEHIND LANYARD
+            Z-10: SUBTLE DISTRESSED WORDMARK BACKDROP BEHIND LANYARD
            ============================================================= */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 flex select-none flex-col items-center justify-center -translate-y-6 sm:-translate-y-8 px-5 text-center"
         >
-          <span className="mb-1 text-xs sm:text-lg md:text-2xl font-bold uppercase tracking-[0.26em] text-[#722F37]/30">
+          <span className="mb-1 text-xs sm:text-lg md:text-2xl font-bold uppercase tracking-[0.26em] text-[#FAF5EA]/35">
             Laboratory of System
           </span>
           <span
-            className="inline-block uppercase leading-[0.86] tracking-[0.02em] text-[#722F37]/[0.13] text-[3.3rem] sm:text-[5.5rem] md:text-[7.4rem] lg:text-[9.2rem] font-black"
+            className="inline-block uppercase leading-[0.86] tracking-[0.02em] text-white/[0.16] text-[3.3rem] sm:text-[5.5rem] md:text-[7.4rem] lg:text-[9.2rem] font-black"
             style={{
               fontFamily: DISPLAY_FONT,
               WebkitMaskImage: SCRATCH_MASK,
@@ -237,7 +227,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                   e.preventDefault();
                   scrollTo(item.id);
                 }}
-                className="rounded-full border border-[#722F37]/15 bg-[#FAF5EA]/85 px-4 py-2 text-xs font-medium text-[#722F37] backdrop-blur-md transition-colors hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
+                className="rounded-full border border-white/20 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/15 hover:text-white"
               >
                 {item.label}
               </a>
@@ -255,13 +245,6 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 aria-hidden="true"
               >
                 <path d="M 0 0 C 38 0, 50 68, 88 68 L 212 68 C 250 68, 262 0, 300 0 Z" />
-                <path
-                  d="M 0 0 C 38 0, 50 68, 88 68 L 212 68 C 250 68, 262 0, 300 0"
-                  fill="none"
-                  stroke="#722F37"
-                  strokeOpacity="0.16"
-                  strokeWidth="1.25"
-                />
               </svg>
 
               <a
@@ -291,7 +274,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 e.preventDefault();
                 scrollTo("tim-asisten");
               }}
-              className="hidden sm:inline-flex items-center rounded-full border border-[#722F37]/15 bg-[#FAF5EA]/85 px-4 py-2 text-xs font-medium text-[#722F37] backdrop-blur-md transition-colors hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
+              className="hidden sm:inline-flex items-center rounded-full border border-white/20 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/15"
             >
               Tim Asisten
             </a>
@@ -302,7 +285,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 e.preventDefault();
                 scrollTo("kontak");
               }}
-              className="group inline-flex items-center gap-2.5 rounded-full border border-[#722F37]/20 bg-[#722F37] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-[#FAF5EA] shadow-sm transition-colors hover:bg-[#4E1D23]"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#140608]/90 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-[#722F37]"
             >
               <span>Hubungi Lab</span>
               <span className="flex size-7 items-center justify-center rounded-full bg-[#EFDFBB] text-[#722F37] transition-transform group-hover:rotate-45">
@@ -323,8 +306,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           strapLabel="LSE UNAND"
           strapColor="#722F37"
           inkColor="#D8C398"
-          cardColor="#FFFDF9"
-          surfaceTone="light"
+          cardColor="#FAF5EA"
+          surfaceTone="dark"
           cardWidth={224}
           bottomReserve={84}
           flipButtonPosition="bottom-center"
