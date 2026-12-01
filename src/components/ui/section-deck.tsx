@@ -9,8 +9,10 @@ type SlotRecord = {
   stickyEl: HTMLElement | null;
   frameEl: HTMLElement | null;
   scrimEl: HTMLElement | null;
+  dwellEl: HTMLElement | null;
   isLast: boolean;
   height: number;
+  dwell: number;
   flowTop: number;
 };
 
@@ -78,6 +80,7 @@ export function SectionDeck({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const slotsRef = React.useRef<Map<number, SlotRecord>>(new Map());
   const springsRef = React.useRef<Map<number, SpringState>>(new Map());
+  const dwellSpringsRef = React.useRef<Map<number, SpringState>>(new Map());
   const rafRef = React.useRef<number>(0);
   const lastTimeRef = React.useRef<number>(0);
   const reducedRef = React.useRef<boolean>(false);
@@ -102,9 +105,11 @@ export function SectionDeck({
     for (const slot of ordered) {
       if (!slot.stickyEl) continue;
       const h = slot.stickyEl.offsetHeight;
+      const d = slot.dwellEl?.offsetHeight ?? 0;
       slot.height = h;
+      slot.dwell = d;
       slot.flowTop = runningTop;
-      runningTop += h;
+      runningTop += h + d;
 
       const stickyTop = Math.min(0, Math.round(vh - h));
       slot.stickyEl.style.top = `${stickyTop}px`;
@@ -122,6 +127,7 @@ export function SectionDeck({
 
       const nextSlot = ordered[i + 1];
       const enter = slot.index === 0 ? 1 : clamp01(springsRef.current.get(slot.index)?.value ?? 1);
+      const dwell = nextSlot ? clamp01(dwellSpringsRef.current.get(slot.index)?.value ?? 0) : 0;
       const leave = nextSlot ? clamp01(springsRef.current.get(nextSlot.index)?.value ?? 0) : 0;
 
       if (reduced) {
@@ -134,25 +140,27 @@ export function SectionDeck({
 
       const eEase = 1 - Math.pow(1 - enter, 2.1);
       const eRem = 1 - eEase;
+      const preLeave = smoothstep(0, 1, dwell);
       const lEase = smoothstep(0, 1, leave);
       const lCushion = 1 - (1 - leave) * (1 - leave);
 
       if (slot.scrimEl) {
-        const scrimOpacity = lEase * 0.42;
+        const scrimOpacity = preLeave * 0.06 + lEase * 0.38;
         slot.scrimEl.style.opacity = scrimOpacity > 0.002 ? scrimOpacity.toFixed(3) : "0";
       }
 
-      const scale = 1 - 0.05 * eRem - 0.06 * lEase;
-      const translateY = 18 * eRem - 32 * lCushion;
+      // Smooth C0 continuous detachment across dwell zone (`preLeave`) -> next card rise (`lEase`)
+      const scale = 1 - 0.05 * eRem - 0.016 * preLeave - 0.056 * lEase;
+      const translateY = 18 * eRem - 8 * preLeave - 26 * lCushion;
 
-      const isActive = eRem > 0.0004 || lEase > 0.0004;
+      const isActive = eRem > 0.0004 || preLeave > 0.0004 || lEase > 0.0004;
       if (!isActive) {
         frame.style.transform = slot.index === 0 ? "translate3d(0, 0, 0)" : "translate3d(0, 0, 0) scale(1) rotateX(0deg)";
         frame.style.transformOrigin = "";
       } else {
         const h = slot.height || vh;
         const originY =
-          leave >= eRem
+          preLeave + leave >= eRem
             ? Math.max(vh * 0.45, h - vh * 0.48)
             : Math.min(h * 0.45, vh * 0.42);
         frame.style.transformOrigin = `50% ${Math.round(originY)}px`;
@@ -207,40 +215,54 @@ export function SectionDeck({
       const subSteps = Math.max(1, Math.ceil(dt / 0.008));
       const hStep = dt / subSteps;
 
-      for (const slot of ordered) {
-        let target = 1;
-        if (slot.index > 0) {
-          const span = Math.max(240, Math.min(slot.height || vh, vh) * (slot.isLast ? 0.92 : 1.0));
-          const enteredPx = vh - (slot.flowTop - scrollPos);
-          target = clamp01(enteredPx / span);
-        }
-
-        let st = springsRef.current.get(slot.index);
+      const stepSpring = (
+        map: Map<number, SpringState>,
+        key: number,
+        target: number,
+      ) => {
+        let st = map.get(key);
         if (!st) {
           st = { value: target, velocity: 0 };
-          springsRef.current.set(slot.index, st);
+          map.set(key, st);
         }
-
         if (reduced) {
           st.value = target;
           st.velocity = 0;
-          continue;
+          return;
         }
-
-        // Single unified critically-damped equation across all input modes (zero branch switching)
         for (let k = 0; k < subSteps; k++) {
           const force = -SPRING_STIFFNESS * (st.value - target) - SPRING_DAMPING * st.velocity;
           const accel = force / SPRING_MASS;
           st.velocity += accel * hStep;
           st.value += st.velocity * hStep;
         }
-
         if (Math.abs(st.value - target) > 0.0003 || Math.abs(st.velocity) > 0.002) {
           springMoving = true;
         } else {
           st.value = target;
           st.velocity = 0;
         }
+      };
+
+      for (let i = 0; i < ordered.length; i++) {
+        const slot = ordered[i];
+        const nextSlot = ordered[i + 1];
+
+        let target = 1;
+        if (slot.index > 0) {
+          const span = Math.max(240, Math.min(slot.height || vh, vh) * (slot.isLast ? 0.92 : 1.0));
+          const enteredPx = vh - (slot.flowTop - scrollPos);
+          target = clamp01(enteredPx / span);
+        }
+        stepSpring(springsRef.current, slot.index, target);
+
+        let dwellTarget = 0;
+        if (nextSlot && slot.dwell > 0) {
+          const nextEntryY = nextSlot.flowTop - vh;
+          const dwellStartY = nextEntryY - slot.dwell;
+          dwellTarget = clamp01((scrollPos - dwellStartY) / slot.dwell);
+        }
+        stepSpring(dwellSpringsRef.current, slot.index, dwellTarget);
       }
 
       applyFrameStyles(ordered, reduced);
@@ -269,8 +291,10 @@ export function SectionDeck({
         stickyEl: null,
         frameEl: null,
         scrimEl: null,
+        dwellEl: null,
         isLast: false,
         height: 900,
+        dwell: 0,
         flowTop: 0,
       };
       slotsRef.current.set(index, { ...existing, ...patch, index });
@@ -283,6 +307,7 @@ export function SectionDeck({
   const unregisterSlot = React.useCallback((index: number) => {
     slotsRef.current.delete(index);
     springsRef.current.delete(index);
+    dwellSpringsRef.current.delete(index);
   }, []);
 
   React.useEffect(() => {
@@ -435,12 +460,14 @@ export function DeckSection({
   index,
   anchorId,
   isLast = false,
+  dwellHeight,
   className,
   children,
 }: {
   index: number;
   anchorId?: string;
   isLast?: boolean;
+  dwellHeight?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -449,6 +476,11 @@ export function DeckSection({
   const stickyRef = React.useRef<HTMLDivElement | null>(null);
   const frameRef = React.useRef<HTMLDivElement | null>(null);
   const scrimRef = React.useRef<HTMLDivElement | null>(null);
+  const dwellRef = React.useRef<HTMLDivElement | null>(null);
+
+  const effectiveDwell = isLast
+    ? undefined
+    : dwellHeight ?? (index === 0 ? "clamp(260px, 40vh, 380px)" : "clamp(210px, 32vh, 320px)");
 
   React.useLayoutEffect(() => {
     if (!deck) return;
@@ -457,21 +489,24 @@ export function DeckSection({
       stickyEl: stickyRef.current,
       frameEl: frameRef.current,
       scrimEl: scrimRef.current,
+      dwellEl: dwellRef.current,
       isLast,
     });
 
     const node = stickyRef.current;
+    const dwellNode = dwellRef.current;
     let observer: ResizeObserver | null = null;
-    if (node && typeof ResizeObserver !== "undefined") {
+    if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(() => deck.requestMeasure());
-      observer.observe(node);
+      if (node) observer.observe(node);
+      if (dwellNode) observer.observe(dwellNode);
     }
 
     return () => {
       observer?.disconnect();
       deck.unregisterSlot(index);
     };
-  }, [deck, index, isLast]);
+  }, [deck, index, isLast, effectiveDwell]);
 
   return (
     <>
@@ -507,6 +542,14 @@ export function DeckSection({
           />
         </div>
       </div>
+      {effectiveDwell && (
+        <div
+          ref={dwellRef}
+          className="pointer-events-none w-full"
+          style={{ height: effectiveDwell }}
+          aria-hidden="true"
+        />
+      )}
     </>
   );
 }
