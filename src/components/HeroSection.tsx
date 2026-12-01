@@ -26,12 +26,6 @@ const NAV_LINKS = [
   { label: "Praktikum", id: "modul-praktikum" },
 ] as const;
 
-const COMPETENCY_TAGS = [
-  "Enterprise Architecture",
-  "ERP · SAP & Odoo",
-  "Process Mining & BPMN",
-] as const;
-
 /** Front face of the hanging LSE official ID card (224 x 336 proportioned). */
 function LseCardFront() {
   return (
@@ -123,22 +117,10 @@ function LseCardBack() {
         <p className="mt-1 text-[7.5px] font-bold uppercase tracking-[0.14em] text-[#722F37]/75">
           Koordinator Asisten Lab
         </p>
-
-        <ul className="mt-2.5 space-y-1">
-          {COMPETENCY_TAGS.map((tag) => (
-            <li
-              key={tag}
-              className="flex items-center gap-1.5 text-[8px] font-semibold text-[#722F37]/85"
-            >
-              <span className="size-1 shrink-0 rounded-full bg-[#722F37]" aria-hidden="true" />
-              <span>{tag}</span>
-            </li>
-          ))}
-        </ul>
       </div>
 
       {/* Bottom Deep Wine base echoing the card stock & strap tone */}
-      <div className="relative z-10 flex h-[34%] flex-col justify-end overflow-hidden rounded-tl-[32px] bg-[#722F37] p-4 text-[#FAF5EA]">
+      <div className="relative z-10 flex h-[40%] flex-col justify-end overflow-hidden rounded-tl-[32px] bg-[#722F37] p-4 text-[#FAF5EA]">
         <Ornament
           className="pointer-events-none absolute -left-[28px] -top-[42px] w-[195px] max-w-none text-[#D8C398]/20"
         />
