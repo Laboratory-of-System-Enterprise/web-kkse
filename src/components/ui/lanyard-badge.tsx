@@ -44,6 +44,8 @@ export interface LanyardBadgeProps {
   flipButtonPosition?: "top-right" | "bottom-center"
   /** Custom labels for the flip toggle button. */
   flipLabels?: { showBack: string; showFront: string }
+  /** Controls shadows and flip button contrast for dark or light canvas backgrounds. */
+  surfaceTone?: "dark" | "light"
   /** Space reserved below the hanging card (px) before pulling buckle upward. */
   bottomReserve?: number
   /** Card width in px. Height follows at 3:2, strap width at a tenth. */
@@ -271,6 +273,7 @@ export default function LanyardBadge({
   flipButton = true,
   flipButtonPosition = "top-right",
   flipLabels = { showBack: "Lihat Belakang", showFront: "Lihat Depan" },
+  surfaceTone = "dark",
   bottomReserve = 64,
   cardWidth = 240,
   height = "100dvh",
@@ -625,6 +628,7 @@ export default function LanyardBadge({
     }
   }, [reduced, cw, ch, ringR, clipH, bottomReserve, lookKey])
 
+  const isLight = surfaceTone === "light"
   const face: React.CSSProperties = {
     position: "absolute",
     inset: 0,
@@ -632,7 +636,10 @@ export default function LanyardBadge({
     overflow: "hidden",
     backfaceVisibility: "hidden",
     WebkitBackfaceVisibility: "hidden",
-    boxShadow: "0 22px 48px -12px rgba(10,3,5,0.55), 0 4px 10px rgba(0,0,0,0.28)",
+    border: isLight ? "1px solid rgba(114, 47, 55, 0.14)" : undefined,
+    boxShadow: isLight
+      ? "0 20px 44px -10px rgba(78, 29, 35, 0.24), 0 4px 12px rgba(78, 29, 35, 0.12)"
+      : "0 22px 48px -12px rgba(10,3,5,0.55), 0 4px 10px rgba(0,0,0,0.28)",
   }
   const shade = (
     <div
@@ -718,7 +725,10 @@ export default function LanyardBadge({
           }
         }}
         aria-pressed={showBack}
-        className="absolute left-0 top-0 outline-none focus-visible:ring-2 focus-visible:ring-[#EFDFBB]"
+        className={
+          "absolute left-0 top-0 outline-none focus-visible:ring-2 " +
+          (isLight ? "focus-visible:ring-[#722F37]" : "focus-visible:ring-[#EFDFBB]")
+        }
         style={{ width: cw, height: ch + ringR + clipH, transformOrigin: "50% 0", cursor: "grab", touchAction: "none", willChange: "transform" }}
       >
         {/* Badge clip: hooks the ring and clamps onto the card */}
@@ -760,9 +770,13 @@ export default function LanyardBadge({
           onClick={() => flipRef.current()}
           aria-pressed={showBack}
           className={
-            flipButtonPosition === "bottom-center"
-              ? "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 rounded-full border border-[#EFDFBB]/25 bg-[#1B0709]/80 px-4 py-2 text-xs font-medium text-[#FAF5EA] shadow-md backdrop-blur-md transition-colors hover:border-[#EFDFBB]/50 hover:bg-[#722F37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDFBB]"
-              : "absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-[#EFDFBB]/25 bg-[#1B0709]/80 px-4 py-2 text-xs font-medium text-[#FAF5EA] shadow-sm backdrop-blur-md transition-colors hover:border-[#EFDFBB]/50 hover:bg-[#722F37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDFBB]"
+            (flipButtonPosition === "bottom-center"
+              ? "absolute bottom-4 left-1/2 -translate-x-1/2 "
+              : "absolute right-4 top-4 ") +
+            "z-20 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold backdrop-blur-md transition-colors focus-visible:outline-none focus-visible:ring-2 " +
+            (isLight
+              ? "border-[#722F37]/20 bg-[#FAF5EA]/90 text-[#722F37] shadow-sm hover:border-[#722F37]/45 hover:bg-[#722F37] hover:text-[#FAF5EA] focus-visible:ring-[#722F37]"
+              : "border-[#EFDFBB]/25 bg-[#1B0709]/80 text-[#FAF5EA] shadow-md hover:border-[#EFDFBB]/50 hover:bg-[#722F37] focus-visible:ring-[#EFDFBB]")
           }
         >
           <svg

@@ -35,7 +35,7 @@ const COMPETENCY_TAGS = [
 /** Front face of the hanging LSE official ID card (224 x 336 proportioned). */
 function LseCardFront() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FAF5EA] text-[#722F37]">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
       {/* Subtle architectural filigree matching the woven lanyard motif */}
       <Ornament
         className="pointer-events-none absolute -right-[108px] top-[98px] w-[250px] max-w-none text-[#D8C398]/55"
@@ -94,7 +94,7 @@ function LseCardFront() {
 /** Back face of the hanging LSE card: assistant identity, tracks, and affiliation. */
 function LseCardBack() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FAF5EA] text-[#722F37]">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
       <Ornament
         className="pointer-events-none absolute -right-[36px] top-[24px] w-[140px] max-w-none text-[#D8C398]/50"
       />
@@ -172,42 +172,42 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       height="100dvh"
       hint={false}
     >
-      {/* Full-Screen Deep Wine Hero Stage (Edge-to-Edge) */}
-      <div className="relative h-[100dvh] w-full overflow-hidden bg-[#1D0609]">
+      {/* Full-Screen Dutch White / Cream Hero Stage (Edge-to-Edge) */}
+      <div className="relative h-[100dvh] w-full overflow-hidden bg-[#F5EBD4]">
         {/* =============================================================
-            Z-0: BACKGROUND LAB PHOTOGRAPH + DEEP WINE VIGNETTE
+            Z-0: BACKGROUND LAB PHOTOGRAPH TONED IN WARM DUTCH WHITE / CREAM
            ============================================================= */}
         <div className="pointer-events-none absolute inset-0 z-0">
           <img
             src={HERO_IMAGE}
             alt="Suasana Laboratory of System Enterprise"
-            className="h-full w-full object-cover object-center opacity-45"
+            className="h-full w-full object-cover object-center grayscale opacity-[0.17]"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(29,6,9,0.72) 0%, rgba(78,29,35,0.44) 46%, rgba(24,5,8,0.88) 100%)",
+                "linear-gradient(180deg, rgba(250,245,234,0.82) 0%, rgba(239,223,187,0.48) 48%, rgba(250,245,234,0.88) 100%)",
             }}
           />
           <div
-            className="absolute inset-0 bg-[radial-gradient(#EFDFBB_1px,transparent_1px)] [background-size:26px_26px] opacity-[0.05]"
+            className="absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:26px_26px] opacity-[0.06]"
             aria-hidden="true"
           />
         </div>
 
         {/* =============================================================
-            Z-10: SUBTLE DISTRESSED WORDMARK BACKDROP BEHIND LANYARD
+            Z-10: SUBTLE DEEP WINE DISTRESSED WORDMARK BACKDROP BEHIND LANYARD
            ============================================================= */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 flex select-none flex-col items-center justify-center -translate-y-6 sm:-translate-y-8 px-5 text-center"
         >
-          <span className="mb-1 text-xs sm:text-lg md:text-2xl font-bold uppercase tracking-[0.26em] text-[#EFDFBB]/25">
+          <span className="mb-1 text-xs sm:text-lg md:text-2xl font-bold uppercase tracking-[0.26em] text-[#722F37]/30">
             Laboratory of System
           </span>
           <span
-            className="inline-block uppercase leading-[0.86] tracking-[0.02em] text-[#EFDFBB]/[0.18] text-[3.3rem] sm:text-[5.5rem] md:text-[7.4rem] lg:text-[9.2rem] font-black"
+            className="inline-block uppercase leading-[0.86] tracking-[0.02em] text-[#722F37]/[0.13] text-[3.3rem] sm:text-[5.5rem] md:text-[7.4rem] lg:text-[9.2rem] font-black"
             style={{
               fontFamily: DISPLAY_FONT,
               WebkitMaskImage: SCRATCH_MASK,
@@ -237,7 +237,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                   e.preventDefault();
                   scrollTo(item.id);
                 }}
-                className="rounded-full border border-[#EFDFBB]/20 bg-[#1B0709]/45 px-4 py-2 text-xs font-medium text-[#FAF5EA]/90 backdrop-blur-md transition-colors hover:border-[#EFDFBB]/50 hover:bg-[#722F37]/80 hover:text-white"
+                className="rounded-full border border-[#722F37]/15 bg-[#FAF5EA]/85 px-4 py-2 text-xs font-medium text-[#722F37] backdrop-blur-md transition-colors hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
               >
                 {item.label}
               </a>
@@ -255,6 +255,13 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 aria-hidden="true"
               >
                 <path d="M 0 0 C 38 0, 50 68, 88 68 L 212 68 C 250 68, 262 0, 300 0 Z" />
+                <path
+                  d="M 0 0 C 38 0, 50 68, 88 68 L 212 68 C 250 68, 262 0, 300 0"
+                  fill="none"
+                  stroke="#722F37"
+                  strokeOpacity="0.16"
+                  strokeWidth="1.25"
+                />
               </svg>
 
               <a
@@ -284,7 +291,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 e.preventDefault();
                 scrollTo("tim-asisten");
               }}
-              className="hidden sm:inline-flex items-center rounded-full border border-[#EFDFBB]/20 bg-[#1B0709]/45 px-4 py-2 text-xs font-medium text-[#FAF5EA]/90 backdrop-blur-md transition-colors hover:border-[#EFDFBB]/50 hover:bg-[#722F37]/80"
+              className="hidden sm:inline-flex items-center rounded-full border border-[#722F37]/15 bg-[#FAF5EA]/85 px-4 py-2 text-xs font-medium text-[#722F37] backdrop-blur-md transition-colors hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA]"
             >
               Tim Asisten
             </a>
@@ -295,7 +302,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 e.preventDefault();
                 scrollTo("kontak");
               }}
-              className="group inline-flex items-center gap-2.5 rounded-full border border-[#EFDFBB]/20 bg-[#1B0709]/85 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-[#FAF5EA] backdrop-blur-md transition-colors hover:bg-[#722F37]"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-[#722F37]/20 bg-[#722F37] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-[#FAF5EA] shadow-sm transition-colors hover:bg-[#4E1D23]"
             >
               <span>Hubungi Lab</span>
               <span className="flex size-7 items-center justify-center rounded-full bg-[#EFDFBB] text-[#722F37] transition-transform group-hover:rotate-45">
@@ -316,7 +323,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           strapLabel="LSE UNAND"
           strapColor="#722F37"
           inkColor="#D8C398"
-          cardColor="#FAF5EA"
+          cardColor="#FFFDF9"
+          surfaceTone="light"
           cardWidth={224}
           bottomReserve={84}
           flipButtonPosition="bottom-center"
