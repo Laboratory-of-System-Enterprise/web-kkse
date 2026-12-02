@@ -5,9 +5,9 @@ import { Menu, X, Globe, ChevronDown } from "lucide-react";
 
 const navLinks = [
   { name: "Tentang Lab", href: "#tentang-lab" },
-  { name: "Klaster Riset", href: "#riset-klaster" },
   { name: "Kegiatan", href: "#kegiatan-lab" },
   { name: "Praktikum", href: "#modul-praktikum" },
+  { name: "Divisi", href: "#divisi-lab" },
   { name: "Tim Asisten", href: "#tim-asisten" },
   { name: "Kontak", href: "#kontak" },
 ];

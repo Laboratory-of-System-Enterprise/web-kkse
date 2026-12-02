@@ -22,7 +22,6 @@ const SCRATCH_MASK =
 
 const NAV_LINKS = [
   { label: "Tentang", id: "tentang-lab" },
-  { label: "Riset", id: "riset-klaster" },
   { label: "Kegiatan", id: "kegiatan-lab" },
   { label: "Praktikum", id: "modul-praktikum" },
   { label: "Divisi", id: "divisi-lab" },

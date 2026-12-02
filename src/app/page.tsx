@@ -3,7 +3,6 @@
 import * as React from "react";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
-import ResearchTracks from "@/components/ResearchTracks";
 import ActivitiesSection from "@/components/ActivitiesSection";
 import PracticumModules from "@/components/PracticumModules";
 import DivisionsSection from "@/components/DivisionsSection";
@@ -35,32 +34,28 @@ export default function Home() {
             <AboutSection />
           </DeckSection>
 
-          <DeckSection index={2} anchorId="riset-klaster">
-            <ResearchTracks />
-          </DeckSection>
-
-          <DeckSection index={3} anchorId="kegiatan-lab">
+          <DeckSection index={2} anchorId="kegiatan-lab">
             <ActivitiesSection />
           </DeckSection>
 
-          <DeckSection index={4} anchorId="modul-praktikum">
+          <DeckSection index={3} anchorId="modul-praktikum">
             <PracticumModules />
           </DeckSection>
 
-          <DeckSection index={5} anchorId="divisi-lab">
+          <DeckSection index={4} anchorId="divisi-lab">
             <DivisionsSection />
           </DeckSection>
 
-          <DeckSection index={6} anchorId="tim-asisten">
+          <DeckSection index={5} anchorId="tim-asisten">
             <AssistantTeam />
           </DeckSection>
 
-          <DeckSection index={7} anchorId="kontak">
+          <DeckSection index={6} anchorId="kontak">
             <ContactSection />
           </DeckSection>
         </main>
 
-        <DeckSection index={8} anchorId="footer" isLast>
+        <DeckSection index={7} anchorId="footer" isLast>
           <Footer />
         </DeckSection>
       </SectionDeck>
