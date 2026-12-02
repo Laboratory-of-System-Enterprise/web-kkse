@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { LseLogoShadow, LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
+import { SlideTabs } from "@/components/ui/slide-tabs";
 
 export type PictureFrameStyle = "wine" | "walnut" | "cream" | "black" | "oak" | "white";
 
@@ -1425,27 +1426,15 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
             )}
 
             <div className="mt-5 flex items-center justify-between border-t border-[#722F37]/10 pt-4">
-              <div
-                role="group"
-                aria-label={`${labels.front} / ${labels.back}`}
-                className="inline-flex rounded-full border border-[#722F37]/15 bg-[#FAF5EA] p-1"
-              >
-                {(["front", "back"] as const).map((face) => (
-                  <button
-                    key={face}
-                    type="button"
-                    aria-pressed={side === face}
-                    onClick={() => turnTo(face)}
-                    className={`rounded-full px-3.5 py-1 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#722F37] motion-reduce:transition-none ${
-                      side === face
-                        ? "bg-[#722F37] text-[#FAF5EA] shadow-xs"
-                        : "text-[#722F37]/70 hover:text-[#722F37]"
-                    }`}
-                  >
-                    {face === "front" ? labels.front : labels.back}
-                  </button>
-                ))}
-              </div>
+              <SlideTabs
+                value={side}
+                onValueChange={turnTo}
+                className="mx-0"
+                tabs={[
+                  { value: "front", label: labels.front },
+                  { value: "back", label: labels.back },
+                ]}
+              />
             </div>
           </div>
         </div>
