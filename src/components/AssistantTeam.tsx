@@ -244,7 +244,7 @@ export default function AssistantTeam() {
           Tanda Pengenal &amp; Tim Asisten
         </h2>
         <p className="mx-auto max-w-2xl text-xs leading-snug text-[#722F37]/80">
-          Geser rel secara horizontal, tarik pita lanyard, atau klik kartu untuk melihat detail profil asisten &amp; alumni.
+          Geser rel secara horizontal, tarik pita lanyard, atau klik kartu untuk membalik kartu &amp; membuka profil asisten.
         </p>
 
         {/* Tab Controls */}
@@ -285,8 +285,8 @@ export default function AssistantTeam() {
           items={currentMembers}
           autoplay={false}
           labels={{
-            flip: "Klik kartu untuk melihat detail asisten",
-            back: "Klik lagi atau tekan Esc untuk kembali",
+            flip: "Klik kartu untuk membalik kartu",
+            back: "Klik lagi untuk kembali atau buka detail profil",
             show: "Tampilkan",
             front: "Depan",
             faceBack: "Belakang",

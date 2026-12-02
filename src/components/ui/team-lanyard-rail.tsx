@@ -339,7 +339,7 @@ const BadgeFaces = React.memo(function BadgeFaces({ item }: { item: LanyardMembe
           >
             {item.name}
           </span>
-          <span className="mt-[0.2em] block truncate text-[0.375em] font-bold uppercase tracking-[0.14em] text-[#722F37]/75">
+          <span className="mt-[0.2em] line-clamp-2 block text-[0.375em] font-bold uppercase leading-snug tracking-[0.14em] text-[#722F37]/75">
             {item.role}
           </span>
         </span>
@@ -418,15 +418,6 @@ export function TeamLanyardRail({
   const callbacks = React.useRef({ onActiveChange, onFlippedChange, onOpenChange });
   callbacks.current = { onActiveChange, onFlippedChange, onOpenChange };
 
-  const setActive = React.useCallback((index: number | null) => {
-    const L = live.current;
-    if (L.active === index) return;
-    L.active = index;
-    if (index !== null) L.carouselIndex = index;
-    if (!L.activeControlled) setInnerActive(index);
-    callbacks.current.onActiveChange?.(index);
-  }, []);
-
   const setFlipped = React.useCallback((index: number | null) => {
     const L = live.current;
     if (L.flipped === index) return;
@@ -437,6 +428,16 @@ export function TeamLanyardRail({
     if (!L.flippedControlled) setInnerFlipped(index);
     callbacks.current.onFlippedChange?.(index);
   }, []);
+
+  const setActive = React.useCallback((index: number | null) => {
+    const L = live.current;
+    if (L.flipped !== null && L.flipped !== index) setFlipped(null);
+    if (L.active === index) return;
+    L.active = index;
+    if (index !== null) L.carouselIndex = index;
+    if (!L.activeControlled) setInnerActive(index);
+    callbacks.current.onActiveChange?.(index);
+  }, [setFlipped]);
 
   React.useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -763,6 +764,17 @@ export function TeamLanyardRail({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [flipped, setFlipped]);
+
+  const toggleFlip = React.useCallback((index: number) => {
+    stop();
+    const L = live.current;
+    if (L.flipped === index) {
+      setFlipped(null);
+      return;
+    }
+    setActive(index);
+    setFlipped(index);
+  }, [stop, setActive, setFlipped]);
 
   const openDetail = React.useCallback((index: number) => {
     stop();
@@ -1119,11 +1131,11 @@ export function TeamLanyardRail({
                     tabIndex={i === (active ?? focusIndex) ? 0 : -1}
                     aria-label={`${item.name}, ${item.role}`}
                     aria-describedby={`${uid}-caption`}
-                    aria-pressed={openIndex === i}
+                    aria-pressed={isFlipped}
                     className="pointer-events-auto absolute left-0 cursor-pointer rounded-[0.68em] p-0 text-left outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                     style={{ top: cardOffset, width: W, height: g.H, fontSize: base }}
                     onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0 && openIndex === null) { stop(); setActive(i); } }}
-                    onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) openDetail(i); }}
+                    onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) toggleFlip(i); }}
                   >
                     <span ref={(node) => { flips.current[i] = node; }} data-flip className="absolute inset-0 block [transform-style:preserve-3d]" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST_Y[i % REST_Y.length] ?? 0}deg)` }}>
                       <BadgeFaces item={item} />
@@ -1143,21 +1155,35 @@ export function TeamLanyardRail({
         </div>
       </div>
 
-      {size.carousel && count > 1 && (
+      {((size.carousel && count > 1) || (flipped !== null && Boolean(items[flipped]))) && (
         <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4 pb-2" aria-label={labels.show}>
-          <span className="min-w-[4.5rem] text-center font-mono text-xs font-semibold tabular-nums text-foreground/80">
-            {String((centerIndex ?? 0) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-          </span>
-          <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
-            {items.map((item, i) => (
-              <span
-                key={item.id}
-                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
-                  centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25"
-                }`}
-              />
-            ))}
-          </div>
+          {size.carousel && count > 1 && (
+            <>
+              <span className="min-w-[4.5rem] text-center font-mono text-xs font-semibold tabular-nums text-foreground/80">
+                {String((centerIndex ?? 0) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+              </span>
+              <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
+                {items.map((item, i) => (
+                  <span
+                    key={item.id}
+                    className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
+                      centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+          {flipped !== null && items[flipped] && (
+            <button
+              type="button"
+              onClick={() => openDetail(flipped)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#722F37]/25 bg-[#FAF5EA] px-3 py-1 text-[11px] font-semibold text-[#722F37] shadow-xs transition-colors hover:bg-[#722F37] hover:text-[#FAF5EA]"
+            >
+              <span>Lihat Detail Profil · {items[flipped].name.split(" ")[0]}</span>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11 11 5M6.2 5H11v4.8" /></svg>
+            </button>
+          )}
         </div>
       )}
 
