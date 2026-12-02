@@ -104,7 +104,7 @@ export default function AboutSection() {
                     <span className="font-mono text-[10px] font-semibold tracking-widest text-[#722F37]/45 mb-1.5 tabular-nums">
                       {item.code}
                     </span>
-                    <p className="text-xs sm:text-[13px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
+                    <p className="font-hand text-xs sm:text-[13.5px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
                       &ldquo;{item.text}&rdquo;
                     </p>
                   </li>
