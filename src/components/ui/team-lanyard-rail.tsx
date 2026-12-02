@@ -1144,31 +1144,20 @@ export function TeamLanyardRail({
       </div>
 
       {size.carousel && count > 1 && (
-        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4 pb-2" role="group" aria-label={labels.show}>
-          <button
-            type="button"
-            aria-label="Geser ke kiri"
-            onClick={() => stepCarousel(-1)}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-card/85 text-foreground shadow-sm transition hover:bg-card"
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
-          </button>
+        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4 pb-2" aria-label={labels.show}>
           <span className="min-w-[4.5rem] text-center font-mono text-xs font-semibold tabular-nums text-foreground/80">
             {String((centerIndex ?? 0) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
           </span>
-          <div className="hidden items-center gap-1 sm:flex">
+          <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
             {items.map((item, i) => (
-              <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={centerIndex === i} onClick={() => { stop(); setActive(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+              <span
+                key={item.id}
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
+                  centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25"
+                }`}
+              />
             ))}
           </div>
-          <button
-            type="button"
-            aria-label="Geser ke kanan"
-            onClick={() => stepCarousel(1)}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-card/85 text-foreground shadow-sm transition hover:bg-card"
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 3 5 5-5 5" /></svg>
-          </button>
         </div>
       )}
 
