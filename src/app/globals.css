@@ -109,6 +109,7 @@
   }
   body {
     @apply bg-background text-foreground antialiased selection:bg-lse-maroon-rich selection:text-lse-cream;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
@@ -138,6 +139,7 @@
 
 html,
 body {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
