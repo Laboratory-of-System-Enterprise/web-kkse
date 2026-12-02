@@ -2,10 +2,25 @@
 
 import * as React from "react";
 import { ArrowUp, Mail, Github, Instagram, Linkedin } from "lucide-react";
-import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
+import { useSectionDeck } from "@/components/ui/section-deck";
 
 export default function Footer() {
+  const deck = useSectionDeck();
+
+  const jumpTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (deck) {
+      deck.jumpToAnchor(id);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
   const scrollToTop = () => {
+    if (deck) {
+      deck.jumpToAnchor("beranda");
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -13,8 +28,6 @@ export default function Footer() {
     <footer
       className="relative z-10 flex flex-col overflow-hidden bg-[#722F37] pt-24 text-[#FAF5EA] sm:pt-24 md:pt-20"
     >
-      <LseSectionWatermark tone="wine" variant="tr-bl" />
-
       {/* Top Grid Content */}
       <div className="relative z-10 w-full px-6 lg:px-12">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-6">
@@ -22,6 +35,7 @@ export default function Footer() {
           <div className="col-span-2 lg:col-span-3">
             <a
               href="#tentang-lab"
+              onClick={jumpTo("tentang-lab")}
               className="mb-5 inline-flex items-center gap-3 text-[#FAF5EA] transition-opacity hover:opacity-90"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF5EA] p-1">
@@ -48,6 +62,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#modul-praktikum"
+                  onClick={jumpTo("modul-praktikum")}
                   className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
                 >
                   Enterprise Resource Planning
@@ -56,6 +71,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#modul-praktikum"
+                  onClick={jumpTo("modul-praktikum")}
                   className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
                 >
                   Manajemen Proses Bisnis
@@ -64,6 +80,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#kegiatan-lab"
+                  onClick={jumpTo("kegiatan-lab")}
                   className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
                 >
                   Kegiatan Laboratorium
@@ -72,6 +89,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#tim-asisten"
+                  onClick={jumpTo("tim-asisten")}
                   className="text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
                 >
                   Tim Asisten
@@ -86,6 +104,7 @@ export default function Footer() {
             <div className="space-y-3">
               <a
                 href="#kontak"
+                onClick={jumpTo("kontak")}
                 className="inline-flex items-center gap-2 text-[13px] font-medium text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
                 aria-label="Ajukan Kemitraan dan Kontak"
               >

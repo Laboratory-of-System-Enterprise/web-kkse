@@ -4,6 +4,7 @@ import * as React from "react";
 import TigerTearReveal from "@/components/ui/tiger-tear-reveal";
 import LanyardBadge from "@/components/ui/lanyard-badge";
 import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
+import { useSectionDeck } from "@/components/ui/section-deck";
 import { ArrowUpRight } from "lucide-react";
 
 interface HeroSectionProps {
@@ -130,7 +131,12 @@ function LseCardBack() {
 }
 
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
+  const deck = useSectionDeck();
   const scrollTo = (id: string) => {
+    if (deck) {
+      deck.jumpToAnchor(id);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };

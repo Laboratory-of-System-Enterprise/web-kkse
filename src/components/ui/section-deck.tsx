@@ -25,9 +25,21 @@ type DeckContextValue = {
   registerSlot: (index: number, patch: Partial<SlotRecord>) => void;
   unregisterSlot: (index: number) => void;
   requestMeasure: () => void;
+  jumpToAnchor: (anchorId: string) => void;
+};
+
+type JumpState = {
+  fromIndex: number;
+  toIndex: number;
+  startTime: number;
+  duration: number;
 };
 
 const DeckContext = React.createContext<DeckContextValue | null>(null);
+
+export function useSectionDeck() {
+  return React.useContext(DeckContext);
+}
 
 const clamp = (v: number, min: number, max: number) => (v <= min ? min : v >= max ? max : v);
 const clamp01 = (v: number) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
@@ -89,6 +101,7 @@ export function SectionDeck({
   const lastTimeRef = React.useRef<number>(0);
   const reducedRef = React.useRef<boolean>(false);
   const viewportHRef = React.useRef<number>(900);
+  const jumpRef = React.useRef<JumpState | null>(null);
 
   const scrollRef = React.useRef({
     current: 0,
@@ -302,6 +315,86 @@ export function SectionDeck({
         stepSpring(dwellSpringsRef.current, slot.index, dwellTarget);
       }
 
+      const jump = jumpRef.current;
+      if (jump && !reduced) {
+        const rawT = clamp01((now - jump.startTime) / jump.duration);
+        if (rawT < 1) {
+          const t = 1 - Math.pow(1 - rawT, 3.2);
+          const rem = 1 - t;
+          const forward = jump.toIndex > jump.fromIndex;
+
+          for (const slot of ordered) {
+            const sticky = slot.stickyEl;
+            const frame = slot.frameEl;
+            if (!sticky || !frame) continue;
+
+            if (forward) {
+              if (slot.index > jump.fromIndex && slot.index < jump.toIndex) {
+                sticky.style.visibility = "hidden";
+                continue;
+              }
+              if (slot.index === jump.fromIndex) {
+                sticky.style.visibility = "visible";
+                const scale = 1 - 0.056 * t;
+                const ty = -26 * t;
+                frame.style.transformOrigin = "50% 45%";
+                frame.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+                if (slot.scrimEl) slot.scrimEl.style.opacity = (0.38 * t).toFixed(3);
+                if (slot.index === 0) {
+                  const heroCap = window.innerWidth < 640 ? 26 : 34;
+                  const heroR = Math.min(heroCap, t * 1.35 * heroCap);
+                  frame.style.borderRadius = heroR > 0.25 ? `${heroR.toFixed(1)}px` : "";
+                }
+                continue;
+              }
+              if (slot.index === jump.toIndex) {
+                sticky.style.visibility = "visible";
+                const scale = 1 - 0.035 * rem;
+                const ty = vh * rem;
+                frame.style.transformOrigin = "50% 42%";
+                frame.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+                if (slot.scrimEl) slot.scrimEl.style.opacity = "0";
+                continue;
+              }
+              sticky.style.visibility = "";
+            } else {
+              if (slot.index > jump.toIndex) {
+                sticky.style.visibility = "hidden";
+                continue;
+              }
+              if (slot.index === jump.toIndex) {
+                sticky.style.visibility = "visible";
+                const scale = 1 - 0.055 * rem;
+                const ty = -22 * rem;
+                frame.style.transformOrigin = "50% 45%";
+                frame.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+                if (slot.scrimEl) slot.scrimEl.style.opacity = (0.34 * rem).toFixed(3);
+                if (slot.index === 0) {
+                  const heroCap = window.innerWidth < 640 ? 26 : 34;
+                  const heroR = Math.min(heroCap, rem * heroCap);
+                  frame.style.borderRadius = heroR > 0.25 ? `${heroR.toFixed(1)}px` : "";
+                }
+                continue;
+              }
+              sticky.style.visibility = "";
+            }
+          }
+
+          rafRef.current = requestAnimationFrame(stepLoop);
+          return;
+        }
+
+        jumpRef.current = null;
+        for (const slot of ordered) {
+          if (slot.stickyEl) slot.stickyEl.style.visibility = "";
+        }
+      } else if (jump && reduced) {
+        jumpRef.current = null;
+        for (const slot of ordered) {
+          if (slot.stickyEl) slot.stickyEl.style.visibility = "";
+        }
+      }
+
       applyFrameStyles(ordered, reduced);
 
       if ((scrollMoving || springMoving) && !reduced) {
@@ -363,6 +456,13 @@ export function SectionDeck({
 
     const onWheel = (e: WheelEvent) => {
       const sc = scrollRef.current;
+      // Clear any direct nav jump if the user starts manually wheeling
+      if (jumpRef.current) {
+        jumpRef.current = null;
+        slotsRef.current.forEach((slot) => {
+          if (slot.stickyEl) slot.stickyEl.style.visibility = "";
+        });
+      }
       // Yield cleanly whenever TigerTearReveal or horizontal galleries prevented default
       if (e.defaultPrevented || e.ctrlKey || reducedRef.current) {
         sc.active = false;
@@ -466,6 +566,12 @@ export function SectionDeck({
 
     const onExternalInteraction = () => {
       const sc = scrollRef.current;
+      if (jumpRef.current) {
+        jumpRef.current = null;
+        slotsRef.current.forEach((slot) => {
+          if (slot.stickyEl) slot.stickyEl.style.visibility = "";
+        });
+      }
       sc.gateStop = null;
       sc.gateDir = 0;
       sc.gateArrivedAt = 0;
@@ -538,6 +644,82 @@ export function SectionDeck({
     };
   }, [measureSlots, scheduleTick]);
 
+  const jumpToAnchor = React.useCallback(
+    (anchorId: string) => {
+      if (typeof window === "undefined") return;
+      measureSlots();
+      const ordered = Array.from(slotsRef.current.values()).sort((a, b) => a.index - b.index);
+      const targetSlot = ordered.find((s) => s.anchorEl?.id === anchorId);
+      if (!targetSlot) {
+        document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      const vh = viewportHRef.current || window.innerHeight || 900;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+      const targetY = targetSlot.index === 0 ? 0 : Math.min(targetSlot.flowTop, maxScroll);
+      const curY = window.scrollY;
+
+      let fromIndex = jumpRef.current ? jumpRef.current.toIndex : 0;
+      if (!jumpRef.current) {
+        for (const s of ordered) {
+          if (s.flowTop <= curY + vh * 0.42) fromIndex = s.index;
+        }
+      }
+
+      const sc = scrollRef.current;
+      sc.active = false;
+      sc.gateStop = null;
+      sc.gateDir = 0;
+      sc.gateArrivedAt = 0;
+      sc.writing = true;
+      window.scrollTo({ top: targetY, behavior: "instant" });
+      sc.current = targetY;
+      sc.target = targetY;
+      sc.lastWrittenY = targetY;
+      sc.writing = false;
+
+      // Snap underlying spring targets to settled landing state so handoff at jump end is seamless
+      for (let i = 0; i < ordered.length; i++) {
+        const slot = ordered[i];
+        const nextSlot = ordered[i + 1];
+        let target = 1;
+        if (slot.index > 0) {
+          const span = Math.max(240, Math.min(slot.height || vh, vh) * (slot.isLast ? 0.92 : 1.0));
+          const enteredPx = vh - (slot.flowTop - targetY);
+          target = clamp01(enteredPx / span);
+        }
+        springsRef.current.set(slot.index, { value: target, velocity: 0 });
+
+        let dwellTarget = 0;
+        if (nextSlot && slot.dwell > 0) {
+          const nextEntryY = nextSlot.flowTop - vh;
+          const dwellStartY = nextEntryY - slot.dwell;
+          dwellTarget = clamp01((targetY - dwellStartY) / slot.dwell);
+        }
+        dwellSpringsRef.current.set(slot.index, { value: dwellTarget, velocity: 0 });
+      }
+
+      if (reducedRef.current || fromIndex === targetSlot.index) {
+        jumpRef.current = null;
+        for (const s of ordered) {
+          if (s.stickyEl) s.stickyEl.style.visibility = "";
+        }
+        applyFrameStyles(ordered, reducedRef.current);
+        return;
+      }
+
+      jumpRef.current = {
+        fromIndex,
+        toIndex: targetSlot.index,
+        startTime: performance.now(),
+        duration: 480,
+      };
+      scheduleTick();
+    },
+    [applyFrameStyles, measureSlots, scheduleTick],
+  );
+
   const contextValue = React.useMemo<DeckContextValue>(
     () => ({
       registerSlot,
@@ -546,8 +728,9 @@ export function SectionDeck({
         measureSlots();
         scheduleTick();
       },
+      jumpToAnchor,
     }),
-    [measureSlots, scheduleTick, registerSlot, unregisterSlot],
+    [measureSlots, scheduleTick, registerSlot, unregisterSlot, jumpToAnchor],
   );
 
   return (

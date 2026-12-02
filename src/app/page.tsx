@@ -12,22 +12,12 @@ import Footer from "@/components/Footer";
 import { SectionDeck, DeckSection } from "@/components/ui/section-deck";
 
 export default function Home() {
-  const handleScrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   return (
     <div className="relative min-h-screen flex flex-col bg-[#240B0E] text-foreground overflow-x-clip">
       <SectionDeck>
         <main className="contents">
           <DeckSection index={0} anchorId="beranda">
-            <HeroSection
-              onExploreClick={() => handleScrollToSection("tentang-lab")}
-              onRecruitmentClick={() => handleScrollToSection("kegiatan-lab")}
-            />
+            <HeroSection />
           </DeckSection>
 
           <DeckSection index={1} anchorId="tentang-lab">
