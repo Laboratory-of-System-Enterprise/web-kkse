@@ -57,6 +57,27 @@ function Odometer({ value, size = 15, pad = 2 }: { value: number; size?: number;
   );
 }
 
+/* ---------- aspect helpers ---------- */
+
+interface CardBox {
+  width: number;
+  height: number;
+}
+
+function fitCardBox(ratio: number, maxW: number, maxH: number): CardBox {
+  const safeRatio = Math.max(0.45, Math.min(2.2, ratio || 1.45));
+  let width = maxW;
+  let height = width / safeRatio;
+  if (height > maxH) {
+    height = maxH;
+    width = height * safeRatio;
+  }
+  return {
+    width: Math.max(140, Math.round(width)),
+    height: Math.max(140, Math.round(height)),
+  };
+}
+
 /* ---------- deck ---------- */
 
 export interface DeckPhoto {
@@ -85,8 +106,11 @@ interface DeckCardProps {
   id: number;
   depth: number;
   total: number;
+  ownBox: CardBox;
+  activeBox: CardBox;
   transition: TransitionState | null;
   locked: boolean;
+  onMeasureRatio: (id: number, ratio: number) => void;
   onTriggerNext: (dir: 1 | -1) => void;
   onTriggerPrev: () => void;
 }
@@ -96,12 +120,16 @@ function DeckCard({
   id,
   depth,
   total,
+  ownBox,
+  activeBox,
   transition,
   locked,
+  onMeasureRatio,
   onTriggerNext,
   onTriggerPrev,
 }: DeckCardProps) {
   const isTop = depth === 0;
+  const imgRef = React.useRef<HTMLImageElement>(null);
   const x = useMotionValue(0);
   const dragRotate = useTransform(x, [-220, 0, 220], [-9, 0, 9]);
 
@@ -109,15 +137,30 @@ function DeckCard({
   const phase = isTransitionTarget ? transition.phase : null;
   const dir = isTransitionTarget ? transition.dir : 1;
 
+  const reportRatio = React.useCallback(
+    (img: HTMLImageElement | null) => {
+      if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+        onMeasureRatio(id, img.naturalWidth / img.naturalHeight);
+      }
+    },
+    [id, onMeasureRatio],
+  );
+
+  React.useEffect(() => {
+    if (imgRef.current?.complete) {
+      reportRatio(imgRef.current);
+    }
+  }, [photo.src, reportRatio]);
+
   // Drive smooth per-card horizontal shuffle offset without throwing off-screen.
   React.useEffect(() => {
     if (!isTransitionTarget) return;
     if (phase === "out") {
-      animate(x, dir * 155, { duration: 0.21, ease: [0.22, 1, 0.36, 1] });
+      animate(x, dir * 165, { duration: 0.21, ease: [0.22, 1, 0.36, 1] });
     } else if (phase === "tuck" || phase === "land") {
       animate(x, 0, { duration: 0.36, ease: [0.16, 1, 0.3, 1] });
     } else if (phase === "pull") {
-      animate(x, -155, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
+      animate(x, -165, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
     }
   }, [isTransitionTarget, phase, dir, x]);
 
@@ -155,6 +198,10 @@ function DeckCard({
         ? 0
         : 1;
 
+  // Front & transitioning cards render at their exact uncropped natural proportions;
+  // resting background cards align cleanly behind the active silhouette.
+  const box = isTop || isTransitionTarget ? ownBox : activeBox;
+
   const targetAnimate =
     phase === "out"
       ? { scale: 0.94, y: -10, rotate: dir * 6, opacity: 1 }
@@ -169,7 +216,7 @@ function DeckCard({
 
   return (
     <motion.div
-      className={cn("absolute inset-0", (!isTop || locked) && "pointer-events-none")}
+      className="pointer-events-none absolute inset-0 flex items-center justify-center"
       style={{ zIndex }}
       initial={false}
       animate={targetAnimate}
@@ -177,9 +224,14 @@ function DeckCard({
     >
       <motion.div
         className={cn(
-          "h-full w-full overflow-hidden rounded-[12px] border-[6px] border-white bg-white shadow-[0_14px_32px_-12px_rgba(48,14,19,0.24)]",
-          isTop && !locked && "cursor-grab touch-pan-y active:cursor-grabbing",
+          "overflow-hidden rounded-[12px] border-[6px] border-white bg-white shadow-[0_14px_32px_-12px_rgba(48,14,19,0.24)]",
+          isTop && !locked
+            ? "pointer-events-auto cursor-grab touch-pan-y active:cursor-grabbing"
+            : "pointer-events-none",
         )}
+        initial={false}
+        animate={{ width: box.width, height: box.height }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         style={{ x, rotate: dragRotate }}
         drag={isTop && !locked ? "x" : false}
         dragConstraints={{ left: -175, right: 175 }}
@@ -188,9 +240,11 @@ function DeckCard({
         onDragEnd={isTop && !locked ? onDragEnd : undefined}
       >
         <img
+          ref={imgRef}
           src={photo.src}
           alt={`${photo.title} — ${photo.place}`}
           draggable={false}
+          onLoad={(e) => reportRatio(e.currentTarget)}
           className="h-full w-full rounded-[7px] object-cover"
         />
       </motion.div>
@@ -199,19 +253,41 @@ function DeckCard({
 }
 
 /**
- * Interactive stacked photo-card deck where the active card cycles cleanly to the back
- * while the next card steps forward.
+ * Interactive stacked photo-card deck whose card proportions adapt to each image's
+ * natural aspect ratio (landscape, square, or portrait) without cropping.
  */
 export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }: PhotoDeckProps) {
   const [index, setIndex] = React.useState(0);
+  const [ratios, setRatios] = React.useState<Record<number, number>>({});
+  const [stageWidth, setStageWidth] = React.useState(400);
   const [transition, setTransition] = React.useState<TransitionState | null>(null);
+  const stageRef = React.useRef<HTMLDivElement>(null);
   const busyRef = React.useRef(false);
   const timersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  React.useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => {
+      if (el.clientWidth > 0) setStageWidth(el.clientWidth);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   React.useEffect(() => {
     return () => {
       timersRef.current.forEach(clearTimeout);
     };
+  }, []);
+
+  const handleMeasureRatio = React.useCallback((id: number, ratio: number) => {
+    setRatios((prev) => {
+      if (prev[id] && Math.abs(prev[id] - ratio) < 0.01) return prev;
+      return { ...prev, [id]: ratio };
+    });
   }, []);
 
   const schedule = React.useCallback((fn: () => void, ms: number) => {
@@ -271,6 +347,9 @@ export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }:
   };
 
   const current = photos[index];
+  const maxW = Math.min(410, Math.max(240, stageWidth - 16));
+  const maxH = 370;
+  const activeBox = fitCardBox(ratios[index] ?? 1.45, maxW, maxH);
 
   return (
     <div
@@ -280,7 +359,7 @@ export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }:
       aria-label={heading}
       onKeyDown={onKeyDown}
       className={cn(
-        "grid w-full grid-cols-1 items-center gap-8 rounded-[18px] border border-[#722F37]/15 bg-[#FFFDF9] p-6 shadow-[0_16px_40px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:px-12 md:py-8",
+        "grid w-full grid-cols-1 items-center gap-8 rounded-[18px] border border-[#722F37]/15 bg-[#FFFDF9] p-6 shadow-[0_16px_40px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-12 md:py-9",
         className,
       )}
     >
@@ -366,10 +445,14 @@ export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }:
         </div>
       </div>
 
-      {/* deck */}
-      <div className="relative mx-auto mt-4 aspect-[4/5] w-full max-w-[300px] select-none sm:max-w-[325px] md:mt-5">
+      {/* flexible deck stage */}
+      <div
+        ref={stageRef}
+        className="relative mx-auto mt-3 h-[300px] w-full max-w-[430px] select-none sm:h-[385px] md:mt-4"
+      >
         {photos.map((photo, id) => {
           const depth = (id - index + photos.length) % photos.length;
+          const ownBox = fitCardBox(ratios[id] ?? 1.45, maxW, maxH);
           return (
             <DeckCard
               key={id}
@@ -377,8 +460,11 @@ export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }:
               id={id}
               depth={depth}
               total={photos.length}
+              ownBox={ownBox}
+              activeBox={activeBox}
               transition={transition}
               locked={transition !== null}
+              onMeasureRatio={handleMeasureRatio}
               onTriggerNext={next}
               onTriggerPrev={prev}
             />
