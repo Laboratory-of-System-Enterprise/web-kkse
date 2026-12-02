@@ -50,13 +50,13 @@ function QuoteWatermark() {
 
 export default function AboutSection() {
   return (
-    <section className="min-h-[100dvh] flex flex-col justify-start pt-14 sm:pt-16 lg:pt-[8.5vh] pb-10 bg-[#FAF5EA] relative overflow-hidden">
+    <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
       <LseSectionWatermark tone="light" variant="tr-bl" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         {/* Compact Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-5 sm:mb-6">
+        <div className="text-center max-w-3xl mx-auto -mt-5 sm:-mt-8 mb-8 sm:mb-10">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             Profil Laboratorium &amp; Filosofi
           </p>

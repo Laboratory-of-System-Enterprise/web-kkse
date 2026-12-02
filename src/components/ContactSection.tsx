@@ -83,13 +83,13 @@ export default function ContactSection() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-start overflow-hidden bg-[#FAF5EA] pt-14 sm:pt-16 lg:pt-[7.5vh] pb-10"
+      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-8 sm:py-10"
     >
       <LseSectionWatermark tone="light" variant="tl-br" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Compact Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 -mt-3 sm:-mt-5 mb-6 sm:mb-8">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/65">
               Kemitraan &amp; Kontak

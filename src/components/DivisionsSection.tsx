@@ -45,7 +45,7 @@ const DIVISION_PHOTOS: DeckPhoto[] = [
 
 export default function DivisionsSection() {
   return (
-    <section className="relative flex min-h-[100dvh] flex-col justify-start overflow-hidden bg-[#FAF5EA] pt-14 sm:pt-16 lg:pt-[7.5vh] pb-8">
+    <section className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-[#FAF5EA] py-6 sm:py-8">
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06]"
         aria-hidden="true"
@@ -53,7 +53,7 @@ export default function DivisionsSection() {
       <LseSectionWatermark tone="light" variant="tl-br" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-5 text-center sm:mb-6">
+        <div className="-mt-5 sm:-mt-7 mb-7 sm:mb-9 text-center">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             Struktur &amp; Kepengurusan
           </p>

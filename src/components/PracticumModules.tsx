@@ -74,13 +74,13 @@ export default function PracticumModules() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-start overflow-hidden bg-[#EFDFBB] pt-14 sm:pt-16 lg:pt-[7vh] pb-8"
+      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-5 sm:py-6"
     >
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Section Header + Compact Intro */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 mb-4 sm:mb-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 -mt-3 sm:-mt-5 mb-6 sm:mb-8">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/65">
               Praktikum Laboratorium
