@@ -11,7 +11,7 @@ const lseActivities: PictureRailItem[] = [
   {
     id: "asistensi-praktikum",
     title: "Asistensi Praktikum ERP & MPB",
-    artist: "Divisi Praktikum LSE · Sistem Informasi Unand",
+    artist: "Divisi Litbang LSE · Praktikum ERP & MPB",
     year: "Semester Aktif",
     image:
       "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
@@ -28,7 +28,7 @@ const lseActivities: PictureRailItem[] = [
   {
     id: "upgrading-internal",
     title: "Upgrading Internal Korps Asisten",
-    artist: "Pengurus Harian LSE · Internal Lab",
+    artist: "Koordinator Asisten · Pengurus Inti LSE",
     year: "Pembinaan SDM",
     image:
       "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
@@ -45,7 +45,7 @@ const lseActivities: PictureRailItem[] = [
   {
     id: "workshop-kajian",
     title: "Workshop & Kajian Sistem Enterprise",
-    artist: "Divisi Riset & Edukasi",
+    artist: "Divisi Litbang & Pengpel LSE",
     year: "Edukasi Terbuka",
     image:
       "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
@@ -62,7 +62,7 @@ const lseActivities: PictureRailItem[] = [
   {
     id: "studi-banding",
     title: "Studi Banding & Kunjungan Lab",
-    artist: "Divisi Hubungan Eksternal",
+    artist: "Divisi Pengpel & RTK LSE",
     year: "Relasi Akademik",
     image:
       "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
