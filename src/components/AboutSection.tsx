@@ -50,26 +50,27 @@ function QuoteWatermark() {
 
 export default function AboutSection() {
   return (
-    <section className="min-h-[100dvh] flex flex-col justify-start pt-10 pb-8 sm:pt-12 sm:pb-10 bg-[#FAF5EA] relative overflow-hidden">
+    <section className="min-h-[100dvh] flex flex-col pt-8 sm:pt-11 pb-6 sm:pb-8 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
       <LseLogoShadow className="absolute -right-20 -top-16 w-[300px] sm:w-[420px] -rotate-[12deg] text-[#D8C398]/25" />
       <LseLogoShadow className="absolute -left-24 -bottom-20 w-[240px] sm:w-[340px] rotate-[16deg] text-[#D8C398]/20" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+      <div className="flex-1 flex flex-col max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         {/* Compact Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-6">
+        <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-6">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             Profil Laboratorium &amp; Filosofi
           </p>
-          <h2 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-black text-[#722F37] tracking-tight mb-2 leading-tight text-balance">
+          <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-black text-[#722F37] tracking-tight mb-2.5 leading-tight text-balance">
             Pusat Keunggulan Rekayasa Sistem Enterprise
           </h2>
-          <p className="text-xs sm:text-[13.5px] text-[#722F37]/75 leading-relaxed text-pretty">
+          <p className="text-xs sm:text-[13.5px] text-[#722F37]/75 leading-relaxed text-pretty max-w-2xl mx-auto">
             Laboratory of System Enterprise (LSE) merupakan laboratorium riset dan pengajaran di Jurusan Sistem Informasi, FTI Universitas Andalas yang berfokus pada bidang Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.
           </p>
         </div>
 
         {/* Sketch Underline Tabs + Stadium Capsule Quote Panel */}
+        <div className="my-auto w-full">
         <Tabs defaultValue="visi" seed={2026} roughness={1.15} bowing={1.8}>
           <div className="flex justify-center mb-3.5">
             <TabList aria-label="Visi dan Misi Laboratorium" className="justify-center">
@@ -118,6 +119,7 @@ export default function AboutSection() {
             </TabPanel>
           </div>
         </Tabs>
+        </div>
       </div>
     </section>
   );

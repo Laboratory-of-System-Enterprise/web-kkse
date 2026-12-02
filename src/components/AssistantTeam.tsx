@@ -233,14 +233,14 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-start bg-[#EFDFBB] pt-10 pb-5 sm:pt-12 sm:pb-6"
+      className="relative min-h-[100dvh] flex flex-col bg-[#EFDFBB] pt-8 sm:pt-11 pb-4 sm:pb-5"
     >
       {/* Header & Tabs */}
       <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           Corps Asisten Laboratorium
         </p>
-        <h2 className="mb-1 text-2xl font-black tracking-tight text-[#722F37] sm:text-3xl">
+        <h2 className="mb-1.5 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.6rem]">
           Tanda Pengenal &amp; Tim Asisten
         </h2>
         <p className="mx-auto max-w-2xl text-xs leading-snug text-[#722F37]/80">
@@ -269,7 +269,7 @@ export default function AssistantTeam() {
       </div>
 
       {/* Full-Width Interactive Team Lanyard Rail */}
-      <div className="mt-1 w-full">
+      <div className="my-auto w-full">
         <TeamLanyardRail
           key={activeTab}
           items={currentMembers}

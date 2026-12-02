@@ -44,27 +44,29 @@ const DIVISION_PHOTOS: DeckPhoto[] = [
 
 export default function DivisionsSection() {
   return (
-    <section className="relative flex min-h-[100dvh] flex-col justify-start overflow-hidden bg-[#FAF5EA] pt-10 pb-8 sm:pt-12 sm:pb-10">
+    <section className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-[#FAF5EA] pt-8 sm:pt-11 pb-6 sm:pb-8">
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06]"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-5 text-center sm:mb-6">
+      <div className="relative z-10 mx-auto flex flex-1 w-full max-w-5xl flex-col px-4 sm:px-6 lg:px-8">
+        <div className="mb-4 text-center sm:mb-5">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             Struktur &amp; Kepengurusan
           </p>
-          <h2 className="text-2xl font-black tracking-tight text-[#722F37] sm:text-3xl lg:text-[2.1rem]">
+          <h2 className="text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.5rem]">
             Divisi &amp; Peran Laboratory of System Enterprise
           </h2>
         </div>
 
-        <PhotoDeck
-          photos={DIVISION_PHOTOS}
-          heading=""
-          ariaLabel="Divisi & Peran Laboratory of System Enterprise"
-        />
+        <div className="my-auto w-full">
+          <PhotoDeck
+            photos={DIVISION_PHOTOS}
+            heading=""
+            ariaLabel="Divisi & Peran Laboratory of System Enterprise"
+          />
+        </div>
       </div>
     </section>
   );
