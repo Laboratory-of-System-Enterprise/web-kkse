@@ -12,6 +12,7 @@ import {
   Presentation,
   Users,
 } from "lucide-react";
+import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 
 const partnershipOpportunities = [
   {
@@ -82,9 +83,11 @@ export default function ContactSection() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#FAF5EA] py-8 sm:py-10"
+      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-8 sm:py-10"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 w-full">
+      <LseSectionWatermark tone="light" variant="tl-br" />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Compact Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
           <div>

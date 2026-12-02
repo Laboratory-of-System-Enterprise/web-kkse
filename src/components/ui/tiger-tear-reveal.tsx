@@ -401,6 +401,24 @@ export default function TigerTearReveal({
   const sheet = (
     <>
       <rect x={-FAR} y={-FAR} width={FAR * 2 + VIEW_W} height={FAR * 2} fill={paper} />
+      <g filter={`url(#${id}-lse-tint)`} aria-hidden="true">
+        <image
+          href="/images/lse-logo.png"
+          x={820}
+          y={-20}
+          width={310}
+          height={310}
+          transform="rotate(-12 975 135)"
+        />
+        <image
+          href="/images/lse-logo.png"
+          x={-110}
+          y={280}
+          width={270}
+          height={270}
+          transform="rotate(16 25 415)"
+        />
+      </g>
       {tagline ? (
         <text
           x={CX}
@@ -478,6 +496,12 @@ export default function TigerTearReveal({
             </linearGradient>
             <filter id={id + "-soft"} x="-20%" y="-50%" width="140%" height="200%">
               <feGaussianBlur stdDeviation="10" />
+            </filter>
+            <filter id={id + "-lse-tint"} x="0%" y="0%" width="100%" height="100%">
+              <feColorMatrix
+                type="matrix"
+                values="0 0 0 0 0.447  0 0 0 0 0.184  0 0 0 0 0.216  0 0 0 0.075 0"
+              />
             </filter>
           </defs>
 

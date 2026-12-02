@@ -3,6 +3,7 @@
 import * as React from "react";
 import TeamLanyardRail, { LanyardMember } from "@/components/ui/team-lanyard-rail";
 import { SlideTabs } from "@/components/ui/slide-tabs";
+import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 import { Users, Award } from "lucide-react";
 
 const PORTRAITS = [
@@ -233,10 +234,12 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-4 sm:py-5"
+      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-4 sm:py-5"
     >
+      <LseSectionWatermark tone="warm" variant="tr-bl" />
+
       {/* Header & Tabs */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 text-center">
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           Corps Asisten Laboratorium
         </p>
@@ -269,9 +272,10 @@ export default function AssistantTeam() {
       </div>
 
       {/* Full-Width Interactive Team Lanyard Rail */}
-      <div className="mt-2 w-full">
+      <div className="relative z-10 mt-2 w-full">
         <TeamLanyardRail
           key={activeTab}
+          className="!bg-transparent"
           items={currentMembers}
           autoplay={false}
           labels={{

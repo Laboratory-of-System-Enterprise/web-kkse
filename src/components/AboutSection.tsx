@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/sketch-tabs";
-import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
+import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 
 const VISION_QUOTE =
   "Menjadi pusat riset dan pengembangan talenta sistem enterprise yang bereputasi unggul dalam penguasaan Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis secara terintegrasi pada tahun 2030.";
@@ -52,8 +52,7 @@ export default function AboutSection() {
   return (
     <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
-      <LseLogoShadow className="absolute -right-20 -top-16 w-[300px] sm:w-[420px] -rotate-[12deg] text-[#D8C398]/25" />
-      <LseLogoShadow className="absolute -left-24 -bottom-20 w-[240px] sm:w-[340px] rotate-[16deg] text-[#D8C398]/20" />
+      <LseSectionWatermark tone="light" variant="tr-bl" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         {/* Compact Section Header */}

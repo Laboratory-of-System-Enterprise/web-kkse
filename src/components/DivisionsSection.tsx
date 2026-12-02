@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { PhotoDeck, type DeckPhoto } from "@/components/ui/photo-deck";
+import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 
 const DIVISION_PHOTOS: DeckPhoto[] = [
   {
@@ -49,6 +50,7 @@ export default function DivisionsSection() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06]"
         aria-hidden="true"
       />
+      <LseSectionWatermark tone="light" variant="tl-br" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="mb-5 text-center sm:mb-6">

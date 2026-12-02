@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Database, Workflow, CheckCircle2, Terminal, BookOpen } from "lucide-react";
+import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 
 interface PracticumCourse {
   id: string;
@@ -73,9 +74,11 @@ export default function PracticumModules() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-5 sm:py-6"
+      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-5 sm:py-6"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 w-full">
+      <LseSectionWatermark tone="warm" variant="tr-bl" />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Section Header + Compact Intro */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 mb-4 sm:mb-5">
           <div>

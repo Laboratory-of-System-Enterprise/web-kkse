@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ArrowUp, Mail, Github, Instagram, Linkedin } from "lucide-react";
+import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -12,6 +13,8 @@ export default function Footer() {
     <footer
       className="relative z-10 flex flex-col overflow-hidden bg-[#722F37] pt-24 text-[#FAF5EA] sm:pt-24 md:pt-20"
     >
+      <LseSectionWatermark tone="wine" variant="tr-bl" />
+
       {/* Top Grid Content */}
       <div className="relative z-10 w-full px-6 lg:px-12">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-6">

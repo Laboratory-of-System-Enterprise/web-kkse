@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
+import { LseLogoShadow, LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 
 export type PictureFrameStyle = "wine" | "walnut" | "cream" | "black" | "oak" | "white";
 
@@ -765,6 +765,7 @@ export function PictureRailGallery({
       className={`relative isolate w-full overflow-hidden [contain:layout_style_paint] bg-background text-foreground ${className ?? ""}`}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(72% 58% at 50% 44%, color-mix(in oklab, var(--color-foreground) 4%, transparent), transparent 78%)" }} />
+      <LseSectionWatermark tone="warm" variant="tl-br" className="-z-10" />
       {(eyebrow || heading) && (
         <header className="relative z-10 flex flex-col items-center gap-1 px-6 pt-0 text-center">
           {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">{eyebrow}</p>}
