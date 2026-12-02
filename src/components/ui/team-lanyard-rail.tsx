@@ -1155,35 +1155,21 @@ export function TeamLanyardRail({
         </div>
       </div>
 
-      {((size.carousel && count > 1) || (flipped !== null && Boolean(items[flipped]))) && (
+      {size.carousel && count > 1 && (
         <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4 pb-2" aria-label={labels.show}>
-          {size.carousel && count > 1 && (
-            <>
-              <span className="min-w-[4.5rem] text-center font-mono text-xs font-semibold tabular-nums text-foreground/80">
-                {String((centerIndex ?? 0) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-              </span>
-              <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
-                {items.map((item, i) => (
-                  <span
-                    key={item.id}
-                    className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
-                      centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25"
-                    }`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-          {flipped !== null && items[flipped] && (
-            <button
-              type="button"
-              onClick={() => openDetail(flipped)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#722F37]/25 bg-[#FAF5EA] px-3 py-1 text-[11px] font-semibold text-[#722F37] shadow-xs transition-colors hover:bg-[#722F37] hover:text-[#FAF5EA]"
-            >
-              <span>Lihat Detail Profil · {items[flipped].name.split(" ")[0]}</span>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11 11 5M6.2 5H11v4.8" /></svg>
-            </button>
-          )}
+          <span className="min-w-[4.5rem] text-center font-mono text-xs font-semibold tabular-nums text-foreground/80">
+            {String((centerIndex ?? 0) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+          </span>
+          <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
+            {items.map((item, i) => (
+              <span
+                key={item.id}
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
+                  centerIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25"
+                }`}
+              />
+            ))}
+          </div>
         </div>
       )}
 
