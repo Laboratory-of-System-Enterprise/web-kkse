@@ -95,29 +95,8 @@ export default function ContactSection() {
                 Hubungi Kami
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[#EFDFBB]/80">
-                Pilih topik atau langsung tulis rencana kolaborasi Anda di formulir.
+                Silakan hubungi sekretariat atau sampaikan rencana kolaborasi Anda melalui formulir.
               </p>
-
-              {/* Quick Topic Pills */}
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {QUICK_TOPICS.map((topic) => {
-                  const selected = formData.subject === topic;
-                  return (
-                    <button
-                      key={topic}
-                      type="button"
-                      onClick={() => setFormData((prev) => ({ ...prev, subject: topic }))}
-                      className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
-                        selected
-                          ? "border-[#EFDFBB] bg-[#EFDFBB] text-[#722F37]"
-                          : "border-[#EFDFBB]/25 bg-[#FAF5EA]/10 text-[#FAF5EA]/90 hover:border-[#EFDFBB]/60 hover:bg-[#FAF5EA]/20"
-                      }`}
-                    >
-                      {topic}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {/* Minimal Contact Lines */}
@@ -194,6 +173,25 @@ export default function ContactSection() {
                 <label className="mb-1 block text-[11px] font-semibold text-[#722F37]/85">
                   Subjek *
                 </label>
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                  {QUICK_TOPICS.map((topic) => {
+                    const selected = formData.subject === topic;
+                    return (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => setFormData((prev) => ({ ...prev, subject: topic }))}
+                        className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                          selected
+                            ? "border-[#722F37] bg-[#722F37] text-[#FAF5EA]"
+                            : "border-[#722F37]/18 bg-[#FAF5EA]/70 text-[#722F37]/80 hover:border-[#722F37]/45 hover:bg-[#EFDFBB]/50 hover:text-[#722F37]"
+                        }`}
+                      >
+                        {topic}
+                      </button>
+                    );
+                  })}
+                </div>
                 <input
                   type="text"
                   required
