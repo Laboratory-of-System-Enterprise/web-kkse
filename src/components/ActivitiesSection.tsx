@@ -110,7 +110,7 @@ export default function ActivitiesSection() {
         close: "Tutup",
         open: "Klik bingkai untuk melihat",
       }}
-      className="min-h-[100dvh] flex flex-col justify-center py-6 sm:py-8"
+      className="min-h-[100dvh] flex flex-col justify-start pt-14 sm:pt-16 lg:pt-[8vh] pb-8"
     />
   );
 }

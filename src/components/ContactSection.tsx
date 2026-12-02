@@ -83,7 +83,7 @@ export default function ContactSection() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-8 sm:py-10"
+      className="relative min-h-[100dvh] flex flex-col justify-start overflow-hidden bg-[#FAF5EA] pt-14 sm:pt-16 lg:pt-[7.5vh] pb-10"
     >
       <LseSectionWatermark tone="light" variant="tl-br" />
 
@@ -94,7 +94,7 @@ export default function ContactSection() {
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/65">
               Kemitraan &amp; Kontak
             </span>
-            <h2 className="mt-1 text-3xl sm:text-4xl lg:text-[2.55rem] font-extrabold tracking-tight text-[#722F37]">
+            <h2 className="mt-1 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-[#722F37]">
               Jalin Kemitraan Bersama LSE
             </h2>
           </div>

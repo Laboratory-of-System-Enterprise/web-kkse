@@ -65,7 +65,7 @@ const MARGIN = 0.05;
 const EDGE = 36;
 const RAIL_MIN_UNIT = 90;
 const RAIL_MAX_UNIT = 150;
-const CAROUSEL_MAX_UNIT = 188;
+const CAROUSEL_MAX_UNIT = 216;
 const LIFT_SCALE = 0.06;
 /**
  * Native 1x GPU-composited sizing avoids 4x texture bloat and CSS zoom/scale re-rasterization churn
@@ -132,7 +132,7 @@ function layoutFor(shapes: Shape[], drops: number[], width: number, mode: "auto"
   const maxW = shapes.reduce((m, s) => Math.max(m, s.w), 0);
   const fit = n ? (width - 2 * EDGE) / (sumW + Math.max(0, n - 1) * GAP + 2 * BREATH + maxW * (LIFT_GROW - 1)) : RAIL_MAX_UNIT;
   const carousel = mode === "carousel" ? true : mode === "rail" ? false : fit < RAIL_MIN_UNIT;
-  const unit = carousel ? clamp(width * 0.18, 96, CAROUSEL_MAX_UNIT) : Math.min(RAIL_MAX_UNIT, fit);
+  const unit = carousel ? clamp(width * 0.19, 100, CAROUSEL_MAX_UNIT) : Math.min(RAIL_MAX_UNIT, fit);
   const railTop = 6;
   const railT = Math.round(clamp(unit * 0.11, 9, 16));
   const pivotY = railTop + railT + Math.round(unit * 0.045) + 2;
@@ -769,7 +769,7 @@ export function PictureRailGallery({
       {(eyebrow || heading) && (
         <header className="relative z-10 flex flex-col items-center gap-1 px-6 pt-0 text-center">
           {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">{eyebrow}</p>}
-          {heading && <h2 className="text-balance text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.6rem]">{heading}</h2>}
+          {heading && <h2 className="text-balance text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">{heading}</h2>}
         </header>
       )}
 

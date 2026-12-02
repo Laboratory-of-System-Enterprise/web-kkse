@@ -74,7 +74,7 @@ export default function PracticumModules() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-5 sm:py-6"
+      className="relative min-h-[100dvh] flex flex-col justify-start overflow-hidden bg-[#EFDFBB] pt-14 sm:pt-16 lg:pt-[7vh] pb-8"
     >
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 
@@ -85,7 +85,7 @@ export default function PracticumModules() {
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/65">
               Praktikum Laboratorium
             </span>
-            <h2 className="mt-0.5 text-3xl sm:text-4xl lg:text-[2.5rem] font-extrabold tracking-tight text-[#722F37]">
+            <h2 className="mt-0.5 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-[#722F37]">
               Praktikum yang Diampu
             </h2>
           </div>

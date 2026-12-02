@@ -50,7 +50,7 @@ function QuoteWatermark() {
 
 export default function AboutSection() {
   return (
-    <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
+    <section className="min-h-[100dvh] flex flex-col justify-start pt-14 sm:pt-16 lg:pt-[8.5vh] pb-10 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
       <LseSectionWatermark tone="light" variant="tr-bl" />
 
@@ -60,7 +60,7 @@ export default function AboutSection() {
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             Profil Laboratorium &amp; Filosofi
           </p>
-          <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-black text-[#722F37] tracking-tight mb-2.5 leading-tight text-balance">
+          <h2 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-black text-[#722F37] tracking-tight mb-2.5 leading-tight text-balance">
             Pusat Keunggulan Rekayasa Sistem Enterprise
           </h2>
           <p className="text-xs sm:text-[13.5px] text-[#722F37]/75 leading-relaxed text-pretty max-w-2xl mx-auto">

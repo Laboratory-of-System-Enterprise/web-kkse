@@ -234,7 +234,7 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-4 sm:py-5"
+      className="relative min-h-[100dvh] flex flex-col justify-start overflow-hidden bg-[#EFDFBB] pt-12 sm:pt-14 lg:pt-[6.5vh] pb-6"
     >
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 
@@ -243,7 +243,7 @@ export default function AssistantTeam() {
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           Corps Asisten Laboratorium
         </p>
-        <h2 className="mb-1.5 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.6rem]">
+        <h2 className="mb-1.5 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
           Tanda Pengenal &amp; Tim Asisten
         </h2>
         <p className="mx-auto max-w-2xl text-xs leading-snug text-[#722F37]/80">
