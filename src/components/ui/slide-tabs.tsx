@@ -26,38 +26,22 @@ interface TabItemProps {
   children: React.ReactNode;
   active: boolean;
   onSelect: () => void;
-  onHover: (el: HTMLLIElement) => void;
 }
 
 const Tab = React.forwardRef<HTMLLIElement, TabItemProps>(function Tab(
-  { children, active, onSelect, onHover },
+  { children, active, onSelect },
   ref,
 ) {
-  const localRef = React.useRef<HTMLLIElement | null>(null);
-
-  const setRefs = React.useCallback(
-    (node: HTMLLIElement | null) => {
-      localRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref],
-  );
-
   return (
-    <li
-      ref={setRefs}
-      onMouseEnter={() => {
-        if (localRef.current) onHover(localRef.current);
-      }}
-      className="relative z-10 block"
-    >
+    <li ref={ref} className="relative z-10 block">
       <button
         type="button"
         onClick={onSelect}
         aria-pressed={active}
         className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
-          active ? "text-[#FAF5EA]" : "text-[#722F37]/80"
+          active
+            ? "text-[#FAF5EA]"
+            : "text-[#722F37]/75 hover:bg-[#722F37]/[0.07] hover:text-[#722F37]"
         }`}
       >
         {children}
@@ -79,7 +63,7 @@ function Cursor({ position }: { position: CursorPosition }) {
 
 /**
  * Interactive sliding-pill tab strip matching LSE Cream & Deep Wine styling,
- * where a spring-animated pill glides under the hovered or selected tab.
+ * where the spring-animated pill glides strictly when a tab is clicked.
  */
 export function SlideTabs<T extends string>({
   tabs,
@@ -92,16 +76,16 @@ export function SlideTabs<T extends string>({
     width: 0,
     opacity: 0,
   });
-  const [hovered, setHovered] = React.useState<number | null>(null);
+  const listRef = React.useRef<HTMLUListElement>(null);
   const tabsRef = React.useRef<(HTMLLIElement | null)[]>([]);
 
   const selectedIndex = Math.max(
     0,
     tabs.findIndex((t) => t.value === value),
   );
-  const highlighted = hovered ?? selectedIndex;
 
-  const moveToElement = React.useCallback((el: HTMLLIElement | null | undefined) => {
+  const moveToSelected = React.useCallback(() => {
+    const el = tabsRef.current[selectedIndex];
     if (!el) return;
     const { width } = el.getBoundingClientRect();
     setPosition({
@@ -109,18 +93,20 @@ export function SlideTabs<T extends string>({
       width,
       opacity: 1,
     });
-  }, []);
+  }, [selectedIndex]);
 
   React.useEffect(() => {
-    moveToElement(tabsRef.current[selectedIndex]);
-  }, [selectedIndex, tabs.length, moveToElement]);
+    moveToSelected();
+    const list = listRef.current;
+    if (!list) return;
+    const ro = new ResizeObserver(moveToSelected);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [moveToSelected, tabs.length]);
 
   return (
     <ul
-      onMouseLeave={() => {
-        setHovered(null);
-        moveToElement(tabsRef.current[selectedIndex]);
-      }}
+      ref={listRef}
       className={`relative mx-auto flex w-fit items-center rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/90 p-1 shadow-xs ${
         className ?? ""
       }`}
@@ -131,11 +117,7 @@ export function SlideTabs<T extends string>({
           ref={(el) => {
             tabsRef.current[i] = el;
           }}
-          active={highlighted === i}
-          onHover={(el) => {
-            setHovered(i);
-            moveToElement(el);
-          }}
+          active={selectedIndex === i}
           onSelect={() => onValueChange(tab.value)}
         >
           {tab.icon}
