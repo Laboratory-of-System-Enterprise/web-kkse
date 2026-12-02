@@ -5,12 +5,12 @@ import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/sketch-tabs";
 import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 
 const VISION_QUOTE =
-  "Menjadi pusat riset dan inkubasi talenta arsitektur sistem enterprise yang bereputasi internasional, unggul dalam integrasi rantai proses bisnis digital, tata kelola teknologi enterprise, dan kecerdasan analitik proses transaksional skala besar pada tahun 2030.";
+  "Menjadi pusat riset dan pengembangan talenta sistem enterprise yang bereputasi unggul dalam penguasaan Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis secara terintegrasi pada tahun 2030.";
 
 const MISSION_ITEMS = [
   {
     code: "01",
-    text: "Menyelenggarakan asistensi praktikum komprehensif berstandar industri dengan teknologi ERP, TOGAF, dan Process Mining.",
+    text: "Menyelenggarakan asistensi praktikum komprehensif berstandar industri pada bidang Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.",
   },
   {
     code: "02",
@@ -18,7 +18,7 @@ const MISSION_ITEMS = [
   },
   {
     code: "03",
-    text: "Mencetak asisten laboratorium dan lulusan yang memiliki sertifikasi profesional di bidang Enterprise Architecture dan ERP.",
+    text: "Mencetak asisten laboratorium dan lulusan yang kompeten dalam implementasi sistem ERP serta pemodelan dan rekayasa proses bisnis.",
   },
 ] as const;
 
@@ -65,7 +65,7 @@ export default function AboutSection() {
             Pusat Keunggulan Rekayasa Sistem Enterprise
           </h2>
           <p className="text-xs sm:text-[13.5px] text-[#722F37]/75 leading-relaxed text-pretty">
-            Laboratory of System Enterprise (LSE) merupakan laboratorium riset dan pengajaran di Jurusan Sistem Informasi, FTI Universitas Andalas pada bidang Arsitektur Enterprise, ERP Tingkat Lanjut, dan Mining Proses Bisnis.
+            Laboratory of System Enterprise (LSE) merupakan laboratorium riset dan pengajaran di Jurusan Sistem Informasi, FTI Universitas Andalas yang berfokus pada bidang Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.
           </p>
         </div>
 

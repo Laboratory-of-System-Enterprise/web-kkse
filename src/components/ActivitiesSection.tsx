@@ -54,8 +54,8 @@ const lseActivities: PictureRailItem[] = [
     mat: true,
     drop: -0.01,
     details: [
-      "Pelatihan tematik, seminar praktis, dan diskusi keilmuan mengenai arsitektur sistem informasi dan proses bisnis bagi mahasiswa.",
-      "Enterprise Architecture · Integrasi ERP",
+      "Pelatihan tematik, seminar praktis, dan diskusi keilmuan mengenai implementasi ERP serta pemodelan dan optimasi proses bisnis bagi mahasiswa.",
+      "Integrasi ERP · Manajemen Proses Bisnis",
       "Sistem Informasi · Universitas Andalas",
     ],
   },

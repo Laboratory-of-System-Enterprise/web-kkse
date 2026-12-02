@@ -28,7 +28,7 @@ const practicumCourses: PracticumCourse[] = [
     description:
       "Praktikum yang membekali mahasiswa Sistem Informasi dengan pemahaman praktis mengenai cara kerja, konfigurasi, dan integrasi modul-modul inti ERP dalam menyatukan aliran data bisnis perusahaan secara real-time.",
     topics: [
-      "Pengenalan Arsitektur Sistem ERP & Konfigurasi Master Data",
+      "Pengenalan Konsep Sistem ERP & Konfigurasi Master Data",
       "Siklus Procure-to-Pay (Purchasing, Penerimaan Barang & Invoicing Vendor)",
       "Manajemen Inventori, Multi-Gudang & Pergerakan Stok",
       "Siklus Order-to-Cash (Sales Order, CRM, Delivery & Penagihan)",

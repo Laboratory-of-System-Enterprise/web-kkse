@@ -4,8 +4,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://lse.unand.ac.id"),
   title: "Laboratory of System Enterprise (LSE) | Jurusan Sistem Informasi",
-  description: "Website profil resmi Laboratory of System Enterprise (LSE). Pusat riset arsitektur enterprise korporasi, implementasi ERP (SAP S/4HANA & Odoo), dan inovasi proses bisnis BPMN.",
-  keywords: ["Laboratory of System Enterprise", "LSE", "Sistem Enterprise", "ERP", "SAP S/4HANA", "Odoo", "BPMN", "TOGAF", "Sistem Informasi"],
+  description: "Website profil resmi Laboratory of System Enterprise (LSE). Pusat pembelajaran dan riset sistem enterprise pada bidang Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis (MPB).",
+  keywords: ["Laboratory of System Enterprise", "LSE", "Sistem Enterprise", "ERP", "SAP S/4HANA", "Odoo", "Manajemen Proses Bisnis", "BPMN", "Sistem Informasi"],
   icons: {
     icon: "/images/lse-logo.png",
     shortcut: "/images/lse-logo.png",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Laboratory of System Enterprise (LSE)",
-    description: "Pusat keunggulan riset arsitektur enterprise & otomasi sistem terintegrasi.",
+    description: "Pusat pembelajaran & riset Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.",
     images: ["/images/lse-logo.png"],
   }
 };

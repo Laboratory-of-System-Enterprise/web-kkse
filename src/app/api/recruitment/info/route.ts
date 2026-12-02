@@ -8,10 +8,9 @@ export async function GET() {
     minGpa: 3.25,
     eligibleSemesters: [3, 5],
     tracks: [
-      "Enterprise Architecture & TOGAF",
-      "ERP Implementation (Odoo/SAP)",
-      "BPMN & Process Mining (Celonis)",
-      "Enterprise Analytics & BigQuery",
+      "Enterprise Resource Planning (Odoo & SAP)",
+      "Manajemen Proses Bisnis & BPMN 2.0",
+      "Process Mining & Simulasi Alur Kerja",
     ],
     timeline: [
       { step: 1, title: "Pendaftaran Online & Berkas", date: "Periode Berjalan" },

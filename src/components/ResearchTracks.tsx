@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Layers, Workflow, BarChart3, Database, CheckCircle2, BookOpen } from "lucide-react";
+import { Workflow, Database, CheckCircle2, BookOpen } from "lucide-react";
 
 interface Track {
   id: string;
@@ -16,85 +16,49 @@ interface Track {
 
 const tracks: Track[] = [
   {
-    id: "ea",
-    name: "Enterprise Architecture & Governance",
-    subtitle: "TOGAF 10 ADM, COBIT 2019 & ArchiMate",
-    icon: Layers,
-    description: "Fokus pada cetak biru (blueprinting) arsitektur sistem holistik melintasi empat lapisan: Bisnis, Data, Aplikasi, dan Teknologi, guna memastikan keselarasan strategi TI dengan visi bisnis enterprise.",
-    deliverables: [
-      "Target Architecture Blueprint (ArchiMate 3.1)",
-      "Matrix Capability & Gap Analysis",
-      "Roadmap Transformasi Digital Multi-Year",
-      "Kerangka Tata Kelola COBIT 2019 & Manajemen Risiko",
-    ],
-    techStack: ["TOGAF 10 ADM", "Archi", "Visual Paradigm", "COBIT 2019", "Sparx EA"],
-    researchTopics: [
-      "Agile Architecture Governance di Era Cloud-Native",
-      "Pemodelan Arsitektur Mikroservis Enterprise",
-      "Evaluasi Maturity Level Arsitektur TI Sektor Publik",
-    ],
-  },
-  {
     id: "erp",
-    name: "ERP & Supply Chain Engineering",
-    subtitle: "SAP S/4HANA & Odoo Customization",
+    name: "Enterprise Resource Planning (ERP)",
+    subtitle: "SAP S/4HANA, Odoo & Integrasi Sistem",
     icon: Database,
-    description: "Eksplorasi konfigurasi modul inti ERP (Order-to-Cash, Procure-to-Pay, Inventory Valuation, Accounting) serta kustomisasi logika bisnis terdistribusi dengan framework modern.",
+    description:
+      "Pendalaman konsep, konfigurasi, serta integrasi modul inti ERP (Procure-to-Pay, Order-to-Cash, Inventory & Multi-Warehouse, Manufacturing, dan Accounting) untuk menyatukan aliran data operasional perusahaan secara real-time.",
     deliverables: [
-      "Custom Enterprise Modules (Python & Odoo)",
-      "Integrasi API & Data Migration Pipeline",
-      "Simulasi Multi-Warehouse Distribution Logic",
-      "Automated Journal Entry & General Ledger Reconciliation",
+      "Konfigurasi Alur Bisnis End-to-End (Odoo & SAP)",
+      "Integrasi Modul Pembelian, Penjualan, Gudang & Akuntansi",
+      "Simulasi Multi-Warehouse Distribution & MRP",
+      "Kustomisasi Modul Enterprise (Python & Odoo Framework)",
     ],
-    techStack: ["Odoo Enterprise", "SAP S/4HANA", "Python", "PostgreSQL", "Docker"],
+    techStack: ["Odoo ERP", "SAP S/4HANA", "Python", "PostgreSQL", "Docker"],
     researchTopics: [
-      "Otomasi Rekonsiliasi Rantai Pasok Berbasis Event-Driven",
-      "Arsitektur ERP Terdistribusi untuk UMKM Skala Menengah",
-      "Efisiensi Biaya Implementasi ERP Open-Source vs Proprietary",
+      "Optimalisasi Integrasi Modul Inventori dan Akuntansi pada Sistem ERP",
+      "Implementasi & Kustomisasi ERP Open-Source untuk Skala UMKM",
+      "Evaluasi Efisiensi Operasional Pasca-Implementasi ERP",
     ],
   },
   {
-    id: "bpmn",
-    name: "BPM & Process Mining",
-    subtitle: "BPMN 2.0, Camunda & Celonis Analytics",
+    id: "mpb",
+    name: "Manajemen Proses Bisnis (MPB)",
+    subtitle: "BPMN 2.0, Analisis As-Is/To-Be & Process Mining",
     icon: Workflow,
-    description: "Dekonstruksi proses bisnis operasional menggunakan notasi BPMN 2.0 dan analisis log transaksional nyata untuk mendeteksi bottleneck, deviasi proses, serta peluang otomatisasi cerdas (RPA).",
+    description:
+      "Dekonstruksi, pemodelan, evaluasi, dan rekayasa ulang proses bisnis operasional menggunakan standar notasi BPMN 2.0 serta analisis event log untuk menemukan bottleneck, aktivitas non-value-added, dan peluang perbaikan proses.",
     deliverables: [
-      "BPMN 2.0 Executable Workflows di Camunda Engine",
-      "Conformance Checking & Happy Path Comparison",
-      "Bottleneck & Throughput Time Heatmap",
-      "RPA Trigger Logic untuk Aktivitas Repetitif",
+      "Model Proses Bisnis Terstandar BPMN 2.0 (Pools, Lanes & Gateways)",
+      "Pemetaan Proses Eksisting (As-Is) & Identifikasi Bottleneck",
+      "Perancangan Proses Bisnis Target (To-Be) & Analisis Nilai Tambah",
+      "Simulasi Kinerja Siklus Waktu & Pemanfaatan Sumber Daya",
     ],
-    techStack: ["Celonis EMS", "Camunda 8", "Bizagi", "Disco", "Python Pandas"],
+    techStack: ["Bizagi Modeler", "Camunda 8", "Celonis EMS", "Disco", "BPMN 2.0"],
     researchTopics: [
-      "Predictive Process Monitoring Menggunakan Machine Learning",
-      "Deteksi Fraud Transaksi Finansial Melalui Process Mining",
-      "Optimasi Alur Layanan Pasien Rumah Sakit Berbasis Event Logs",
-    ],
-  },
-  {
-    id: "bi",
-    name: "Enterprise BI & Data Warehousing",
-    subtitle: "Dimensional Modeling & Executive Analytics",
-    icon: BarChart3,
-    description: "Desain arsitektur data warehouse skema bintang/kepingan salju (star/snowflake schema), pipeline ELT modern, serta visualisasi indikator kinerja utama (KPI) bagi eksekutif perusahaan.",
-    deliverables: [
-      "Enterprise Data Warehouse Schema (Facts & Dimensions)",
-      "Automated ELT Data Pipeline (dbt & Airflow)",
-      "Executive Dashboard Real-Time (Power BI & Metabase)",
-      "Customer Lifetime Value (CLV) & Churn Forecast",
-    ],
-    techStack: ["Google BigQuery", "dbt Core", "Apache Airflow", "Power BI", "SQL"],
-    researchTopics: [
-      "Modern Data Stack untuk Analitik Enterprise Real-Time",
-      "Dimensional Modeling Terhadap Data Log ERP",
-      "Executive KPI Predictive Alerting System",
+      "Rekayasa Ulang Proses Bisnis Layanan Organisasi Menggunakan BPMN 2.0",
+      "Identifikasi Bottleneck & Deviasi Proses Melalui Process Mining Event Logs",
+      "Simulasi Efisiensi Waktu Siklus Alur Kerja Bisnis",
     ],
   },
 ];
 
 export default function ResearchTracks() {
-  const [activeTab, setActiveTab] = React.useState<string>("ea");
+  const [activeTab, setActiveTab] = React.useState<string>("erp");
   const selectedTrack = tracks.find((t) => t.id === activeTab) || tracks[0];
 
   return (
@@ -103,18 +67,18 @@ export default function ResearchTracks() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-5 sm:mb-6">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
-            Klaster Keilmuan Utama
+            Fokus Keilmuan Utama
           </p>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#722F37] tracking-tight mb-2 leading-tight">
-            Riset Strategis &amp; Rekayasa Enterprise
+            Riset Strategis ERP &amp; Manajemen Proses Bisnis
           </h2>
           <p className="text-xs sm:text-sm text-[#722F37]/80 leading-relaxed max-w-2xl mx-auto">
-            Laboratorium kami menyatukan 4 pilar kompetensi utama yang selaras dengan kebutuhan transformasi digital industri global dan kurikulum mutakhir Sistem Informasi.
+            Laboratorium kami mendalami dua pilar keilmuan utama yang menjadi fondasi operasional organisasi modern: Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis (MPB).
           </p>
         </div>
 
         {/* Track Navigation Pills */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4 sm:mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto gap-3 mb-4 sm:mb-5">
           {tracks.map((track) => {
             const Icon = track.icon;
             const isActive = activeTab === track.id;

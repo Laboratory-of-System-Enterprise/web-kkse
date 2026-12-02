@@ -14,7 +14,7 @@ const DIVISION_PHOTOS: DeckPhoto[] = [
     src: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
     title: "Litbang",
     place: "Penelitian dan Pengembangan",
-    note: "Mengembangkan kajian keilmuan sistem enterprise, pembaruan kurikulum modul ERP, TOGAF, dan BPMN, serta mendorong riset terapan asisten.",
+    note: "Mengembangkan kajian keilmuan sistem enterprise, pembaruan kurikulum modul ERP dan Manajemen Proses Bisnis (BPMN), serta mendorong riset terapan asisten.",
   },
   {
     src: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",

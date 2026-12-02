@@ -34,7 +34,7 @@ export default function Footer() {
             </a>
             <p className="max-w-[300px] text-[13px] font-medium leading-relaxed text-[#EFDFBB]/85">
               Laboratorium riset dan praktikum Departemen Sistem Informasi FTI Universitas Andalas
-              yang berfokus pada Enterprise Architecture, Sistem ERP, dan Manajemen Proses Bisnis.
+              yang berfokus pada Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.
             </p>
           </div>
 

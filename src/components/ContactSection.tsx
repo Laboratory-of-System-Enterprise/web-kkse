@@ -17,7 +17,7 @@ const partnershipOpportunities = [
   {
     title: "Workshop & Seminar Bersama",
     description:
-      "Kolaborasi penyelenggaraan pelatihan, kuliah tamu, atau workshop praktis di bidang Enterprise Architecture, ERP, dan Manajemen Proses Bisnis.",
+      "Kolaborasi penyelenggaraan pelatihan, kuliah tamu, atau workshop praktis di bidang Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.",
     icon: Presentation,
   },
   {
