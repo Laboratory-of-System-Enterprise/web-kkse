@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import TeamLanyardRail, { LanyardMember } from "@/components/ui/team-lanyard-rail";
+import { SlideTabs } from "@/components/ui/slide-tabs";
 import { Users, Award, Sparkles } from "lucide-react";
 
 const PORTRAITS = [
@@ -249,32 +250,22 @@ export default function AssistantTeam() {
 
         {/* Tab Controls */}
         <div className="mt-2.5 flex justify-center">
-          <div className="inline-flex gap-1.5 rounded-xl border border-[#722F37]/20 bg-[#FAF5EA]/85 p-1 shadow-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab("active")}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1 text-xs font-semibold transition-all duration-200 ${
-                activeTab === "active"
-                  ? "border border-[#722F37] bg-[#722F37] text-[#FAF5EA] shadow-sm"
-                  : "text-[#722F37]/75 hover:bg-[#722F37]/10 hover:text-[#722F37]"
-              }`}
-            >
-              <Users className="h-3.5 w-3.5" />
-              <span>Asisten Aktif ({activeMembers.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("alumni")}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1 text-xs font-semibold transition-all duration-200 ${
-                activeTab === "alumni"
-                  ? "border border-[#722F37] bg-[#722F37] text-[#FAF5EA] shadow-sm"
-                  : "text-[#722F37]/75 hover:bg-[#722F37]/10 hover:text-[#722F37]"
-              }`}
-            >
-              <Award className="h-3.5 w-3.5" />
-              <span>Alumni Hall of Fame ({alumniMembers.length})</span>
-            </button>
-          </div>
+          <SlideTabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            tabs={[
+              {
+                value: "active",
+                icon: <Users className="h-3.5 w-3.5" />,
+                label: `Asisten Aktif (${activeMembers.length})`,
+              },
+              {
+                value: "alumni",
+                icon: <Award className="h-3.5 w-3.5" />,
+                label: `Alumni Hall of Fame (${alumniMembers.length})`,
+              },
+            ]}
+          />
         </div>
       </div>
 
