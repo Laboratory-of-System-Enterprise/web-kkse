@@ -113,38 +113,6 @@ export default function AboutSection() {
             </TabPanel>
           </div>
         </Tabs>
-
-        {/* Compact Harmonized Filosofi Identitas Resmi Capsule */}
-        <div className="mt-5 sm:mt-6 max-w-4xl mx-auto rounded-2xl md:rounded-full bg-[#F6ECDA] border border-[#722F37]/12 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
-          <div className="size-10 rounded-full bg-[#FAF5EA] border border-[#722F37]/15 flex items-center justify-center shrink-0 p-1.5">
-            <img
-              src="/images/lse-logo.png"
-              alt="Logo Resmi Laboratory of System Enterprise"
-              className="w-full h-full object-contain"
-            />
-          </div>
-          <div className="flex-1 text-center sm:text-left min-w-0">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-0.5 mb-0.5">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#722F37]/65">
-                Filosofi Identitas Resmi
-              </span>
-              <span className="hidden sm:inline text-[#722F37]/30" aria-hidden="true">
-                ·
-              </span>
-              <h3 className="text-xs sm:text-[13px] font-bold text-[#722F37]">
-                Integritas &amp; Kolaborasi
-              </h3>
-            </div>
-            <p className="text-[11px] sm:text-xs text-[#722F37]/75 leading-relaxed text-pretty">
-              <strong className="font-semibold text-[#722F37]">Deep Wine (#722F37)</strong> melambangkan keteguhan analisis &amp; profesionalisme enterprise;{" "}
-              <strong className="font-semibold text-[#722F37]">Dutch White (#EFDFBB)</strong> merefleksikan kolaborasi akademik &amp; arsitektur bersih.
-            </p>
-          </div>
-          <div className="hidden lg:flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="size-4 rounded-full bg-[#722F37] ring-1 ring-[#722F37]/20" title="Deep Wine #722F37" />
-            <span className="size-4 rounded-full bg-[#EFDFBB] ring-1 ring-[#722F37]/20" title="Dutch White #EFDFBB" />
-          </div>
-        </div>
       </div>
     </section>
   );
