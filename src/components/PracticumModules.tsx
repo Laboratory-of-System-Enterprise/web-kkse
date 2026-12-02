@@ -13,7 +13,6 @@ interface PracticumCourse {
   name: string;
   tagline: string;
   icon: React.ElementType;
-  software: string[];
   topics: string[];
 }
 
@@ -26,7 +25,6 @@ const practicumCourses: readonly PracticumCourse[] = [
     tagline:
       "Integrasi aliran data dan proses bisnis lintas fungsi melalui konfigurasi modul inti perusahaan secara real-time.",
     icon: Database,
-    software: ["Odoo", "SAP S/4HANA", "PostgreSQL"],
     topics: [
       "Master Data & Struktur Organisasi",
       "Siklus Procure-to-Pay",
@@ -43,7 +41,6 @@ const practicumCourses: readonly PracticumCourse[] = [
     tagline:
       "Pemodelan alur kerja, identifikasi bottleneck, dan rekayasa ulang proses bisnis berstandar notasi BPMN 2.0.",
     icon: Workflow,
-    software: ["Bizagi Modeler", "Camunda 8", "Simulasi BPMN"],
     topics: [
       "Konsep & Siklus Hidup BPM",
       "Pemodelan Standar BPMN 2.0",
@@ -124,19 +121,6 @@ export default function PracticumModules() {
                 <p className="mt-2.5 text-xs sm:text-[13.5px] leading-relaxed text-[#722F37]/80">
                   {activeCourse.tagline}
                 </p>
-
-                <div aria-hidden="true" className="my-4 h-[2px] w-10 rounded-full bg-[#722F37]/20" />
-
-                <div className="flex flex-wrap gap-1.5">
-                  {activeCourse.software.map((sw) => (
-                    <span
-                      key={sw}
-                      className="rounded-full border border-[#722F37]/15 bg-[#EFDFBB]/45 px-3 py-1 text-[11px] font-semibold text-[#722F37]"
-                    >
-                      {sw}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               {/* Right Minimal Numbered Syllabus List */}
