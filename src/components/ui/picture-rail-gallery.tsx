@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 
 export type PictureFrameStyle = "wine" | "walnut" | "cream" | "black" | "oak" | "white";
 
@@ -1324,54 +1325,141 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
 
   const w = shape.w * unit;
   const h = shape.h * unit;
-  const byline = [item.artist, item.year].filter(Boolean).join(", ");
+  const details = item.details ?? [];
+  const description = details[0];
+  const tags = details.slice(1);
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-6 text-foreground" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground outline-none transition-[opacity,color] duration-300 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
-        {labels.close}
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-5 sm:p-8 text-[#722F37]" onKeyDown={onKeyDown}>
+      {/* Curated LSE Exhibition Backdrop */}
+      <div
+        aria-hidden="true"
+        className={`fixed inset-0 overflow-hidden bg-[#FAF5EA]/95 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}
+        onClick={dismiss}
+      >
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06]"
+        />
+        <LseLogoShadow className="absolute -right-20 -top-16 w-[280px] sm:w-[400px] -rotate-[12deg] text-[#D8C398]/25" />
+        <LseLogoShadow className="absolute -left-24 -bottom-20 w-[240px] sm:w-[320px] rotate-[16deg] text-[#D8C398]/20" />
+      </div>
+
+      {/* Close Pill */}
+      <button
+        ref={closeRef}
+        type="button"
+        onClick={dismiss}
+        className={`fixed right-5 top-5 z-20 inline-flex items-center gap-2 rounded-full border border-[#722F37]/20 bg-[#FFFDF9]/95 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#722F37] shadow-sm outline-none transition-[opacity,background-color,color,border-color] duration-200 hover:border-[#722F37] hover:bg-[#722F37] hover:text-[#FAF5EA] focus-visible:ring-2 focus-visible:ring-[#722F37] motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}
+      >
+        <span>{labels.close}</span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
-      <div className="relative grid w-full max-w-5xl items-center justify-items-center gap-8 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-12">
-        <div ref={figureRef} data-figure className="relative" style={{ width: w, height: h }}>
-          <div aria-hidden="true" className="absolute inset-x-[10%] -bottom-[7%] h-[16%] rounded-[50%] bg-black opacity-[0.18] blur-xl dark:opacity-60" />
-          <div
-            data-spin-area
-            className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
-            style={{ perspective: "1600px" }}
-            onPointerDown={(event) => { const a = angle.current; a.dragging = true; a.startX = event.clientX; a.startAngle = a.value; cancelAnimationFrame(a.raf); a.raf = 0; a.last = 0; try { event.currentTarget.setPointerCapture(event.pointerId); } catch {} }}
-            onPointerMove={(event) => { const a = angle.current; if (!a.dragging) return; a.value = clamp(a.startAngle + (event.clientX - a.startX) * 0.45, a.startAngle - 220, a.startAngle + 220); if (spinRef.current) spinRef.current.style.transform = `rotateY(${a.value.toFixed(2)}deg)`; }}
-            onPointerUp={() => { const a = angle.current; if (!a.dragging) return; a.dragging = false; const facing = ((a.value % 360) + 360) % 360; turnTo(facing > 90 && facing < 270 ? "back" : "front"); }}
-            onPointerCancel={() => { angle.current.dragging = false; turnTo(side); }}
-          >
-            <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
-              <div data-face="front" className="absolute inset-0 [backface-visibility:hidden]">
-                <FrameArt item={item} shape={shape} unit={unit} lit={0.85} hideClamps />
-              </div>
-              <div data-face="back" className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: "rotateY(180deg)" }}>
-                <FrameBack item={item} shape={shape} unit={unit} />
+
+      <div className="relative z-10 grid w-full max-w-5xl items-center justify-items-center gap-8 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-10 md:pt-4">
+        {/* Framed Photo + 3D Spin Back */}
+        <div className="flex flex-col items-center gap-3">
+          <div ref={figureRef} data-figure className="relative" style={{ width: w, height: h }}>
+            <div aria-hidden="true" className="absolute inset-x-[10%] -bottom-[7%] h-[16%] rounded-[50%] bg-[#3B1519] opacity-[0.22] blur-xl" />
+            <div
+              data-spin-area
+              className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+              style={{ perspective: "1600px" }}
+              onPointerDown={(event) => { const a = angle.current; a.dragging = true; a.startX = event.clientX; a.startAngle = a.value; cancelAnimationFrame(a.raf); a.raf = 0; a.last = 0; try { event.currentTarget.setPointerCapture(event.pointerId); } catch {} }}
+              onPointerMove={(event) => { const a = angle.current; if (!a.dragging) return; a.value = clamp(a.startAngle + (event.clientX - a.startX) * 0.45, a.startAngle - 220, a.startAngle + 220); if (spinRef.current) spinRef.current.style.transform = `rotateY(${a.value.toFixed(2)}deg)`; }}
+              onPointerUp={() => { const a = angle.current; if (!a.dragging) return; a.dragging = false; const facing = ((a.value % 360) + 360) % 360; turnTo(facing > 90 && facing < 270 ? "back" : "front"); }}
+              onPointerCancel={() => { angle.current.dragging = false; turnTo(side); }}
+            >
+              <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
+                <div data-face="front" className="absolute inset-0 [backface-visibility:hidden]">
+                  <FrameArt item={item} shape={shape} unit={unit} lit={0.85} hideClamps />
+                </div>
+                <div data-face="back" className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: "rotateY(180deg)" }}>
+                  <FrameBack item={item} shape={shape} unit={unit} />
+                </div>
               </div>
             </div>
           </div>
+          <p className={`text-[11px] font-medium text-[#722F37]/55 transition-opacity delay-200 duration-300 ${shown ? "opacity-100" : "opacity-0"}`}>
+            Seret bingkai ke samping untuk membalik
+          </p>
         </div>
-        <div className={`flex flex-col gap-3 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-          <h3 id={titleId} className="text-2xl font-medium tracking-tight sm:text-3xl">{item.title}</h3>
-          {byline && <p className="text-sm text-muted-foreground">{byline}</p>}
-          {item.tag && <p className="text-lg font-medium tabular-nums">{item.tag}</p>}
-          {item.details && item.details.length > 0 && (
-            <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {item.details.map((detail) => <li key={detail} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{detail}</li>)}
-            </ul>
-          )}
-          <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-1 inline-flex justify-center gap-6 md:justify-start">
-            {(["front", "back"] as const).map((face) => (
-              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative rounded-[3px] pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-reduce:transition-none ${side === face ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                {face === "front" ? labels.front : labels.back}
-                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-px origin-left bg-foreground transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
-              </button>
-            ))}
+
+        {/* Curated Archival Card */}
+        <div
+          className={`relative w-full max-w-md overflow-hidden rounded-[22px] border border-[#722F37]/15 bg-[#FFFDF9] p-6 text-left shadow-[0_22px_50px_-24px_rgba(48,14,19,0.28)] transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none sm:p-7 ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
+        >
+          <LseLogoShadow className="absolute -bottom-8 -right-6 w-28 -rotate-[12deg] text-[#D8C398]/25" />
+
+          <div className="relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full border border-[#722F37]/15 bg-[#EFDFBB]/55 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-wider text-[#722F37] tabular-nums">
+                {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+              </span>
+              {item.year && (
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#722F37]/60">
+                  {item.year}
+                </span>
+              )}
+            </div>
+
+            <h3
+              id={titleId}
+              className="mt-3.5 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-[1.7rem]"
+              style={{ fontFamily: '"Shantell Sans", "Nunito", cursive, sans-serif' }}
+            >
+              {item.title}
+            </h3>
+
+            {item.artist && (
+              <p className="mt-1.5 text-xs font-semibold text-[#722F37]/70 sm:text-[13px]">
+                {item.artist}
+              </p>
+            )}
+
+            <div aria-hidden="true" className="my-4 h-[2px] w-10 rounded-full bg-[#722F37]/25" />
+
+            {description && (
+              <p className="text-[13.5px] leading-relaxed text-[#722F37]/85 sm:text-sm">
+                {description}
+              </p>
+            )}
+
+            {tags.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-1.5">
+                {tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="rounded-full border border-[#722F37]/15 bg-[#EFDFBB]/45 px-3 py-1 text-[11px] font-semibold text-[#722F37]"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-5 flex items-center justify-between border-t border-[#722F37]/10 pt-4">
+              <div
+                role="group"
+                aria-label={`${labels.front} / ${labels.back}`}
+                className="inline-flex rounded-full border border-[#722F37]/15 bg-[#FAF5EA] p-1"
+              >
+                {(["front", "back"] as const).map((face) => (
+                  <button
+                    key={face}
+                    type="button"
+                    aria-pressed={side === face}
+                    onClick={() => turnTo(face)}
+                    className={`rounded-full px-3.5 py-1 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#722F37] motion-reduce:transition-none ${
+                      side === face
+                        ? "bg-[#722F37] text-[#FAF5EA] shadow-xs"
+                        : "text-[#722F37]/70 hover:text-[#722F37]"
+                    }`}
+                  >
+                    {face === "front" ? labels.front : labels.back}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
