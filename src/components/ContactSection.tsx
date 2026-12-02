@@ -82,9 +82,9 @@ export default function ContactSection() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col bg-[#FAF5EA] pt-8 sm:pt-11 pb-8 sm:pb-10"
+      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#FAF5EA] py-8 sm:py-10"
     >
-      <div className="mx-auto flex flex-1 flex-col max-w-6xl px-4 sm:px-6 w-full">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Compact Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
           <div>
@@ -101,7 +101,7 @@ export default function ContactSection() {
         </div>
 
         {/* Unified 2-Column 100%-Zoom Layout */}
-        <div className="my-auto grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
           {/* Left Column: Partnership Pillars + Secretariat Info */}
           <div className="flex flex-col justify-between gap-4 lg:col-span-5">
             {/* Compact Partnership Pillars */}

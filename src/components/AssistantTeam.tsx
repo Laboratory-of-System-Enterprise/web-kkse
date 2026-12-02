@@ -233,7 +233,7 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col bg-[#EFDFBB] pt-8 sm:pt-11 pb-4 sm:pb-5"
+      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-4 sm:py-5"
     >
       {/* Header & Tabs */}
       <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
@@ -269,7 +269,7 @@ export default function AssistantTeam() {
       </div>
 
       {/* Full-Width Interactive Team Lanyard Rail */}
-      <div className="my-auto w-full">
+      <div className="mt-2 w-full">
         <TeamLanyardRail
           key={activeTab}
           items={currentMembers}

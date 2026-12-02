@@ -777,7 +777,7 @@ export function PictureRailGallery({
         data-stage
         role="group"
         aria-label={heading ?? "Picture rail"}
-        className={`relative mt-auto w-full touch-pan-y select-none ${layout.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative mt-5 w-full touch-pan-y select-none ${layout.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={{ height: layout.stageH, overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}

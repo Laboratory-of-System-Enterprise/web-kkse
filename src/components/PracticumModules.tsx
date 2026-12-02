@@ -73,9 +73,9 @@ export default function PracticumModules() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col bg-[#EFDFBB] pt-8 sm:pt-11 pb-5 sm:pb-6"
+      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-5 sm:py-6"
     >
-      <div className="mx-auto flex flex-1 flex-col max-w-6xl px-4 sm:px-6 w-full">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Section Header + Compact Intro */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 mb-4 sm:mb-5">
           <div>
@@ -93,7 +93,6 @@ export default function PracticumModules() {
           </p>
         </div>
 
-        <div className="my-auto w-full">
         {/* 2 Primary Practicum Selector Cards */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {practicumCourses.map((course) => {
@@ -236,7 +235,6 @@ export default function PracticumModules() {
               </div>
             </div>
           </div>
-        </div>
         </div>
       </div>
     </section>
