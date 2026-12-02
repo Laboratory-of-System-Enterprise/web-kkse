@@ -44,16 +44,26 @@ const DIVISION_PHOTOS: DeckPhoto[] = [
 
 export default function DivisionsSection() {
   return (
-    <section className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-[#FAF5EA] py-8 sm:py-10">
+    <section className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-[#FAF5EA] py-6 sm:py-8">
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06]"
         aria-hidden="true"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-5 text-center sm:mb-6">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
+            Struktur &amp; Kepengurusan
+          </p>
+          <h2 className="text-2xl font-black tracking-tight text-[#722F37] sm:text-3xl lg:text-[2.1rem]">
+            Divisi &amp; Peran Laboratory of System Enterprise
+          </h2>
+        </div>
+
         <PhotoDeck
           photos={DIVISION_PHOTOS}
-          heading="Divisi & Peran Laboratory of System Enterprise"
+          heading=""
+          ariaLabel="Divisi & Peran Laboratory of System Enterprise"
         />
       </div>
     </section>

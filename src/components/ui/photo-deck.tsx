@@ -90,6 +90,7 @@ export interface DeckPhoto {
 export interface PhotoDeckProps {
   photos: DeckPhoto[];
   heading?: string;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -256,7 +257,12 @@ function DeckCard({
  * Interactive stacked photo-card deck whose card proportions adapt to each image's
  * natural aspect ratio (landscape, square, or portrait) without cropping.
  */
-export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }: PhotoDeckProps) {
+export function PhotoDeck({
+  photos,
+  heading = "Divisi & Peran Lab",
+  ariaLabel,
+  className,
+}: PhotoDeckProps) {
   const [index, setIndex] = React.useState(0);
   const [ratios, setRatios] = React.useState<Record<number, number>>({});
   const [stageWidth, setStageWidth] = React.useState(400);
@@ -348,7 +354,7 @@ export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }:
 
   const current = photos[index];
   const maxW = Math.min(410, Math.max(240, stageWidth - 16));
-  const maxH = 370;
+  const maxH = 330;
   const activeBox = fitCardBox(ratios[index] ?? 1.45, maxW, maxH);
 
   return (
@@ -356,20 +362,22 @@ export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }:
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
-      aria-label={heading}
+      aria-label={ariaLabel || heading || "Daftar kartu"}
       onKeyDown={onKeyDown}
       className={cn(
-        "grid w-full grid-cols-1 items-center gap-8 rounded-[18px] border border-[#722F37]/15 bg-[#FFFDF9] p-6 shadow-[0_16px_40px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-12 md:py-9",
+        "grid w-full grid-cols-1 items-center gap-8 rounded-[18px] border border-[#722F37]/15 bg-[#FFFDF9] p-6 shadow-[0_16px_40px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-12 md:py-7",
         className,
       )}
     >
       {/* copy column */}
-      <div className="flex h-full flex-col justify-between gap-8 md:py-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#722F37]/55">
-          {heading}
-        </p>
+      <div className="flex h-full flex-col justify-between gap-6 md:py-2">
+        {heading ? (
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#722F37]/55">
+            {heading}
+          </p>
+        ) : null}
 
-        <div className="min-h-[210px]">
+        <div className={cn("min-h-[195px]", !heading && "my-auto pt-2")}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={index}
@@ -448,7 +456,7 @@ export function PhotoDeck({ photos, heading = "Divisi & Peran Lab", className }:
       {/* flexible deck stage */}
       <div
         ref={stageRef}
-        className="relative mx-auto mt-3 h-[300px] w-full max-w-[430px] select-none sm:h-[385px] md:mt-4"
+        className="relative mx-auto mt-2 h-[280px] w-full max-w-[430px] select-none sm:h-[345px] md:mt-2"
       >
         {photos.map((photo, id) => {
           const depth = (id - index + photos.length) % photos.length;
