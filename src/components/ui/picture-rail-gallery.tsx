@@ -765,9 +765,9 @@ export function PictureRailGallery({
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(72% 58% at 50% 44%, color-mix(in oklab, var(--color-foreground) 4%, transparent), transparent 78%)" }} />
       {(eyebrow || heading) && (
-        <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-7 text-center">
-          {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">{eyebrow}</p>}
-          {heading && <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl">{heading}</h2>}
+        <header className="relative z-10 flex flex-col items-center gap-1 px-6 pt-7 text-center">
+          {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">{eyebrow}</p>}
+          {heading && <h2 className="text-balance text-2xl font-black tracking-tight text-[#722F37] sm:text-3xl">{heading}</h2>}
         </header>
       )}
 
