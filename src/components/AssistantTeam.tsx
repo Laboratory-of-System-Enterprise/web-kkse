@@ -243,7 +243,7 @@ export default function AssistantTeam() {
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           Corps Asisten Laboratorium
         </p>
-        <h2 className="mb-1.5 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
+        <h2 className="mb-3.5 sm:mb-4 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
           Tanda Pengenal &amp; Tim Asisten
         </h2>
         <p className="mx-auto max-w-2xl text-xs leading-snug text-[#722F37]/80">
@@ -251,7 +251,7 @@ export default function AssistantTeam() {
         </p>
 
         {/* Tab Controls */}
-        <div className="mt-2.5 flex justify-center">
+        <div className="mt-3 flex justify-center">
           <SlideTabs
             value={activeTab}
             onValueChange={setActiveTab}
@@ -259,7 +259,7 @@ export default function AssistantTeam() {
               {
                 value: "active",
                 icon: <Users className="h-3.5 w-3.5" />,
-                label: `Asisten Aktif (${activeMembers.length})`,
+                label: "Asisten Aktif",
               },
               {
                 value: "alumni",
