@@ -25,6 +25,7 @@ const NAV_LINKS = [
   { label: "Riset", id: "riset-klaster" },
   { label: "Kegiatan", id: "kegiatan-lab" },
   { label: "Praktikum", id: "modul-praktikum" },
+  { label: "Divisi", id: "divisi-lab" },
 ] as const;
 
 /** Front face of the hanging LSE official ID card (224 x 336 proportioned). */

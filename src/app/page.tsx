@@ -6,6 +6,7 @@ import AboutSection from "@/components/AboutSection";
 import ResearchTracks from "@/components/ResearchTracks";
 import ActivitiesSection from "@/components/ActivitiesSection";
 import PracticumModules from "@/components/PracticumModules";
+import DivisionsSection from "@/components/DivisionsSection";
 import AssistantTeam from "@/components/AssistantTeam";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
@@ -46,16 +47,20 @@ export default function Home() {
             <PracticumModules />
           </DeckSection>
 
-          <DeckSection index={5} anchorId="tim-asisten">
+          <DeckSection index={5} anchorId="divisi-lab">
+            <DivisionsSection />
+          </DeckSection>
+
+          <DeckSection index={6} anchorId="tim-asisten">
             <AssistantTeam />
           </DeckSection>
 
-          <DeckSection index={6} anchorId="kontak">
+          <DeckSection index={7} anchorId="kontak">
             <ContactSection />
           </DeckSection>
         </main>
 
-        <DeckSection index={7} anchorId="footer" isLast>
+        <DeckSection index={8} anchorId="footer" isLast>
           <Footer />
         </DeckSection>
       </SectionDeck>
