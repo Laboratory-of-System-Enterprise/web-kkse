@@ -1328,7 +1328,6 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
   const h = shape.h * unit;
   const details = item.details ?? [];
   const description = details[0];
-  const tags = details.slice(1);
 
   return createPortal(
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-5 sm:p-8 text-[#722F37]" onKeyDown={onKeyDown}>
@@ -1423,19 +1422,6 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
               <p className="text-[13.5px] leading-relaxed text-[#722F37]/85 sm:text-sm">
                 {description}
               </p>
-            )}
-
-            {tags.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {tags.map((tag) => (
-                  <li
-                    key={tag}
-                    className="rounded-full border border-[#722F37]/15 bg-[#EFDFBB]/45 px-3 py-1 text-[11px] font-semibold text-[#722F37]"
-                  >
-                    {tag}
-                  </li>
-                ))}
-              </ul>
             )}
 
             <div className="mt-5 flex items-center justify-between border-t border-[#722F37]/10 pt-4">
