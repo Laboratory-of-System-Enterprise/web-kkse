@@ -82,7 +82,7 @@ export default function ContactSection() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#FAF5EA] py-8 sm:py-10"
+      className="relative min-h-[100dvh] flex flex-col justify-start bg-[#FAF5EA] pt-10 pb-8 sm:pt-12 sm:pb-10"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Compact Header */}

@@ -50,7 +50,7 @@ function QuoteWatermark() {
 
 export default function AboutSection() {
   return (
-    <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
+    <section className="min-h-[100dvh] flex flex-col justify-start pt-10 pb-8 sm:pt-12 sm:pb-10 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
       <LseLogoShadow className="absolute -right-20 -top-16 w-[300px] sm:w-[420px] -rotate-[12deg] text-[#D8C398]/25" />
       <LseLogoShadow className="absolute -left-24 -bottom-20 w-[240px] sm:w-[340px] rotate-[16deg] text-[#D8C398]/20" />

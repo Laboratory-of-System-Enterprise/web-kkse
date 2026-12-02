@@ -233,7 +233,7 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-4 sm:py-5"
+      className="relative min-h-[100dvh] flex flex-col justify-start bg-[#EFDFBB] pt-10 pb-5 sm:pt-12 sm:pb-6"
     >
       {/* Header & Tabs */}
       <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">

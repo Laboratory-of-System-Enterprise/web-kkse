@@ -73,7 +73,7 @@ export default function PracticumModules() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center bg-[#EFDFBB] py-5 sm:py-6"
+      className="relative min-h-[100dvh] flex flex-col justify-start bg-[#EFDFBB] pt-10 pb-6 sm:pt-12 sm:pb-8"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 w-full">
         {/* Section Header + Compact Intro */}
