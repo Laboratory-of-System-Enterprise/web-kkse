@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/sketch-tabs";
+import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 
 const VISION_QUOTE =
   "Menjadi pusat riset dan inkubasi talenta arsitektur sistem enterprise yang bereputasi internasional, unggul dalam integrasi rantai proses bisnis digital, tata kelola teknologi enterprise, dan kecerdasan analitik proses transaksional skala besar pada tahun 2030.";
@@ -50,6 +51,10 @@ function QuoteWatermark() {
 export default function AboutSection() {
   return (
     <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
+      {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
+      <LseLogoShadow className="absolute -right-20 -top-16 w-[300px] sm:w-[420px] -rotate-[12deg] text-[#D8C398]/25" />
+      <LseLogoShadow className="absolute -left-24 -bottom-20 w-[240px] sm:w-[340px] rotate-[16deg] text-[#D8C398]/20" />
+
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         {/* Compact Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-6">
