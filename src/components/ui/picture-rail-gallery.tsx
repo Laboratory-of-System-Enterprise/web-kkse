@@ -897,30 +897,10 @@ export function PictureRailGallery({
       </div>
 
       {layout.carousel && count > 1 && (
-        <div className="relative z-10 mt-1 flex items-center justify-center gap-3" role="group" aria-label={heading ?? "Prints"}>
-          <button
-            type="button"
-            aria-label="Geser ke kiri"
-            disabled={(carouselIndex ?? 0) <= 0}
-            onClick={() => stepCarousel(-1)}
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-card/80 text-foreground transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg>
-          </button>
-          <div className="flex items-center gap-1.5">
-            {items.map((item, i) => (
-              <button key={item.id} type="button" aria-label={item.title} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="Geser ke kanan"
-            disabled={(carouselIndex ?? 0) >= count - 1}
-            onClick={() => stepCarousel(1)}
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-card/80 text-foreground transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 3 5 5-5 5" /></svg>
-          </button>
+        <div className="relative z-10 mt-1 flex items-center justify-center gap-1.5" role="group" aria-label={heading ?? "Prints"}>
+          {items.map((item, i) => (
+            <button key={item.id} type="button" aria-label={item.title} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+          ))}
         </div>
       )}
 
