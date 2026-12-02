@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Sparkles } from "lucide-react";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/sketch-tabs";
 
 const VISION_QUOTE =
@@ -54,10 +53,9 @@ export default function AboutSection() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         {/* Compact Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE1C3]/65 border border-[#722F37]/15 text-[11px] font-semibold text-[#722F37] tracking-wide mb-2">
-            <Sparkles className="size-3 text-[#722F37]" aria-hidden="true" />
-            PROFIL LABORATORIUM &amp; FILOSOFI
-          </div>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
+            Profil Laboratorium &amp; Filosofi
+          </p>
           <h2 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-black text-[#722F37] tracking-tight mb-2 leading-tight text-balance">
             Pusat Keunggulan Rekayasa Sistem Enterprise
           </h2>

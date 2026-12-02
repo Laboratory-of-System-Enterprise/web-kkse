@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Layers, Workflow, BarChart3, Database, CheckCircle2, Sparkles, BookOpen } from "lucide-react";
+import { Layers, Workflow, BarChart3, Database, CheckCircle2, BookOpen } from "lucide-react";
 
 interface Track {
   id: string;
@@ -102,10 +102,9 @@ export default function ResearchTracks() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-5 sm:mb-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#722F37]/10 border border-[#722F37]/25 text-[11px] font-semibold text-[#722F37] tracking-wide mb-2">
-            <Sparkles className="w-3 h-3 text-[#722F37]" />
-            KLASTER KEILMUAN UTAMA
-          </div>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
+            Klaster Keilmuan Utama
+          </p>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#722F37] tracking-tight mb-2 leading-tight">
             Riset Strategis &amp; Rekayasa Enterprise
           </h2>

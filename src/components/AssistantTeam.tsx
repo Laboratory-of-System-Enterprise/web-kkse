@@ -3,7 +3,7 @@
 import * as React from "react";
 import TeamLanyardRail, { LanyardMember } from "@/components/ui/team-lanyard-rail";
 import { SlideTabs } from "@/components/ui/slide-tabs";
-import { Users, Award, Sparkles } from "lucide-react";
+import { Users, Award } from "lucide-react";
 
 const PORTRAITS = [
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&h=960&q=85",
@@ -237,10 +237,9 @@ export default function AssistantTeam() {
     >
       {/* Header & Tabs */}
       <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
-        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-[#722F37]/25 bg-[#FAF5EA] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#722F37]">
-          <Sparkles className="h-3 w-3 text-[#722F37]" />
-          CORPS ASISTEN LABORATORIUM
-        </div>
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
+          Corps Asisten Laboratorium
+        </p>
         <h2 className="mb-1 text-2xl font-black tracking-tight text-[#722F37] sm:text-3xl">
           Tanda Pengenal &amp; Tim Asisten
         </h2>
