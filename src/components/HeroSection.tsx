@@ -3,6 +3,7 @@
 import * as React from "react";
 import TigerTearReveal from "@/components/ui/tiger-tear-reveal";
 import LanyardBadge from "@/components/ui/lanyard-badge";
+import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 import { ArrowUpRight } from "lucide-react";
 
 interface HeroSectionProps {
@@ -25,27 +26,6 @@ const NAV_LINKS = [
   { label: "Kegiatan", id: "kegiatan-lab" },
   { label: "Praktikum", id: "modul-praktikum" },
 ] as const;
-
-/** Renders the official LSE logo silhouette as a monochrome shadow watermark. */
-function LseLogoShadow({ className = "" }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none select-none aspect-square ${className}`}
-      style={{
-        backgroundColor: "currentColor",
-        WebkitMaskImage: 'url("/images/lse-logo.png")',
-        maskImage: 'url("/images/lse-logo.png")',
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskPosition: "center",
-      }}
-    />
-  );
-}
 
 /** Front face of the hanging LSE official ID card (224 x 336 proportioned). */
 function LseCardFront() {

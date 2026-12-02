@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 
 export interface LanyardLink {
   label: string;
@@ -95,59 +96,10 @@ const DEFAULT_LABELS: TeamLanyardRailLabels = {
 const METAL = "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground, #888) 70%, black), color-mix(in oklab, var(--color-muted-foreground, #888) 22%, white) 38%, var(--color-muted-foreground, #888) 70%, color-mix(in oklab, var(--color-muted-foreground, #888) 65%, black))";
 const PLASTIC = "linear-gradient(180deg, color-mix(in oklab, var(--color-muted-foreground, #888) 30%, var(--color-background, #FAF5EA)), color-mix(in oklab, var(--color-muted-foreground, #888) 72%, var(--color-background, #FAF5EA)))";
 
+const DISPLAY_FONT = '"Archivo Black", "Arial Black", Impact, sans-serif';
+
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
-}
-
-function hash(text: string) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function random(seed: number) {
-  let a = seed || 1;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function qrPath(seed: number) {
-  const size = 21;
-  const next = random(seed);
-  const corners = [[0, 0], [size - 7, 0], [0, size - 7]];
-  let d = "";
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const corner = corners.find(([cx = 0, cy = 0]) => x >= cx && x < cx + 7 && y >= cy && y < cy + 7);
-      const quiet = (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
-      let on: boolean;
-      if (corner) on = Math.max(Math.abs(x - (corner[0] ?? 0) - 3), Math.abs(y - (corner[1] ?? 0) - 3)) !== 2;
-      else if (quiet) on = false;
-      else if (x === 6 || y === 6) on = (x + y) % 2 === 0;
-      else on = next() > 0.52;
-      if (on) d += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-  return d;
-}
-
-function barcode(seed: number) {
-  const next = random(seed ^ 0x9e3779b9);
-  let x = 0;
-  let d = "";
-  while (x < 92) {
-    const w = 1 + Math.floor(next() * 3);
-    d += `M${x} 0h${w}v20h-${w}z`;
-    x += w + 1 + Math.floor(next() * 2.2);
-  }
-  return { d, width: x };
 }
 
 function soft(distance: number, max: number) {
@@ -282,24 +234,12 @@ function LinkIcon({ label }: { label: string }) {
 
 const LINK_ROW = "inline-flex items-center gap-[0.3em] rounded-[0.4em] px-[0.3em] py-[0.14em] text-[0.68em] font-medium leading-tight";
 
-function Band({ tone, tall }: { tone: string; tall?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute inset-x-0 top-0 block ${tone} ${tall ? "h-[4.3em]" : "h-[2.15em]"}`}
-      style={{ background: "repeating-linear-gradient(135deg, transparent 0 0.45em, color-mix(in oklab, white 10%, transparent) 0.45em 0.56em), linear-gradient(180deg, color-mix(in oklab, currentColor 80%, white), currentColor 72%, color-mix(in oklab, currentColor 86%, black))" }}
-    >
-      <span className="absolute inset-x-0 bottom-0 h-px bg-black/15" />
-    </span>
-  );
-}
-
 function Hole() {
   return (
     <span
       aria-hidden="true"
-      className="absolute left-1/2 top-[0.72em] block h-[0.56em] w-[2.7em] -translate-x-1/2 rounded-full bg-background"
-      style={{ boxShadow: "inset 0 0.09em 0.2em color-mix(in oklab, black 55%, transparent), 0 0.05em 0 color-mix(in oklab, white 30%, transparent)" }}
+      className="pointer-events-none absolute left-1/2 top-[0.56em] z-10 block h-[0.42em] w-[2.24em] -translate-x-1/2 rounded-full bg-[#240B0E]/30"
+      style={{ boxShadow: "inset 0 0.08em 0.18em rgba(0,0,0,0.45)" }}
     />
   );
 }
@@ -307,8 +247,8 @@ function Hole() {
 function Finish() {
   return (
     <>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 block w-[200%] opacity-70 dark:opacity-35" style={{ background: "linear-gradient(100deg, transparent 40%, color-mix(in oklab, white 26%, transparent) 48%, color-mix(in oklab, white 8%, transparent) 52%, transparent 58%)", transform: "translateX(var(--gx, 0%))" }} />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 block bg-black" style={{ opacity: "var(--shade, 0)" }} />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 z-20 block w-[200%] opacity-70 dark:opacity-35" style={{ background: "linear-gradient(100deg, transparent 40%, color-mix(in oklab, white 26%, transparent) 48%, color-mix(in oklab, white 8%, transparent) 52%, transparent 58%)", transform: "translateX(var(--gx, 0%))" }} />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 block bg-black" style={{ opacity: "var(--shade, 0)" }} />
     </>
   );
 }
@@ -322,65 +262,107 @@ function Silhouette() {
   );
 }
 
-const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: LanyardMember; tone: string }) {
-  const seed = React.useMemo(() => hash(`${item.id}:${item.name}`), [item.id, item.name]);
-  const qr = React.useMemo(() => qrPath(seed), [seed]);
-  const bars = React.useMemo(() => barcode(seed), [seed]);
-  const digits = String(seed % 1000000000).padStart(9, "0");
-  const [failed, setFailed] = React.useState(false);
-  const tags = (item.tags ?? []).slice(0, 3);
-  const links = (item.links ?? []).slice(0, 3);
+const BadgeFaces = React.memo(function BadgeFaces({ item }: { item: LanyardMember }) {
+  const badgeCode = item.team?.split(" · ")[0] ?? "LSE · 2026";
   return (
     <>
-      <span data-face="front" className="absolute inset-0 flex flex-col items-center overflow-hidden rounded-[0.85em] border border-border bg-card px-[0.8em] pb-[0.7em] text-card-foreground [backface-visibility:hidden]" style={{ transform: "translateZ(1px)" }}>
-        <Band tone={tone} tall />
+      <span
+        data-face="front"
+        className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[0.68em] border border-[#722F37]/15 bg-[#FFFDF9] text-[#722F37] [backface-visibility:hidden]"
+        style={{ transform: "translateZ(1px)" }}
+      >
         <Hole />
-        <span className="relative mt-[2.05em] block size-[5.3em] shrink-0 rounded-full bg-card p-[0.2em]" style={{ boxShadow: "0 0.15em 0.5em color-mix(in oklab, var(--color-foreground) 22%, transparent)" }}>
-          <span className="relative block size-full overflow-hidden rounded-full bg-muted">
-            <Silhouette />
-            {!failed && <img src={item.image} alt="" draggable={false} decoding="async" onError={() => setFailed(true)} className="pointer-events-none absolute inset-0 block size-full select-none object-cover" />}
+        <LseLogoShadow className="absolute -right-[3.9em] top-[5.1em] w-[9.75em] -rotate-[12deg] text-[#D8C398]/35" />
+        <LseLogoShadow className="absolute -left-[2.2em] -bottom-[1.4em] w-[7.25em] rotate-[16deg] text-[#D8C398]/25" />
+
+        {/* Top identity stamp below the metal clip slot */}
+        <span className="relative z-10 flex items-center justify-between px-[0.8em] pt-[1.4em]">
+          <span className="flex size-[1.6em] items-center justify-center rounded-[0.4em] border border-[#722F37]/15 bg-[#EFDFBB]/45 p-[0.2em]">
+            <img src="/images/lse-logo.png" alt="" draggable={false} className="size-full object-contain" />
+          </span>
+          <span className="max-w-[58%] truncate font-mono text-[0.42em] font-semibold uppercase tracking-[0.12em] text-[#722F37]/75">
+            {badgeCode}
           </span>
         </span>
-        <span className="mt-[0.55em] block w-full truncate text-center text-[0.98em] font-semibold leading-tight tracking-tight">{item.name}</span>
-        <span className="mt-[0.18em] block w-full truncate text-center text-[0.76em] leading-snug text-muted-foreground">{item.role}</span>
-        {item.team && <span className="mt-[0.5em] block w-full truncate text-center text-[0.6em] font-medium uppercase tracking-[0.2em] text-muted-foreground">{item.team}</span>}
-        <span className="mt-auto block w-full border-t border-dashed border-border pt-[0.5em]">
-          <svg aria-hidden="true" viewBox={`0 0 ${bars.width} 20`} preserveAspectRatio="none" className="block h-[1.6em] w-full text-foreground/80">
-            <path d={bars.d} fill="currentColor" />
-          </svg>
-          <span className="mt-[0.25em] block text-center font-mono text-[0.52em] tracking-[0.32em] text-muted-foreground">{digits}</span>
+
+        {/* Main title block */}
+        <span className="relative z-10 block px-[0.8em] text-left">
+          <span className="block text-[0.4em] font-bold uppercase tracking-[0.2em] text-[#722F37]/75">
+            Laboratory of System
+          </span>
+          <span
+            className="mt-[0.06em] block text-[1.1em] font-black uppercase leading-[0.95] tracking-[0.01em] text-[#722F37]"
+            style={{ fontFamily: DISPLAY_FONT }}
+          >
+            Enterprise
+          </span>
+          <span aria-hidden="true" className="my-[0.4em] block h-[0.1em] w-[1.4em] rounded-full bg-[#D8C398]" />
+          <span className="block text-[0.375em] font-semibold uppercase leading-snug tracking-[0.12em] text-[#722F37]/75">
+            Jurusan Sistem Informasi
+            <br />
+            FTI Universitas Andalas
+          </span>
+        </span>
+
+        {/* Bottom Deep Wine holder nameplate */}
+        <span className="relative z-10 ml-[0.8em] block rounded-tl-[1.1em] bg-[#722F37] px-[0.8em] py-[0.5em] text-[#FAF5EA]">
+          <span className="block truncate font-mono text-[0.34em] font-semibold uppercase tracking-[0.14em] text-[#D8C398]">
+            {item.role}
+          </span>
+          <span className="mt-[0.08em] block truncate text-[0.475em] font-bold leading-tight text-[#FAF5EA]">
+            {item.name}
+          </span>
         </span>
         <Finish />
       </span>
-      <span data-face="back" className="absolute inset-0 overflow-hidden rounded-[0.85em] border border-border bg-card text-card-foreground [backface-visibility:hidden]" style={{ transform: "rotateY(180deg) translateZ(1px)" }}>
-        <Band tone={tone} />
+
+      <span
+        data-face="back"
+        className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[0.68em] border border-[#722F37]/15 bg-[#FFFDF9] text-[#722F37] [backface-visibility:hidden]"
+        style={{ transform: "rotateY(180deg) translateZ(1px)" }}
+      >
         <Hole />
-        <span className="absolute inset-x-[0.85em] top-[2.6em] block">
-          <span className="block truncate text-[0.95em] font-semibold leading-tight">{item.name}</span>
-          <span className="block truncate text-[0.72em] leading-snug text-muted-foreground">{item.role}</span>
+        <LseLogoShadow className="absolute -right-[1.7em] top-[1.7em] w-[6.1em] -rotate-[10deg] text-[#D8C398]/30" />
+
+        {/* Upper Assistant Role */}
+        <span className="relative z-10 block px-[0.8em] pt-[1.6em]">
+          <span className="flex items-center gap-[0.4em]">
+            <LseLogoShadow className="w-[0.8em] text-[#722F37]/55" />
+            <span className="truncate font-mono text-[0.375em] font-semibold uppercase tracking-[0.12em] text-[#722F37]/70">
+              {badgeCode}
+            </span>
+          </span>
+          <span aria-hidden="true" className="my-[0.4em] block h-[0.1em] w-[1em] bg-[#722F37]" />
+          <span
+            className="line-clamp-2 block text-[0.675em] font-black uppercase leading-[1.08] tracking-tight text-[#722F37]"
+            style={{ fontFamily: DISPLAY_FONT }}
+          >
+            {item.name}
+          </span>
+          <span className="mt-[0.2em] block truncate text-[0.375em] font-bold uppercase tracking-[0.14em] text-[#722F37]/75">
+            {item.role}
+          </span>
         </span>
-        {item.bio && (
-          <span className="absolute inset-x-[0.85em] top-[4.85em] block">
-            <span data-bio className="line-clamp-4 block text-[0.7em] leading-[1.35]">{item.bio}</span>
+
+        {/* Bottom Deep Wine base echoing the card stock & strap tone */}
+        <span className="relative z-10 flex h-[40%] flex-col justify-end overflow-hidden rounded-tl-[1.6em] bg-[#722F37] p-[0.8em] text-[#FAF5EA]">
+          <LseLogoShadow className="absolute -left-[0.6em] -top-[1.1em] w-[8.1em] rotate-[10deg] text-[#EFDFBB]/[0.13]" />
+          <span className="relative z-10 block">
+            <span className="block truncate font-mono text-[0.35em] uppercase tracking-[0.16em] text-[#D8C398]">
+              NO. ANGGOTA · {badgeCode}
+            </span>
+            <span className="mt-[0.1em] block text-[0.4em] font-bold leading-snug text-[#FAF5EA]">
+              Laboratory of System Enterprise
+              <br />
+              FTI Universitas Andalas
+            </span>
           </span>
-        )}
-        {tags.length > 0 && (
-          <span className="absolute inset-x-[0.85em] top-[9.85em] flex flex-wrap gap-[0.28em]">
-            {tags.map((tag) => <span key={tag} className="block rounded-full border border-border bg-muted/60 px-[0.6em] py-[0.16em] text-[0.58em] leading-tight text-muted-foreground">{tag}</span>)}
-          </span>
-        )}
-        {links.length > 0 && (
-          <span aria-hidden="true" className="absolute bottom-[0.75em] left-[0.6em] flex flex-col items-start gap-[0.1em] transition-opacity duration-150 motion-reduce:transition-none" style={{ opacity: "var(--drawn, 1)" }}>
-            {links.map((link) => <span key={link.label} className={LINK_ROW}><LinkIcon label={link.label} />{link.label}</span>)}
-          </span>
-        )}
-        <svg aria-hidden="true" viewBox="-1 -1 23 23" className="absolute bottom-[0.8em] right-[0.8em] size-[3.9em] text-foreground">
-          <path d={qr} fill="currentColor" />
-        </svg>
+        </span>
         <Finish />
       </span>
+
       {[0, 1].map((side) => (
-        <span key={side} aria-hidden="true" className="absolute inset-y-[0.85em] block w-[2px]" style={{ [side ? "right" : "left"]: 0, transform: `translateX(${side ? 1 : -1}px) rotateY(90deg)`, background: "color-mix(in oklab, var(--color-foreground) 30%, var(--color-card))" }} />
+        <span key={side} aria-hidden="true" className="absolute inset-y-[0.68em] block w-[2px] bg-[#E8DEC8]" style={{ [side ? "right" : "left"]: 0, transform: `translateX(${side ? 1 : -1}px) rotateY(90deg)` }} />
       ))}
     </>
   );
@@ -1073,7 +1055,6 @@ export function TeamLanyardRail({
           const reelTop = g.reelTops[i] ?? 0;
           const clipTop = g.clipTops[i] ?? 0;
           const cardOffset = (g.cardTops[i] ?? 0) - clipTop;
-          const links = (item.links ?? []).slice(0, 3);
           return (
             <div
               key={item.id}
@@ -1139,13 +1120,13 @@ export function TeamLanyardRail({
                     aria-label={`${item.name}, ${item.role}`}
                     aria-describedby={`${uid}-caption`}
                     aria-pressed={openIndex === i}
-                    className="pointer-events-auto absolute left-0 cursor-pointer rounded-[0.85em] p-0 text-left outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                    className="pointer-events-auto absolute left-0 cursor-pointer rounded-[0.68em] p-0 text-left outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                     style={{ top: cardOffset, width: W, height: g.H, fontSize: base }}
                     onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0 && openIndex === null) { stop(); setActive(i); } }}
                     onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) openDetail(i); }}
                   >
                     <span ref={(node) => { flips.current[i] = node; }} data-flip className="absolute inset-0 block [transform-style:preserve-3d]" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST_Y[i % REST_Y.length] ?? 0}deg)` }}>
-                      <BadgeFaces item={item} tone={tone} />
+                      <BadgeFaces item={item} />
                     </span>
                   </button>
                   <span aria-hidden="true" className="pointer-events-none absolute block" style={{ left: W / 2 - g.clipW / 2, top: 0, width: g.clipW, height: g.clipH + 10 * g.u }}>
@@ -1154,18 +1135,6 @@ export function TeamLanyardRail({
                     <span className="absolute block bg-white/50" style={{ left: "30%", right: "30%", top: 1, height: 1 }} />
                     <span className="absolute left-1/2 block -translate-x-1/2 rounded-full bg-background" style={{ top: g.clipH * 0.14, width: g.clipH * 0.34, height: g.clipH * 0.34, boxShadow: "inset 0 1px 1px color-mix(in oklab, black 45%, transparent)" }} />
                   </span>
-                  {isFlipped && links.length > 0 && (
-                    <div ref={(node) => { linkLayers.current[i] = node; }} data-links className="pointer-events-none absolute left-0 transition-opacity duration-150 motion-reduce:transition-none" style={{ top: cardOffset, width: W, height: g.H, fontSize: base, opacity: 0, visibility: "hidden" }}>
-                      <div className="absolute bottom-[0.75em] left-[0.6em] flex flex-col items-start gap-[0.1em]">
-                        {links.map((link) => (
-                          <a key={link.label} href={link.href} onPointerDown={(event) => { event.stopPropagation(); stop(); }} onFocus={stop} className={`${LINK_ROW} pointer-events-auto text-card-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring`}>
-                            <LinkIcon label={link.label} />
-                            {link.label}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </span>
               </span>
             </div>
