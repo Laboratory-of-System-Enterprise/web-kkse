@@ -34,7 +34,7 @@ function QuoteWatermark() {
 export default function AboutSection() {
   const { about } = useLandingConfig();
   return (
-    <section className="min-h-[100dvh] flex flex-col justify-center py-9 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
+    <section className="min-h-[100svh] sm:min-h-[100dvh] flex flex-col justify-center py-9 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
       <LseSectionWatermark tone="light" variant="tr-bl" />
 

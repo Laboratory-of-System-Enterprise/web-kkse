@@ -9,7 +9,7 @@ export default function DivisionsSection() {
   const { divisions } = useLandingConfig();
 
   return (
-    <section className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-[#FAF5EA] py-9 sm:py-8">
+    <section className="relative flex min-h-[100svh] sm:min-h-[100dvh] flex-col justify-center overflow-hidden bg-[#FAF5EA] py-9 sm:py-8">
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(#722F37_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06]"
         aria-hidden="true"

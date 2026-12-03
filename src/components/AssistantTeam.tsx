@@ -15,7 +15,7 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-8 sm:py-5"
+      className="relative min-h-[100svh] sm:min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-8 sm:py-5"
     >
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 

@@ -26,7 +26,7 @@ export default function PracticumModules() {
   const ActiveIcon = ICON_MAP[activeCourse.iconKey] ?? Database;
 
   return (
-    <section className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-9 sm:py-8">
+    <section className="relative min-h-[100svh] sm:min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-9 sm:py-8">
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 
       <div className="relative z-10 mx-auto w-full max-w-4xl px-4 sm:px-6">

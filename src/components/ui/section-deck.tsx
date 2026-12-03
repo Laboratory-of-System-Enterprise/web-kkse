@@ -161,11 +161,41 @@ export function SectionDeck({
 
   const applyFrameStyles = React.useCallback((ordered: SlotRecord[], reduced: boolean) => {
     const vh = viewportHRef.current || 900;
+    const isMobileDeck = (viewportWRef.current || 1200) < 768;
 
     for (let i = 0; i < ordered.length; i++) {
       const slot = ordered[i];
       const frame = slot.frameEl;
       if (!frame) continue;
+
+      if (isMobileDeck) {
+        // On mobile touch scroll, let native compositor sticky stacking run at 60fps
+        // without async JS scale/borderRadius clip-mask mutations that cause layer flicker.
+        let hiddenOnMobile = false;
+        const scrollYNow = window.scrollY;
+        for (let j = i + 1; j < ordered.length; j++) {
+          const later = ordered[j];
+          if ((later.height || 0) >= vh - 2 && scrollYNow >= later.flowTop + 24) {
+            hiddenOnMobile = true;
+            break;
+          }
+        }
+        if (slot.stickyEl) {
+          slot.stickyEl.style.visibility = hiddenOnMobile ? "hidden" : "";
+          slot.stickyEl.style.pointerEvents = hiddenOnMobile ? "none" : "";
+        }
+        if (hiddenOnMobile) continue;
+
+        const nextSlot = ordered[i + 1];
+        const leave = nextSlot ? clamp01(springsRef.current.get(nextSlot.index)?.value ?? 0) : 0;
+        frame.style.transform = "";
+        frame.style.transformOrigin = "";
+        if (slot.index === 0) frame.style.borderRadius = "";
+        if (slot.scrimEl) {
+          slot.scrimEl.style.opacity = leave > 0.01 ? (leave * 0.24).toFixed(3) : "0";
+        }
+        continue;
+      }
 
       // Hide slots 100% occluded by a full-viewport card stacked above them so
       // background `preserve-3d` widgets (TeamLanyardRail / PictureRailGallery)
@@ -845,7 +875,7 @@ export function DeckSection({
         <div
           ref={frameRef}
           className={cn(
-            "relative w-full overflow-clip will-change-transform [backface-visibility:hidden] [contain:layout_style_paint]",
+            "relative w-full overflow-clip [backface-visibility:hidden] md:will-change-transform md:[contain:layout_style_paint]",
             index > 0 &&
               "rounded-t-[26px] sm:rounded-t-[34px] shadow-[0_-10px_24px_rgba(20,6,8,0.26)] border-t border-[#722F37]/20",
           )}

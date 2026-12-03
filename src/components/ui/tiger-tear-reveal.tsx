@@ -122,7 +122,7 @@ const VIEW_W = 1000
 const CX = 500
 const CY = 318
 const FAR = 4000
-const FRAME = "36 44 928 468"
+const FRAME = "20 34 960 478"
 
 const d = (pts: Pt[], close = true) =>
   "M" + pts.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L") + (close ? "Z" : "")
@@ -233,11 +233,11 @@ export default function TigerTearReveal({
       const vw = window.innerWidth || 1000
       const vh = window.innerHeight || 600
       // Scale vertical clear distance on portrait screens so both halves exit viewport edges smoothly
-      const viewBoxAspect = 928 / 468
+      const viewBoxAspect = 960 / 478
       const viewportAspect = vw / vh
       if (viewportAspect < viewBoxAspect) {
-        const visibleSvgH = vh / (vw / 928)
-        setTravelScale(Math.max(1, Math.min(4.2, (visibleSvgH / 468) * 1.12)))
+        const visibleSvgH = vh / (vw / 960)
+        setTravelScale(Math.max(1, Math.min(4.2, (visibleSvgH / 478) * 1.12)))
       } else {
         setTravelScale(1)
       }
@@ -381,6 +381,7 @@ export default function TigerTearReveal({
 
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 0) return
+      const now = performance.now()
       const currentY = e.touches[0].clientY
       const dy = touchY - currentY
       touchY = currentY
@@ -392,7 +393,10 @@ export default function TigerTearReveal({
         return
       }
 
-      if (window.scrollY <= 2 && dy < 0) {
+      if (window.scrollY <= 2 && dy < -3) {
+        if (arrivedTopAt === 0 || now - arrivedTopAt < 240) {
+          return
+        }
         e.preventDefault()
         targetP = clamp01(targetP + dy * 0.0036)
         startLoop()
@@ -488,10 +492,9 @@ export default function TigerTearReveal({
           Hidden until the crack finishes and the paper begins parting
          =============================================================== */}
       <div
-        className="relative z-10 h-full w-full overflow-hidden will-change-transform"
+        className="relative z-10 h-full w-full overflow-hidden"
         style={{
           opacity: s.open > 0.005 ? 1 : 0,
-          visibility: s.open > 0.005 ? "visible" : "hidden",
           transform: `scale(${enterScale.toFixed(4)})`,
           transformOrigin: "center center",
         }}
@@ -509,10 +512,11 @@ export default function TigerTearReveal({
           preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label={(tagline ? tagline + ". " : "") + word}
-          className="pointer-events-none fixed inset-0 z-[60] h-screen w-screen"
+          className="fixed inset-0 z-[60] h-full w-full pointer-events-auto"
           style={{
             overflow: "visible",
             display: "block",
+            touchAction: "none",
           }}
         >
           <defs>
@@ -525,7 +529,7 @@ export default function TigerTearReveal({
               <stop offset="1" stopColor="#D8C398" />
             </linearGradient>
             <filter id={id + "-soft"} x="-20%" y="-50%" width="140%" height="200%">
-              <feGaussianBlur stdDeviation="10" />
+              <feGaussianBlur stdDeviation="5" />
             </filter>
             <filter id={id + "-lse-tint"} x="0%" y="0%" width="100%" height="100%">
               <feColorMatrix

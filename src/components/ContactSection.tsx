@@ -82,7 +82,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-9 sm:py-8">
+    <section className="relative min-h-[100svh] sm:min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-9 sm:py-8">
       <LseSectionWatermark tone="light" variant="tl-br" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">

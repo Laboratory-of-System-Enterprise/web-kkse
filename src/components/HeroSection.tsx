@@ -171,11 +171,11 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       paper="#EFDFBB"
       ink="#722F37"
       taglineColor="#4E1D23"
-      height="100dvh"
+      height={isMobileViewport ? "100svh" : "100dvh"}
       hint={true}
     >
       {/* Full-Screen Hero Stage with Original Hallway Photography */}
-      <div className="relative h-[100dvh] w-full overflow-hidden bg-[#1A080B]">
+      <div className="relative h-[100svh] sm:h-[100dvh] w-full overflow-hidden bg-[#1A080B]">
         {/* =============================================================
             Z-0: ORIGINAL HALLWAY PHOTOGRAPH & NEUTRAL EDITORIAL GRADIENT
            ============================================================= */}
@@ -225,7 +225,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
             onClick={() => setMobileMenuOpen((o) => !o)}
             aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={mobileMenuOpen}
-            className="pointer-events-auto inline-flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/25 text-white/95 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/15 lg:hidden"
+            className="pointer-events-auto inline-flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/45 sm:bg-black/25 sm:backdrop-blur-md text-white/95 transition-colors hover:border-white/45 hover:bg-white/15 lg:hidden"
           >
             {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -298,7 +298,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 e.preventDefault();
                 scrollTo("kontak");
               }}
-              className="group inline-flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-white/15 bg-[#140608]/90 py-1 pl-3 pr-1 sm:py-1.5 sm:pl-4 sm:pr-1.5 text-[11px] sm:text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-[#722F37]"
+              className="group inline-flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-white/15 bg-[#140608]/95 sm:bg-[#140608]/90 py-1 pl-3 pr-1 sm:py-1.5 sm:pl-4 sm:pr-1.5 text-[11px] sm:text-xs font-semibold text-white sm:backdrop-blur-md transition-colors hover:bg-[#722F37]"
             >
               <span className="sm:hidden">Kontak</span>
               <span className="hidden sm:inline">Hubungi Lab</span>
@@ -354,7 +354,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           cardWidth={heroCardWidth}
           bottomReserve={isMobileViewport ? 64 : 56}
           flipButton={false}
-          height="100dvh"
+          height={isMobileViewport ? "100svh" : "100dvh"}
         />
 
         {/* Minimalist Text-Free Scroll Indicator on Hero Stage */}
@@ -364,7 +364,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           aria-label="Gulir ke bagian berikutnya"
           className="group pointer-events-auto absolute bottom-4 sm:bottom-5 left-1/2 z-30 -translate-x-1/2 rounded-full p-1 text-[#EFDFBB]/75 transition-all duration-300 hover:scale-105 hover:text-[#FAF5EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDFBB]/60"
         >
-          <ScrollCueSymbol capsuleClassName="bg-black/20 backdrop-blur-xs" />
+          <ScrollCueSymbol capsuleClassName="bg-black/30" />
         </button>
       </div>
     </TigerTearReveal>
