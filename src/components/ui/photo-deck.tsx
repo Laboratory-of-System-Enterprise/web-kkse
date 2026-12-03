@@ -391,7 +391,7 @@ export function PhotoDeck({
             >
               <div className="overflow-hidden pb-1">
                 <motion.h3
-                  className="text-[clamp(22px,6vw,30px)] sm:text-[clamp(30px,3.3vw,46px)] font-bold leading-[1.06] tracking-[-0.03em] text-[#722F37]"
+                  className="text-[clamp(26px,7vw,34px)] sm:text-[clamp(36px,4vw,54px)] font-normal leading-[1.04] tracking-[0.005em] text-[#722F37]"
                   variants={{
                     hidden: { y: "100%" },
                     show: { y: "0%", transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },

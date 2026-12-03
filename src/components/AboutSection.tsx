@@ -44,7 +44,7 @@ export default function AboutSection() {
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {about.eyebrow}
           </p>
-          <h2 className="text-2xl sm:text-4xl lg:text-[2.85rem] font-black text-[#722F37] tracking-tight mb-2 sm:mb-2.5 leading-tight text-balance">
+          <h2 className="text-[1.95rem] sm:text-[3rem] lg:text-[3.5rem] font-normal text-[#722F37] tracking-[0.01em] mb-2 sm:mb-2.5 leading-[1.08] text-balance">
             {about.title}
           </h2>
           <p className="text-xs sm:text-[13.5px] text-[#722F37]/75 leading-relaxed text-pretty max-w-2xl mx-auto">
@@ -57,7 +57,7 @@ export default function AboutSection() {
           <div className="flex justify-center mb-3.5">
             <TabList aria-label="Visi dan Misi Laboratorium" className="justify-center">
               {TABS.map((tab) => (
-                <Tab key={tab.id} value={tab.id} className="text-[13px] sm:text-[15px]">
+                <Tab key={tab.id} value={tab.id} className="text-[14px] sm:text-[17px] tracking-[0.015em]">
                   {tab.label}
                 </Tab>
               ))}
@@ -73,7 +73,7 @@ export default function AboutSection() {
               style={{ paddingTop: 0 }}
               className="relative z-10 max-w-2xl mx-auto text-center"
             >
-              <blockquote className="text-[15px] sm:text-xl md:text-[21px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
+              <blockquote className="text-[17px] sm:text-2xl md:text-[25px] italic font-normal leading-relaxed tracking-[0.01em] text-[#722F37] text-pretty">
                 &ldquo;{about.visionQuote}&rdquo;
               </blockquote>
             </TabPanel>
@@ -92,7 +92,7 @@ export default function AboutSection() {
                     <span className="font-mono text-[10px] font-semibold tracking-widest text-[#722F37]/45 mb-1.5 tabular-nums">
                       {item.code}
                     </span>
-                    <p className="font-hand text-xs sm:text-[13.5px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
+                    <p className="font-hand text-[13.5px] sm:text-[15.5px] italic font-normal leading-relaxed tracking-[0.01em] text-[#722F37] text-pretty">
                       &ldquo;{item.text}&rdquo;
                     </p>
                   </li>

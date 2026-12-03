@@ -34,7 +34,7 @@ export default function PracticumModules() {
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {practicum.eyebrow}
           </p>
-          <h2 className="mb-2.5 sm:mb-4 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
+          <h2 className="mb-2.5 sm:mb-4 text-[1.95rem] font-normal leading-[1.08] tracking-[0.01em] text-[#722F37] sm:text-[3rem] lg:text-[3.5rem]">
             {practicum.heading}
           </h2>
           <p className="mx-auto max-w-xl text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
@@ -79,7 +79,7 @@ export default function PracticumModules() {
                   </span>
                 </div>
 
-                <h3 className="mt-3 sm:mt-4 text-xl font-black leading-tight tracking-tight text-[#722F37] sm:text-[1.7rem]">
+                <h3 className="mt-3 sm:mt-4 text-[1.45rem] font-normal leading-[1.1] tracking-[0.01em] text-[#722F37] sm:text-[2.05rem]">
                   {activeCourse.name}
                 </h3>
 

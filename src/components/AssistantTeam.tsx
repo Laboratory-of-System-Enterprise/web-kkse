@@ -24,7 +24,7 @@ export default function AssistantTeam() {
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           {team.eyebrow}
         </p>
-        <h2 className="mb-2 sm:mb-4 text-2xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
+        <h2 className="mb-2 sm:mb-4 text-[1.95rem] font-normal leading-[1.08] tracking-[0.01em] text-[#722F37] sm:text-[3rem] lg:text-[3.5rem]">
           {team.heading}
         </h2>
         <p className="mx-auto max-w-2xl text-xs leading-snug text-[#722F37]/80">

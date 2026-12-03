@@ -90,7 +90,7 @@ export default function ContactSection() {
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {contact.eyebrow}
           </p>
-          <h2 className="mb-2 sm:mb-3.5 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="mb-2 sm:mb-3.5 text-[1.9rem] font-normal leading-[1.08] tracking-[0.01em] text-[#722F37] sm:text-[3rem] lg:text-[3.4rem]">
             {contact.heading}
           </h2>
           <p className="mx-auto max-w-lg text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
@@ -106,7 +106,7 @@ export default function ContactSection() {
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D8C398]">
                 {contact.panelLabel}
               </p>
-              <h3 className="mt-1.5 text-xl sm:text-2xl font-black tracking-tight text-[#FAF5EA]">
+              <h3 className="mt-1.5 text-2xl sm:text-[1.85rem] font-normal tracking-[0.01em] text-[#FAF5EA]">
                 {contact.panelTitle}
               </h3>
               <p className="mt-1.5 sm:mt-2 text-xs leading-relaxed text-[#EFDFBB]/80">
@@ -131,7 +131,7 @@ export default function ContactSection() {
           </div>
 
           <div className="p-5 sm:p-7 text-[#722F37] lg:col-span-7">
-            <h3 className="text-lg sm:text-xl font-extrabold text-[#722F37]">
+            <h3 className="text-xl sm:text-[1.5rem] font-normal tracking-[0.01em] text-[#722F37]">
               Kirim Pesan Kemitraan
             </h3>
 

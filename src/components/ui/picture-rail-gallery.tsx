@@ -774,7 +774,7 @@ export function PictureRailGallery({
       {(eyebrow || heading) && (
         <header className="relative z-10 mt-0 sm:-mt-7 flex flex-col items-center gap-1 px-4 sm:px-6 pt-0 text-center">
           {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">{eyebrow}</p>}
-          {heading && <h2 className="text-balance text-2xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">{heading}</h2>}
+          {heading && <h2 className="text-balance text-[1.95rem] font-normal leading-[1.08] tracking-[0.01em] text-[#722F37] sm:text-[3rem] lg:text-[3.5rem]">{heading}</h2>}
         </header>
       )}
 
@@ -1431,7 +1431,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
 
             <h3
               id={titleId}
-              className="mt-3.5 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-[1.7rem]"
+              className="mt-3.5 text-[1.75rem] font-normal leading-[1.08] tracking-[0.01em] text-[#722F37] sm:text-[2.1rem]"
               style={{ fontFamily: '"Coolvetica", "Nunito", "Plus Jakarta Sans", sans-serif', fontSynthesis: "none" }}
             >
               {item.title}

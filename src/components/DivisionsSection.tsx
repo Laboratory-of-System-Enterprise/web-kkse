@@ -21,7 +21,7 @@ export default function DivisionsSection() {
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {divisions.eyebrow}
           </p>
-          <h2 className="text-2xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="text-[1.9rem] font-normal leading-[1.08] tracking-[0.01em] text-[#722F37] sm:text-[3rem] lg:text-[3.4rem]">
             {divisions.heading}
           </h2>
         </div>
