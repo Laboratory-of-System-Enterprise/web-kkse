@@ -17,7 +17,7 @@ import { MenuToggle } from "@/components/admin/MenuToggle";
 const BRANCH_ITEMS: BranchedMenuItem[] = [
   { value: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   {
-    label: "Konten Landing",
+    label: "Konten",
     children: [
       { value: "/admin/homepage", label: "Landing Page", icon: Home },
       { value: "/admin/assistants", label: "Tim Asisten & Alumni", icon: Users },
