@@ -22,9 +22,10 @@ function getSupabaseConfig(): { url: string; key: string } | null {
 }
 
 function supabaseHeaders(key: string, extra?: Record<string, string>): Record<string, string> {
+  const isOpaqueKey = key.startsWith("sb_secret_") || key.startsWith("sb_publishable_");
   return {
     apikey: key,
-    Authorization: `Bearer ${key}`,
+    ...(isOpaqueKey ? {} : { Authorization: `Bearer ${key}` }),
     "Content-Type": "application/json",
     ...extra,
   };
