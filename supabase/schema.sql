@@ -23,7 +23,12 @@ alter table public.landing_config enable row level security;
 alter table public.inquiries enable row level security;
 
 -- Server Next.js menggunakan SUPABASE_SERVICE_ROLE_KEY sehingga melewati RLS dengan aman.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.landing_config to service_role;
+grant select, insert, update, delete on table public.inquiries to service_role;
+
 -- Policy di bawah opsional jika suatu saat membaca config publik via anon key:
+grant select on table public.landing_config to anon, authenticated;
 drop policy if exists "Public can read landing config" on public.landing_config;
 create policy "Public can read landing config"
   on public.landing_config
