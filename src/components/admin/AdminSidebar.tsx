@@ -9,7 +9,6 @@ import {
   Home,
   Users,
   Mail,
-  ExternalLink,
   LogOut,
 } from "lucide-react";
 import BranchedMenu, { type BranchedMenuItem } from "@/components/admin/BranchedMenu";
@@ -199,30 +198,6 @@ export default function AdminSidebar({
               if (isMobile) setIsMobileOpen(false);
             }}
           />
-
-          <div style={{ marginTop: 18, padding: "0 12px" }}>
-            <a
-              href="/"
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "9px 12px",
-                borderRadius: 8,
-                border: "1px solid var(--color-border)",
-                background: "#FAFAFA",
-                color: "var(--color-text-secondary)",
-                fontSize: 12.5,
-                fontWeight: 600,
-                textDecoration: "none",
-              }}
-            >
-              <span>Lihat Landing Page</span>
-              <ExternalLink size={14} />
-            </a>
-          </div>
         </motion.div>
 
         {/* Collapsed State Icons */}
