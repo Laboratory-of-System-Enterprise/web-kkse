@@ -4,17 +4,13 @@ import * as React from "react"
 import { ScrollCueSymbol } from "@/components/ui/scroll-cue"
 
 /**
- * Paper Tear Portal Reveal (Scroll-Gated Edition):
- * - Starts as a full-screen Dutch White poster ("LABORATORY OF SYSTEM / ENTERPRISE")
- *   with no navbar and no buttons.
- * - No matter how fast the user scrolls, the page scroll is locked at the top
- *   until the crack phase and full paper-rip animation complete at a smooth,
- *   controlled cinematic speed.
- * - As the paper tears in two and clears the top & bottom of the viewport,
- *   Section 1 and the Navbar are revealed underneath.
- * - Leftover wheel momentum from a fast scroll flick is absorbed for 400ms
- *   upon completion so the user always lands cleanly on Section 1 before
- *   subsequent scrolling moves down to the next sections.
+ * Paper Tear Portal Reveal (GPU-Composited Zero-Rerender Edition):
+ * - Starts as a full-screen Dutch White poster ("LABORATORY OF SYSTEM / ENTERPRISE").
+ * - Geometry & torn-edge SVG paths are memoized once at mount and pre-warmed on
+ *   two independent GPU-promoted SVG layers (`top` & `bottom`).
+ * - During crack & tear animation, `requestAnimationFrame` drives pure GPU
+ *   `transform: translate3d(...) rotate(...)` + `strokeDashoffset` directly via DOM refs
+ *   with ZERO React re-renders of `children` and ZERO SVG Gaussian blur filter pass.
  */
 
 export interface TigerTearRevealProps {
@@ -68,13 +64,12 @@ export function smooth(a: number, b: number, x: number) {
 
 /** One progress value (0..1) drives the crack, full-screen tear opening, and depth entry. */
 export function stages(p: number) {
-  // Linear/accelerating open curve so the paper never slows to a crawl near the screen edge
   const openRaw = clamp01((p - 0.18) / 0.82)
   const open = openRaw * (0.8 + 0.2 * openRaw)
   return {
-    crack: smooth(0.01, 0.18, p), // Phase 1 (0.01..0.18): crack shoots across ENTERPRISE while paper is whole
-    open, // Phase 2 (0.18..1.00): paper splits and exits the screen edge right at open = 1.0
-    enter: smooth(0.18, 1.0, p), // Revealed section zooms forward (0.94 -> 1.0)
+    crack: smooth(0.01, 0.18, p),
+    open,
+    enter: smooth(0.18, 1.0, p),
     shake: smooth(0.13, 0.19, p) * (1 - smooth(0.2, 0.3, p)),
   }
 }
@@ -83,7 +78,7 @@ export function stages(p: number) {
  * The tear, left to right across the whole sheet: a slight rising diagonal,
  * a slow wander, fine fibres and the odd big tooth. `x` always increases.
  */
-export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500, cy = 318, angle = -6): Pt[] {
+export function tearLine(seed = 11, from = -1200, to = 2200, step = 14, cx = 500, cy = 318, angle = -6): Pt[] {
   const r = rng(seed)
   const slope = Math.tan((angle * Math.PI) / 180)
   const out: Pt[] = []
@@ -98,8 +93,6 @@ export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500
 
 /**
  * Where each half goes as the tear opens.
- * Calibrated to the SVG viewBox (y: 17..539, tear line cy=318) so the last torn
- * paper teeth exit the top & bottom of the viewport at the EXACT instant open === 1.0.
  */
 export function pieceMotion(open: number, travelScale = 1) {
   return {
@@ -122,12 +115,16 @@ const VIEW_W = 1000
 const CX = 500
 const CY = 318
 const FAR = 4000
-const FRAME = "20 34 960 478"
+const FRAME_X = 20
+const FRAME_Y = 34
+const FRAME_W = 960
+const FRAME_H = 478
+const FRAME = `${FRAME_X} ${FRAME_Y} ${FRAME_W} ${FRAME_H}`
+const FRAME_CENTER_Y = FRAME_Y + FRAME_H / 2 // 273
 
 const d = (pts: Pt[], close = true) =>
   "M" + pts.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L") + (close ? "Z" : "")
 
-// Where the paper curls back over the gap: [x along the tear, half-width, depth].
 const CURLS: Record<"top" | "bottom", [number, number, number][]> = {
   top: [
     [300, 44, 30],
@@ -141,68 +138,163 @@ const CURLS: Record<"top" | "bottom", [number, number, number][]> = {
   ],
 }
 
-function Half({
-  id,
-  side,
-  line,
-  open,
-  travelScale,
-  children,
-}: {
-  id: string
-  side: "top" | "bottom"
-  line: Pt[]
-  open: number
-  travelScale: number
-  children: React.ReactNode
-}) {
+interface StaticHalfGeom {
+  clipD: string
+  lineD: string
+  coreD: string
+  curlsD: string[]
+}
+
+function buildHalfGeom(side: "top" | "bottom", line: Pt[]): StaticHalfGeom {
   const up = side === "top"
-  const m = pieceMotion(open, travelScale)[side]
   const shape = up
     ? [[line[0][0], -FAR] as Pt, [line[line.length - 1][0], -FAR] as Pt, ...[...line].reverse()]
     : [...line, [line[line.length - 1][0], FAR] as Pt, [line[0][0], FAR] as Pt]
-  const widths = fibreWidths(line.length, open, up ? 5 : 8)
+  const widths = fibreWidths(line.length, 1, up ? 5 : 8)
   const core = line.concat(line.map(([x, y], i) => [x, y + (up ? -widths[i] : widths[i])] as Pt).reverse())
-  const curls = CURLS[side].map(([cx, hw, depth]) => {
+  const curlsD = CURLS[side].map(([cx, hw, depth]) => {
     const pts = line.filter(([x]) => Math.abs(x - cx) <= hw)
     const back = pts.map(([x, y]) => {
       const s = Math.cos(((x - cx) / hw) * (Math.PI / 2))
-      return [x + (up ? 6 : -6) * s * open, y + (up ? 1 : -1) * depth * s * s * Math.min(1, open * 2.5)] as Pt
+      return [x + (up ? 6 : -6) * s, y + (up ? 1 : -1) * depth * s * s] as Pt
     })
     return d(pts.concat(back.reverse()))
   })
-  const transform =
-    "translate(" + m.dx.toFixed(2) + " " + m.dy.toFixed(2) + ") rotate(" + m.rot.toFixed(3) + " " + CX + " " + CY + ")"
-  const clip = id + "-" + side
-  return (
-    <g transform={transform}>
-      {/* Realistic drop shadow cast onto the revealed section below */}
-      {open > 0 ? (
-        <path
-          d={d(line, false)}
-          fill="none"
-          stroke="#2A0E12"
-          strokeOpacity={0.36 * Math.min(1, open * 4) * (1 - open * 0.45)}
-          strokeWidth={24}
-          transform={"translate(0 " + (up ? 12 : -12) + ")"}
-          filter={"url(#" + id + "-soft)"}
-        />
-      ) : null}
-      <clipPath id={clip}>
-        <path d={d(shape)} />
-      </clipPath>
-      <g clipPath={"url(#" + clip + ")"}>{children}</g>
-      {open > 0 ? (
-        <>
-          <path d={d(core)} fill="#FAF5EA" />
-          {curls.map((c, i) => (
-            <path key={i} d={c} fill={"url(#" + id + "-curl-" + side + ")"} stroke="#FAF5EA" strokeWidth={1} />
-          ))}
-        </>
-      ) : null}
-    </g>
-  )
+  return {
+    clipD: d(shape),
+    lineD: d(line, false),
+    coreD: d(core),
+    curlsD,
+  }
 }
+
+const SheetArt = React.memo(function SheetArt({
+  paper,
+  tagline,
+  taglineColor,
+  word,
+  ink,
+  fontFamily,
+}: {
+  paper: string
+  tagline: string
+  taglineColor: string
+  word: string
+  ink: string
+  fontFamily: string
+}) {
+  return (
+    <>
+      <rect x={-FAR} y={-FAR} width={FAR * 2 + VIEW_W} height={FAR * 2} fill={paper} />
+      <g opacity={0.08} aria-hidden="true">
+        <image
+          href="/images/lse-logo.png"
+          x={820}
+          y={-20}
+          width={310}
+          height={310}
+          transform="rotate(-12 975 135)"
+        />
+        <image
+          href="/images/lse-logo.png"
+          x={-110}
+          y={280}
+          width={270}
+          height={270}
+          transform="rotate(16 25 415)"
+        />
+      </g>
+      {tagline ? (
+        <text
+          x={CX}
+          y={150}
+          textAnchor="middle"
+          fill={taglineColor}
+          style={{ font: '700 32px "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif', letterSpacing: "0.42em" }}
+        >
+          {tagline}
+        </text>
+      ) : null}
+      <text
+        x={CX}
+        y={404}
+        textAnchor="middle"
+        textLength={880}
+        lengthAdjust="spacingAndGlyphs"
+        fill={ink}
+        style={{ fontFamily, fontSize: 250, fontWeight: 400, letterSpacing: 0 }}
+      >
+        {word}
+      </text>
+    </>
+  )
+})
+
+const HalfLayer = React.memo(function HalfLayer({
+  svgRef,
+  id,
+  side,
+  geom,
+  children,
+}: {
+  svgRef: React.RefObject<SVGSVGElement>
+  id: string
+  side: "top" | "bottom"
+  geom: StaticHalfGeom
+  children: React.ReactNode
+}) {
+  const up = side === "top"
+  const clipId = `${id}-${side}`
+  const gradId = `${id}-curl-${side}`
+  return (
+    <svg
+      ref={svgRef}
+      viewBox={FRAME}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[60] h-full w-full will-change-transform [backface-visibility:hidden]"
+      style={{
+        overflow: "visible",
+        display: "block",
+        opacity: 0,
+      }}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1={up ? "0" : "1"} x2="0" y2={up ? "1" : "0"}>
+          <stop offset="0" stopColor="#FAF5EA" />
+          <stop offset="1" stopColor="#D8C398" />
+        </linearGradient>
+        <clipPath id={clipId}>
+          <path d={geom.clipD} />
+        </clipPath>
+      </defs>
+
+      {/* Lightweight layered soft drop shadow (no expensive runtime feGaussianBlur filter) */}
+      <path
+        d={geom.lineD}
+        fill="none"
+        stroke="#2A0E12"
+        strokeOpacity={0.07}
+        strokeWidth={22}
+        transform={`translate(0 ${up ? 10 : -10})`}
+      />
+      <path
+        d={geom.lineD}
+        fill="none"
+        stroke="#2A0E12"
+        strokeOpacity={0.14}
+        strokeWidth={9}
+        transform={`translate(0 ${up ? 6 : -6})`}
+      />
+
+      <g clipPath={`url(#${clipId})`}>{children}</g>
+      <path d={geom.coreD} fill="#FAF5EA" />
+      {geom.curlsD.map((c, i) => (
+        <path key={i} d={c} fill={`url(#${gradId})`} stroke="#FAF5EA" strokeWidth={1} />
+      ))}
+    </svg>
+  )
+})
 
 // ---------------------------------------------------------------- component
 
@@ -220,72 +312,165 @@ export default function TigerTearReveal({
   children,
 }: TigerTearRevealProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
-  const id = "ttr" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
-  const line = React.useMemo(() => tearLine(), [])
-  const [pState, setPState] = React.useState<number>(progress ?? 0)
-  const [travelScale, setTravelScale] = React.useState(1)
-  const openCurtainRef = React.useRef<() => void>(() => {})
+  const heroLayerRef = React.useRef<HTMLDivElement | null>(null)
+  const wholeSvgRef = React.useRef<SVGSVGElement | null>(null)
+  const topSvgRef = React.useRef<SVGSVGElement | null>(null)
+  const bottomSvgRef = React.useRef<SVGSVGElement | null>(null)
+  const crackLeftRef = React.useRef<SVGPathElement | null>(null)
+  const crackRightRef = React.useRef<SVGPathElement | null>(null)
+  const hintWrapRef = React.useRef<HTMLDivElement | null>(null)
 
+  const id = "ttr" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const controlled = progress !== undefined
 
+  const geom = React.useMemo(() => {
+    const line = tearLine(11, -1200, 2200, 14)
+    const leftPts = line.filter(([x]) => x <= CX && x >= -160).reverse()
+    const rightPts = line.filter(([x]) => x >= CX && x <= 1160)
+    return {
+      top: buildHalfGeom("top", line),
+      bottom: buildHalfGeom("bottom", line),
+      crackLeftD: leftPts.length > 1 ? d(leftPts, false) : "",
+      crackRightD: rightPts.length > 1 ? d(rightPts, false) : "",
+    }
+  }, [])
+
+  const [curtainMounted, setCurtainMounted] = React.useState<boolean>(() => {
+    if (progress !== undefined) return stages(clamp01(progress)).open < 0.998
+    return true
+  })
+
+  const viewportMetricsRef = React.useRef({ svgScale: 1, travelScale: 1, originYOffsetPx: 0 })
+  const openCurtainRef = React.useRef<() => void>(() => {})
+  const progressRef = React.useRef<number>(progress ?? 0)
+  const lastEventAtRef = React.useRef<number>(0)
+
+  const applyVisual = React.useCallback((p: number) => {
+    progressRef.current = p
+    const s = stages(p)
+    const done = s.open >= 0.998
+    setCurtainMounted((prev) => (prev === !done ? prev : !done))
+
+    if (heroLayerRef.current) {
+      heroLayerRef.current.style.opacity = s.open > 0.005 ? "1" : "0"
+    }
+
+    if (hintWrapRef.current) {
+      hintWrapRef.current.style.display = hint && !controlled && s.open < 0.15 ? "flex" : "none"
+      hintWrapRef.current.style.opacity = String(Math.max(0, 0.72 - s.crack * 3.2))
+    }
+
+    const now = performance.now()
+    if (now - lastEventAtRef.current > 32 || p === 0 || p >= 0.998) {
+      lastEventAtRef.current = now
+      window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: s.open }))
+    }
+
+    if (done) return
+
+    const { svgScale, travelScale, originYOffsetPx } = viewportMetricsRef.current
+    const shake = Math.sin(p * 900) * 5 * s.shake
+    const shakeX = shake * svgScale
+    const shakeY = shake * 0.4 * svgScale
+
+    if (s.open <= 0.0005) {
+      if (wholeSvgRef.current) {
+        wholeSvgRef.current.style.opacity = "1"
+        wholeSvgRef.current.style.transform =
+          s.shake > 0.001 ? `translate3d(${shakeX.toFixed(2)}px, ${shakeY.toFixed(2)}px, 0)` : ""
+      }
+      if (topSvgRef.current) topSvgRef.current.style.opacity = "0"
+      if (bottomSvgRef.current) bottomSvgRef.current.style.opacity = "0"
+
+      const dashOffset = (1000 * (1 - s.crack)).toFixed(1)
+      if (crackLeftRef.current) {
+        crackLeftRef.current.style.opacity = s.crack > 0.002 ? "1" : "0"
+        crackLeftRef.current.setAttribute("stroke-dashoffset", dashOffset)
+      }
+      if (crackRightRef.current) {
+        crackRightRef.current.style.opacity = s.crack > 0.002 ? "1" : "0"
+        crackRightRef.current.setAttribute("stroke-dashoffset", dashOffset)
+      }
+      return
+    }
+
+    if (wholeSvgRef.current) wholeSvgRef.current.style.opacity = "0"
+    const motion = pieceMotion(s.open, travelScale)
+    const origin = `50% calc(50% + ${originYOffsetPx.toFixed(2)}px)`
+
+    if (topSvgRef.current) {
+      topSvgRef.current.style.opacity = "1"
+      topSvgRef.current.style.transformOrigin = origin
+      topSvgRef.current.style.transform = `translate3d(${(motion.top.dx * svgScale + shakeX).toFixed(2)}px, ${(
+        motion.top.dy * svgScale +
+        shakeY
+      ).toFixed(2)}px, 0) rotate(${motion.top.rot.toFixed(3)}deg)`
+    }
+
+    if (bottomSvgRef.current) {
+      bottomSvgRef.current.style.opacity = "1"
+      bottomSvgRef.current.style.transformOrigin = origin
+      bottomSvgRef.current.style.transform = `translate3d(${(motion.bottom.dx * svgScale + shakeX).toFixed(2)}px, ${(
+        motion.bottom.dy * svgScale +
+        shakeY
+      ).toFixed(2)}px, 0) rotate(${motion.bottom.rot.toFixed(3)}deg)`
+    }
+  }, [controlled, hint])
+
   React.useEffect(() => {
-    const updateTravelScale = () => {
+    const syncMetrics = () => {
       const vw = window.innerWidth || 1000
       const vh = window.innerHeight || 600
-      // Scale vertical clear distance on portrait screens so both halves exit viewport edges smoothly
-      const viewBoxAspect = 960 / 478
+      const svgScale = Math.min(vw / FRAME_W, vh / FRAME_H)
+      const viewBoxAspect = FRAME_W / FRAME_H
       const viewportAspect = vw / vh
-      if (viewportAspect < viewBoxAspect) {
-        const visibleSvgH = vh / (vw / 960)
-        setTravelScale(Math.max(1, Math.min(4.2, (visibleSvgH / 478) * 1.12)))
-      } else {
-        setTravelScale(1)
-      }
+      const travelScale =
+        viewportAspect < viewBoxAspect
+          ? Math.max(1, Math.min(4.2, ((vh / (vw / FRAME_W)) / FRAME_H) * 1.12))
+          : 1
+      const originYOffsetPx = (CY - FRAME_CENTER_Y) * svgScale
+      viewportMetricsRef.current = { svgScale, travelScale, originYOffsetPx }
+      applyVisual(progressRef.current)
     }
-    updateTravelScale()
-    window.addEventListener("resize", updateTravelScale, { passive: true })
-    return () => window.removeEventListener("resize", updateTravelScale)
-  }, [])
+    syncMetrics()
+    window.addEventListener("resize", syncMetrics, { passive: true })
+    return () => window.removeEventListener("resize", syncMetrics)
+  }, [applyVisual, curtainMounted])
 
   React.useEffect(() => {
     if (controlled) {
-      const cp = clamp01(progress ?? 0)
-      setPState(cp)
-      window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: smooth(0.2, 0.98, cp) }))
+      applyVisual(clamp01(progress ?? 0))
       return
     }
 
     let currentP = window.scrollY > 10 ? 1 : 0
     let targetP = currentP
     let rafId = 0
+    let lastTime = 0
     let arrivedTopAt = 0
     let touchY = 0
 
-    const broadcast = (p: number) => {
-      setPState(p)
-      const openRaw = clamp01((p - 0.18) / 0.82)
-      const openNow = openRaw * (0.8 + 0.2 * openRaw)
-      window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: openNow }))
-    }
+    applyVisual(currentP)
 
-    broadcast(currentP)
-
-    const tick = () => {
+    const tick = (now: number) => {
       rafId = 0
-      // Once scrolling down reaches the final 10% at the edge of the screen (>= 0.90),
-      // auto-finish to 1.0 so the paper never stops right at the screen rim without showing Navbar!
+      const dtMs = lastTime ? Math.min(34, Math.max(4, now - lastTime)) : 16.67
+      lastTime = now
+      const stepMult = dtMs / 16.6667
+
       if (targetP >= 0.9 && targetP > currentP) {
         targetP = 1
       }
       const diff = targetP - currentP
       if (Math.abs(diff) > 0.0004) {
         const isCracking = currentP < 0.18 && targetP > currentP
-        const maxStep = isCracking ? 0.018 : 0.034
-        const damped = diff * 0.24
+        const maxStep = (isCracking ? 0.022 : 0.04) * stepMult
+        const alpha = 1 - Math.pow(1 - 0.24, stepMult)
+        const damped = diff * alpha
         const step =
           diff > 0
-            ? Math.min(maxStep, Math.max(0.006, damped))
-            : Math.max(-maxStep * 1.2, Math.min(-0.006, damped))
+            ? Math.min(maxStep, Math.max(0.006 * stepMult, damped))
+            : Math.max(-maxStep * 1.2, Math.min(-0.006 * stepMult, damped))
 
         if (Math.abs(diff) <= Math.abs(step)) {
           currentP = targetP
@@ -298,25 +483,29 @@ export default function TigerTearReveal({
           targetP = 1
         }
 
-        broadcast(currentP)
+        applyVisual(currentP)
         if (Math.abs(targetP - currentP) > 0.0004) {
           rafId = requestAnimationFrame(tick)
+        } else {
+          lastTime = 0
         }
       } else {
         currentP = targetP >= 0.992 ? 1 : targetP
-        broadcast(currentP)
+        lastTime = 0
+        applyVisual(currentP)
       }
     }
 
     const startLoop = () => {
-      if (!rafId) rafId = requestAnimationFrame(tick)
+      if (!rafId) {
+        lastTime = 0
+        rafId = requestAnimationFrame(tick)
+      }
     }
 
     const onWheel = (e: WheelEvent) => {
       const now = performance.now()
 
-      // Case 1: Tear is still visible on screen (currentP < 1) -> drive tear proportionally;
-      // the exact instant the paper edges exit the screen (currentP === 1), native scrolling takes over!
       if (currentP < 0.999) {
         e.preventDefault()
         if (window.scrollY > 0) window.scrollTo(0, 0)
@@ -330,7 +519,6 @@ export default function TigerTearReveal({
         return
       }
 
-      // Case 2: User is at the top of Section 1 (scrollY <= 2) and scrolls UP -> bring the torn paper back!
       if (window.scrollY <= 2 && e.deltaY < 0) {
         if (now - arrivedTopAt < 160) {
           e.preventDefault()
@@ -423,59 +611,20 @@ export default function TigerTearReveal({
       window.removeEventListener("touchstart", onTouchStart)
       window.removeEventListener("touchmove", onTouchMove)
     }
-  }, [controlled, progress])
+  }, [applyVisual, controlled, progress])
 
-  const s = stages(pState)
-  const shake = Math.sin(pState * 900) * 5 * s.shake
-  const crackReach = s.crack * 620
-  const crack = line.filter(([x]) => Math.abs(x - CX) <= crackReach)
-
-  const enterScale = 1
-
-  const sheet = (
-    <>
-      <rect x={-FAR} y={-FAR} width={FAR * 2 + VIEW_W} height={FAR * 2} fill={paper} />
-      <g filter={`url(#${id}-lse-tint)`} aria-hidden="true">
-        <image
-          href="/images/lse-logo.png"
-          x={820}
-          y={-20}
-          width={310}
-          height={310}
-          transform="rotate(-12 975 135)"
-        />
-        <image
-          href="/images/lse-logo.png"
-          x={-110}
-          y={280}
-          width={270}
-          height={270}
-          transform="rotate(16 25 415)"
-        />
-      </g>
-      {tagline ? (
-        <text
-          x={CX}
-          y={150}
-          textAnchor="middle"
-          fill={taglineColor}
-          style={{ font: '700 32px "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif', letterSpacing: "0.42em" }}
-        >
-          {tagline}
-        </text>
-      ) : null}
-      <text
-        x={CX}
-        y={404}
-        textAnchor="middle"
-        textLength={880}
-        lengthAdjust="spacingAndGlyphs"
-        fill={ink}
-        style={{ fontFamily, fontSize: 250, fontWeight: 400, letterSpacing: 0 }}
-      >
-        {word}
-      </text>
-    </>
+  const sheetNode = React.useMemo(
+    () => (
+      <SheetArt
+        paper={paper}
+        tagline={tagline}
+        taglineColor={taglineColor}
+        word={word}
+        ink={ink}
+        fontFamily={fontFamily}
+      />
+    ),
+    [paper, tagline, taglineColor, word, ink, fontFamily],
   )
 
   return (
@@ -487,91 +636,80 @@ export default function TigerTearReveal({
         background: "#EFDFBB",
       }}
     >
-      {/* ===============================================================
-          LAYER 1 (UNDERNEATH THE PAPER): THE REVEALED FIRST SECTION
-          Hidden until the crack finishes and the paper begins parting
-         =============================================================== */}
+      {/* Revealed Hero underneath */}
       <div
+        ref={heroLayerRef}
         className="relative z-10 h-full w-full overflow-hidden"
         style={{
-          opacity: s.open > 0.005 ? 1 : 0,
-          transform: `scale(${enterScale.toFixed(4)})`,
-          transformOrigin: "center center",
+          opacity: 0,
         }}
       >
         {children}
       </div>
 
-      {/* ===============================================================
-          LAYER 2 (FIXED FULL-SCREEN PAPER CURTAIN):
-          Stays locked over the viewport until the crack + tear finishes!
-         =============================================================== */}
-      {s.open < 0.998 && (
-        <svg
-          viewBox={FRAME}
-          preserveAspectRatio="xMidYMid meet"
-          role="img"
-          aria-label={(tagline ? tagline + ". " : "") + word}
-          className="fixed inset-0 z-[60] h-full w-full pointer-events-auto"
-          style={{
-            overflow: "visible",
-            display: "block",
-            touchAction: "none",
-          }}
-        >
-          <defs>
-            <linearGradient id={id + "-curl-top"} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FAF5EA" />
-              <stop offset="1" stopColor="#D8C398" />
-            </linearGradient>
-            <linearGradient id={id + "-curl-bottom"} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#FAF5EA" />
-              <stop offset="1" stopColor="#D8C398" />
-            </linearGradient>
-            <filter id={id + "-soft"} x="-20%" y="-50%" width="140%" height="200%">
-              <feGaussianBlur stdDeviation="5" />
-            </filter>
-            <filter id={id + "-lse-tint"} x="0%" y="0%" width="100%" height="100%">
-              <feColorMatrix
-                type="matrix"
-                values="0 0 0 0 0.447  0 0 0 0 0.184  0 0 0 0 0.216  0 0 0 0.075 0"
-              />
-            </filter>
-          </defs>
-
-          <g transform={"translate(" + shake.toFixed(2) + " " + (shake * 0.4).toFixed(2) + ")"}>
-            {/* Whole sheet during the crack phase (s.open === 0), then two halves parting */}
-            {s.open > 0 ? (
-              <>
-                <Half id={id} side="top" line={line} open={s.open} travelScale={travelScale}>
-                  {sheet}
-                </Half>
-                <Half id={id} side="bottom" line={line} open={s.open} travelScale={travelScale}>
-                  {sheet}
-                </Half>
-              </>
-            ) : (
-              sheet
-            )}
-
-            {/* The initial crack running across the middle ONLY while the sheet is still whole (s.open === 0) */}
-            {s.crack > 0 && s.open <= 0.001 && crack.length > 1 ? (
+      {/* GPU-composited curtain layers */}
+      {curtainMounted && (
+        <>
+          {/* Whole poster + crack stroke during phase 1 */}
+          <svg
+            ref={wholeSvgRef}
+            viewBox={FRAME}
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label={(tagline ? tagline + ". " : "") + word}
+            className="fixed inset-0 z-[60] h-full w-full pointer-events-auto will-change-transform [backface-visibility:hidden]"
+            style={{
+              overflow: "visible",
+              display: "block",
+              touchAction: "none",
+            }}
+          >
+            {sheetNode}
+            {geom.crackLeftD && (
               <path
-                d={d(crack, false)}
+                ref={crackLeftRef}
+                d={geom.crackLeftD}
+                pathLength={1000}
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
                 fill="none"
                 stroke="#3B1419"
                 strokeWidth={2.2}
                 strokeLinejoin="bevel"
+                style={{ opacity: 0 }}
               />
-            ) : null}
-          </g>
-        </svg>
+            )}
+            {geom.crackRightD && (
+              <path
+                ref={crackRightRef}
+                d={geom.crackRightD}
+                pathLength={1000}
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+                fill="none"
+                stroke="#3B1419"
+                strokeWidth={2.2}
+                strokeLinejoin="bevel"
+                style={{ opacity: 0 }}
+              />
+            )}
+          </svg>
+
+          {/* Pre-warmed Top & Bottom torn halves moved purely on GPU via CSS transform */}
+          <HalfLayer svgRef={topSvgRef} id={id} side="top" geom={geom.top}>
+            {sheetNode}
+          </HalfLayer>
+          <HalfLayer svgRef={bottomSvgRef} id={id} side="bottom" geom={geom.bottom}>
+            {sheetNode}
+          </HalfLayer>
+        </>
       )}
 
-      {hint && !controlled && s.open < 0.15 ? (
+      {hint && !controlled && curtainMounted ? (
         <div
+          ref={hintWrapRef}
           className="pointer-events-none fixed inset-x-0 bottom-7 z-[65] flex justify-center"
-          style={{ color: ink, opacity: Math.max(0, 0.72 - s.crack * 3.2) }}
+          style={{ color: ink, opacity: 0.72 }}
         >
           <button
             type="button"
