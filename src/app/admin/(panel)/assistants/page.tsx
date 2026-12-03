@@ -265,35 +265,21 @@ export default function AdminAssistantsPage() {
                       style={{ borderBottom: "1px solid var(--color-border-subtle)" }}
                     >
                       <td style={{ padding: "12px 18px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <img
-                            src={m.image}
-                            alt={m.name}
+                        <div>
+                          <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
+                            {m.name}
+                          </div>
+                          <div
                             style={{
-                              width: 38,
-                              height: 38,
-                              borderRadius: 10,
-                              objectFit: "cover",
-                              flexShrink: 0,
-                              border: "1px solid var(--color-border)",
+                              fontSize: 11.5,
+                              color: "var(--color-text-tertiary)",
+                              maxWidth: 320,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
                             }}
-                          />
-                          <div>
-                            <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
-                              {m.name}
-                            </div>
-                            <div
-                              style={{
-                                fontSize: 11.5,
-                                color: "var(--color-text-tertiary)",
-                                maxWidth: 260,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {m.bio}
-                            </div>
+                          >
+                            {m.bio}
                           </div>
                         </div>
                       </td>
