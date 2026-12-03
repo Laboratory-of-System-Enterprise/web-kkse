@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSessionFromCookies } from "@/lib/admin-auth";
-import { readInquiries, writeInquiries } from "@/lib/landing-store";
+import {
+  deleteInquiry,
+  readInquiries,
+  updateInquiryStatus,
+} from "@/lib/landing-store";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +23,7 @@ export async function PATCH(req: NextRequest) {
     if (!id || (status !== "PENDING" && status !== "REVIEWED")) {
       return NextResponse.json({ error: "Data tidak valid." }, { status: 400 });
     }
-    const list = await readInquiries();
-    const updated = list.map((item) => (item.id === id ? { ...item, status } : item));
-    await writeInquiries(updated);
+    const updated = await updateInquiryStatus(id, status);
     return NextResponse.json({ status: "success", data: updated });
   } catch {
     return NextResponse.json({ error: "Gagal memperbarui status." }, { status: 500 });
@@ -34,9 +36,7 @@ export async function DELETE(req: NextRequest) {
   try {
     const id = req.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "ID wajib disertakan." }, { status: 400 });
-    const list = await readInquiries();
-    const updated = list.filter((item) => item.id !== id);
-    await writeInquiries(updated);
+    const updated = await deleteInquiry(id);
     return NextResponse.json({ status: "success", data: updated });
   } catch {
     return NextResponse.json({ error: "Gagal menghapus pesan." }, { status: 500 });

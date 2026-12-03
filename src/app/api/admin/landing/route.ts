@@ -25,7 +25,10 @@ export async function PATCH(req: NextRequest) {
     const updated = await writeLandingConfig(body);
     revalidatePath("/");
     return NextResponse.json({ status: "success", data: updated });
-  } catch {
-    return NextResponse.json({ error: "Gagal menyimpan konfigurasi landing page." }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Gagal menyimpan konfigurasi landing page." },
+      { status: 500 }
+    );
   }
 }
