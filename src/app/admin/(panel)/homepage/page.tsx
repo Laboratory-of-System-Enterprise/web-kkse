@@ -300,55 +300,10 @@ export default function AdminHomepageManagerPage() {
         title="Homepage Manager"
         breadcrumbs={[{ label: "Dashboard", href: "/admin/dashboard" }, { label: "Homepage Manager" }]}
         description="Kelola seluruh teks, gambar, agenda, praktikum, divisi, dan kontak pada landing page LSE."
-        action={
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            disabled={!isDirty || saving}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "9px 20px",
-              borderRadius: 10,
-              background: isDirty ? "var(--color-primary)" : "var(--color-bg-secondary)",
-              color: isDirty ? "#fff" : "var(--color-text-tertiary)",
-              border: "none",
-              cursor: isDirty ? "pointer" : "not-allowed",
-              fontSize: 13,
-              fontWeight: 600,
-              opacity: saving ? 0.7 : 1,
-            }}
-          >
-            <Save size={14} />
-            <span>{saving ? "Menyimpan..." : "Simpan Perubahan"}</span>
-          </button>
-        }
       />
 
-      {feedback && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "12px 16px",
-            borderRadius: 12,
-            marginBottom: 20,
-            fontSize: 13,
-            fontWeight: 600,
-            background: feedback.type === "success" ? "#ECFDF5" : "#FEF2F2",
-            border: `1px solid ${feedback.type === "success" ? "#A7F3D0" : "#FECACA"}`,
-            color: feedback.type === "success" ? "#065F46" : "#DC2626",
-          }}
-        >
-          {feedback.type === "success" ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-          <span>{feedback.text}</span>
-        </div>
-      )}
-
       <div className="admin-grid-sidebar-left" style={{ gap: 24, alignItems: "start" }}>
-        {/* Left Sticky Section Navigation + Unsaved Save Card (Metro Institute Style) */}
+        {/* Left Sticky Section Navigation + Permanent Save Card */}
         <div className="admin-homepage-sidebar" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div
             style={{
@@ -407,41 +362,78 @@ export default function AdminHomepageManagerPage() {
             })}
           </div>
 
-          {isDirty && (
-            <div
+          <div
+            style={{
+              background: "#fff",
+              border: "1px solid var(--color-border)",
+              borderRadius: 14,
+              padding: 12,
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+            }}
+          >
+            <p
               style={{
-                background: "#fff",
-                border: "1px solid var(--color-border)",
-                borderRadius: 14,
-                padding: 12,
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
+                fontSize: 11.5,
+                color: isDirty ? "var(--color-primary)" : "var(--color-text-tertiary)",
+                fontWeight: isDirty ? 600 : 400,
+                textAlign: "center",
+                margin: 0,
               }}
             >
-              <p style={{ fontSize: 11.5, color: "var(--color-text-tertiary)", textAlign: "center", margin: 0 }}>
-                Perubahan belum disimpan
-              </p>
-              <button
-                type="button"
-                onClick={handleSaveAll}
-                disabled={saving}
+              {isDirty ? "Perubahan belum disimpan" : "Semua perubahan tersimpan"}
+            </p>
+            <button
+              type="button"
+              onClick={handleSaveAll}
+              disabled={!isDirty || saving}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 7,
+                width: "100%",
+                padding: "9px 12px",
+                borderRadius: 9,
+                border: "none",
+                background: isDirty ? "var(--color-primary)" : "var(--color-bg-secondary)",
+                color: isDirty ? "#fff" : "var(--color-text-tertiary)",
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: saving ? "wait" : isDirty ? "pointer" : "not-allowed",
+                opacity: saving ? 0.7 : 1,
+                transition: "all 0.15s",
+              }}
+            >
+              <Save size={14} />
+              <span>{saving ? "Menyimpan..." : "Simpan Perubahan"}</span>
+            </button>
+            {feedback && (
+              <div
                 style={{
-                  width: "100%",
-                  padding: "8px 0",
-                  borderRadius: 8,
-                  border: "none",
-                  background: "var(--color-primary)",
-                  color: "#fff",
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: saving ? "wait" : "pointer",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 8,
+                  padding: "9px 10px",
+                  borderRadius: 9,
+                  fontSize: 12,
+                  fontWeight: 500,
+                  lineHeight: 1.4,
+                  background: feedback.type === "success" ? "#ECFDF5" : "#FEF2F2",
+                  border: `1px solid ${feedback.type === "success" ? "#A7F3D0" : "#FECACA"}`,
+                  color: feedback.type === "success" ? "#065F46" : "#DC2626",
                 }}
               >
-                {saving ? "Menyimpan..." : "Simpan Perubahan"}
-              </button>
-            </div>
-          )}
+                {feedback.type === "success" ? (
+                  <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                ) : (
+                  <AlertCircle size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                )}
+                <span>{feedback.text}</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Right Section Forms */}
