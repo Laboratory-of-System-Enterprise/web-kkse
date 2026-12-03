@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUp, Mail, Github, Instagram, Linkedin } from "lucide-react";
+import { Mail, Github, Instagram, Linkedin } from "lucide-react";
 import { useSectionDeck } from "@/components/ui/section-deck";
 import { useLandingConfig } from "@/components/LandingProvider";
 
@@ -16,14 +16,6 @@ export default function Footer() {
       return;
     }
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToTop = () => {
-    if (deck) {
-      deck.jumpToAnchor("beranda");
-      return;
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -158,25 +150,12 @@ export default function Footer() {
         </h2>
       </div>
 
-      {/* Bottom Legal / Academic Attribution Bar */}
+      {/* Bottom Legal Bar */}
       <div className="relative z-10 mt-4 md:mt-6 w-full px-5 sm:px-6 pb-6 pt-5 md:px-12 md:pb-8 md:pt-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 md:gap-4 md:flex-row">
+        <div className="mx-auto flex max-w-7xl items-center justify-center md:justify-start">
           <p className="text-center text-xs sm:text-[13px] font-medium text-[#EFDFBB]/85 md:text-left">
             © {new Date().getFullYear()} Laboratory of System Enterprise. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-[13px] font-medium text-[#EFDFBB]/85 md:gap-6">
-            <span>Departemen Sistem Informasi</span>
-            <span>FTI • Universitas Andalas</span>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="inline-flex items-center gap-1.5 text-[#EFDFBB] transition-colors hover:text-[#FAF5EA]"
-              aria-label="Kembali ke atas"
-            >
-              <span>Kembali ke atas</span>
-              <ArrowUp className="h-3.5 w-3.5" />
-            </button>
-          </div>
         </div>
       </div>
     </footer>
