@@ -37,3 +37,5 @@ next-env.d.ts
 # runtime admin uploads & json storage
 /data/
 /public/uploads/
+
+.vercel

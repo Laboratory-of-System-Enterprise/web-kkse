@@ -164,6 +164,24 @@ export function SectionDeck({
       const frame = slot.frameEl;
       if (!frame) continue;
 
+      // Hide slots 100% occluded by a full-viewport card stacked above them so
+      // background `preserve-3d` widgets (TeamLanyardRail / PictureRailGallery)
+      // never bleed through upper cards in Windows Chrome's D3D11 compositor.
+      let occluded = false;
+      for (let j = i + 1; j < ordered.length; j++) {
+        const later = ordered[j];
+        const laterEnter = clamp01(springsRef.current.get(later.index)?.value ?? 0);
+        if (laterEnter >= 0.999 && (later.height || 0) >= vh - 2) {
+          occluded = true;
+          break;
+        }
+      }
+      if (slot.stickyEl) {
+        slot.stickyEl.style.visibility = occluded ? "hidden" : "";
+        slot.stickyEl.style.pointerEvents = occluded ? "none" : "";
+      }
+      if (occluded) continue;
+
       const nextSlot = ordered[i + 1];
       const enter = slot.index === 0 ? 1 : clamp01(springsRef.current.get(slot.index)?.value ?? 1);
       const dwell = nextSlot ? clamp01(dwellSpringsRef.current.get(slot.index)?.value ?? 0) : 0;
@@ -808,7 +826,7 @@ export function DeckSection({
       />
       <div
         ref={stickyRef}
-        className={cn("sticky w-full", className)}
+        className={cn("sticky isolate w-full", className)}
         style={{ zIndex: (index + 1) * 10 }}
       >
         <div
