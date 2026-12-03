@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ImageField from "@/components/admin/ImageField";
+import CleanCombobox from "@/components/admin/CleanCombobox";
 import type {
   ActivityConfigItem,
   DivisionConfigItem,
@@ -641,7 +642,8 @@ export default function AdminHomepageManagerPage() {
                         border: "1px solid var(--color-border)",
                         borderRadius: 12,
                         background: "#fafafa",
-                        overflow: "hidden",
+                        position: "relative",
+                        zIndex: 100 - idx,
                       }}
                     >
                       <div
@@ -652,6 +654,8 @@ export default function AdminHomepageManagerPage() {
                           padding: "10px 14px",
                           borderBottom: "1px solid var(--color-border)",
                           background: "#fff",
+                          borderTopLeftRadius: 11,
+                          borderTopRightRadius: 11,
                         }}
                       >
                         <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-tertiary)" }}>
@@ -712,16 +716,16 @@ export default function AdminHomepageManagerPage() {
                         </div>
                         <div>
                           <FieldLabel label="Warna Bingkai" />
-                          <select
-                            className="admin-form-input"
+                          <CleanCombobox
+                            allowClear={false}
                             value={item.frame}
-                            onChange={(e) => updateItem({ frame: e.target.value as PictureFrameStyle })}
-                            style={{ width: "100%" }}
-                          >
-                            <option value="walnut">Walnut (Cokelat Tua)</option>
-                            <option value="wine">Wine (Maroon LSE)</option>
-                            <option value="cream">Cream (Dutch White)</option>
-                          </select>
+                            onChange={(v) => updateItem({ frame: v as PictureFrameStyle })}
+                            options={[
+                              { value: "walnut", label: "Walnut (Cokelat Tua)" },
+                              { value: "wine", label: "Wine (Maroon LSE)" },
+                              { value: "cream", label: "Cream (Dutch White)" },
+                            ]}
+                          />
                         </div>
                         <div>
                           <FieldLabel label="Catatan / Deskripsi" />
