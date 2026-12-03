@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Menu } from "lucide-react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import { AdminToaster } from "@/components/admin/AdminToast";
 import PageTransition from "@/components/admin/PageTransition";
 import "@/components/admin/admin.css";
 
@@ -104,6 +105,8 @@ export default function AdminShellClient({
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)", zIndex: 90 }}
         />
       )}
+
+      <AdminToaster />
     </div>
   );
 }

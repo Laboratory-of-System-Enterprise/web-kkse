@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import { adminToast } from "@/components/admin/AdminToast";
 import ImageField from "@/components/admin/ImageField";
 import CleanCombobox from "@/components/admin/CleanCombobox";
 import type {
@@ -25,8 +26,6 @@ import {
   Trash2,
   Plus,
   Save,
-  CheckCircle2,
-  AlertCircle,
 } from "lucide-react";
 
 const SECTIONS = [
@@ -198,7 +197,6 @@ export default function AdminHomepageManagerPage() {
   const [saving, setSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/landing")
@@ -212,13 +210,11 @@ export default function AdminHomepageManagerPage() {
   const updateSection = <K extends keyof LandingConfig>(key: K, patch: LandingConfig[K]) => {
     setConfig((prev) => (prev ? { ...prev, [key]: patch } : prev));
     setIsDirty(true);
-    setFeedback(null);
   };
 
   const handleSaveAll = async () => {
     if (!config) return;
     setSaving(true);
-    setFeedback(null);
     const cleanedConfig: LandingConfig = {
       ...config,
       practicum: {
@@ -243,12 +239,9 @@ export default function AdminHomepageManagerPage() {
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan perubahan.");
       setConfig(data.data);
       setIsDirty(false);
-      setFeedback({ type: "success", text: "Semua perubahan landing page berhasil disimpan & langsung tayang." });
+      adminToast.success("Konten homepage berhasil disimpan.");
     } catch (err) {
-      setFeedback({
-        type: "error",
-        text: err instanceof Error ? err.message : "Gagal menyimpan.",
-      });
+      adminToast.error(err instanceof Error ? err.message : "Gagal menyimpan.");
     } finally {
       setSaving(false);
     }
@@ -409,30 +402,6 @@ export default function AdminHomepageManagerPage() {
               <Save size={14} />
               <span>{saving ? "Menyimpan..." : "Simpan Perubahan"}</span>
             </button>
-            {feedback && (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 8,
-                  padding: "9px 10px",
-                  borderRadius: 9,
-                  fontSize: 12,
-                  fontWeight: 500,
-                  lineHeight: 1.4,
-                  background: feedback.type === "success" ? "#ECFDF5" : "#FEF2F2",
-                  border: `1px solid ${feedback.type === "success" ? "#A7F3D0" : "#FECACA"}`,
-                  color: feedback.type === "success" ? "#065F46" : "#DC2626",
-                }}
-              >
-                {feedback.type === "success" ? (
-                  <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 1 }} />
-                ) : (
-                  <AlertCircle size={14} style={{ flexShrink: 0, marginTop: 1 }} />
-                )}
-                <span>{feedback.text}</span>
-              </div>
-            )}
           </div>
         </div>
 

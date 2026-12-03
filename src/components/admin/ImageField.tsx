@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Upload, X } from "lucide-react";
+import { adminToast } from "@/components/admin/AdminToast";
 
 export default function ImageField({
   fieldKey,
@@ -31,8 +32,11 @@ export default function ImageField({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload gagal.");
       onChange(data.url);
+      adminToast.success("Gambar berhasil diupload!");
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : "Upload gagal.");
+      const msg = err instanceof Error ? err.message : "Upload gagal.";
+      setUploadError(msg);
+      adminToast.error(msg);
     } finally {
       setUploading(false);
     }
