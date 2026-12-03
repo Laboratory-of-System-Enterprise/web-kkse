@@ -1,7 +1,15 @@
 import fs from "fs/promises";
 import path from "path";
 import { DEFAULT_LANDING_CONFIG, type LandingConfig } from "@/lib/landing-config";
-import type { InquiryMessage } from "@/lib/data/labData";
+
+export interface InquiryMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+}
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const CONFIG_FILE = path.join(DATA_DIR, "landing-config.json");
