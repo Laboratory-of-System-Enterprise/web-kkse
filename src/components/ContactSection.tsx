@@ -90,10 +90,10 @@ export default function ContactSection() {
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {contact.eyebrow}
           </p>
-          <h2 className="text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="mb-3 sm:mb-3.5 text-3xl font-black leading-tight tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.75rem]">
             {contact.heading}
           </h2>
-          <p className="mx-auto mt-1.5 max-w-lg text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
+          <p className="mx-auto max-w-lg text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
             {contact.subtitle}
           </p>
         </div>
