@@ -2,11 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 import AdminStatusChip from "@/components/admin/AdminStatusChip";
+import { adminToast } from "@/components/admin/AdminToast";
 import ImageField from "@/components/admin/ImageField";
 import type { LandingConfig } from "@/lib/landing-config";
 import type { LanyardMember } from "@/components/ui/team-lanyard-rail";
-import { Plus, Search, Pencil, Trash2, X, CheckCircle2 } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, X } from "lucide-react";
 
 const DEFAULT_PORTRAIT =
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&h=960&q=85";
@@ -18,7 +20,7 @@ export default function AdminAssistantsPage() {
   const [tab, setTab] = useState<"active" | "alumni">("active");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<{ index: number | null; member: LanyardMember } | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ index: number; member: LanyardMember } | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/landing")
@@ -62,9 +64,12 @@ export default function AdminAssistantsPage() {
       const data = await res.json();
       if (res.ok && data.data) {
         setConfig(data.data);
-        setToast(message);
-        setTimeout(() => setToast(null), 3500);
+        adminToast.success(message);
+      } else {
+        adminToast.error(data.error || "Gagal menyimpan perubahan.");
       }
+    } catch {
+      adminToast.error("Gagal menghubungi server.");
     } finally {
       setSaving(false);
     }
@@ -89,15 +94,19 @@ export default function AdminAssistantsPage() {
     setEditing(null);
   };
 
-  const handleDelete = async (idx: number) => {
-    if (!config) return;
+  const confirmDelete = async () => {
+    if (!config || !deleteTarget) return;
     const targetList = tab === "active" ? [...config.team.activeMembers] : [...config.team.alumniMembers];
-    targetList.splice(idx, 1);
-    await persistTeam(
-      tab === "active" ? targetList : config.team.activeMembers,
-      tab === "alumni" ? targetList : config.team.alumniMembers,
-      "Anggota dihapus dari daftar."
-    );
+    targetList.splice(deleteTarget.index, 1);
+    await Promise.all([
+      persistTeam(
+        tab === "active" ? targetList : config.team.activeMembers,
+        tab === "alumni" ? targetList : config.team.alumniMembers,
+        `"${deleteTarget.member.name}" dihapus dari daftar.`
+      ),
+      new Promise((r) => setTimeout(r, 420)),
+    ]);
+    setDeleteTarget(null);
   };
 
   return (
@@ -144,27 +153,6 @@ export default function AdminAssistantsPage() {
           </button>
         }
       />
-
-      {toast && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "10px 16px",
-            borderRadius: 10,
-            background: "#ECFDF5",
-            border: "1px solid #A7F3D0",
-            color: "#065F46",
-            fontSize: 13,
-            fontWeight: 600,
-            marginBottom: 16,
-          }}
-        >
-          <CheckCircle2 size={16} />
-          <span>{toast}</span>
-        </div>
-      )}
 
       {/* Filter & Search Card */}
       <div
@@ -321,7 +309,7 @@ export default function AdminAssistantsPage() {
                           <button
                             type="button"
                             disabled={saving}
-                            onClick={() => handleDelete(realIdx)}
+                            onClick={() => setDeleteTarget({ index: realIdx, member: m })}
                             title="Hapus"
                             style={{
                               width: 30,
@@ -506,6 +494,19 @@ export default function AdminAssistantsPage() {
           </div>
         </div>
       )}
+      {/* Confirm Delete Modal */}
+      <AdminConfirmModal
+        isOpen={!!deleteTarget}
+        title={tab === "active" ? "Hapus Asisten" : "Hapus Alumni"}
+        description={`Apakah Anda yakin ingin menghapus "${deleteTarget?.member.name ?? ""}" dari daftar ${tab === "active" ? "Asisten Aktif" : "Alumni Hall of Fame"}?`}
+        confirmLabel={tab === "active" ? "Hapus Asisten" : "Hapus Alumni"}
+        isDangerous={true}
+        isLoading={saving}
+        onConfirm={confirmDelete}
+        onClose={() => {
+          if (!saving) setDeleteTarget(null);
+        }}
+      />
     </div>
   );
 }

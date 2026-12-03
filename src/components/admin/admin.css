@@ -18,6 +18,8 @@
   --color-text-primary: #0D1117;
   --color-text-secondary: #6C757D;
   --color-text-tertiary: #ADB5BD;
+  --color-text-disabled: #ADB5BD;
+  --z-modal: 1000;
 
   --color-success: #018556;
   --color-success-bg: #e6f4ef;
@@ -193,4 +195,15 @@
 @keyframes adminShimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@keyframes adminModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 import AdminStatusChip from "@/components/admin/AdminStatusChip";
+import { adminToast } from "@/components/admin/AdminToast";
 import type { PersistedInquiry } from "@/lib/landing-store";
 import { Check, Trash2, Mail } from "lucide-react";
 
@@ -10,6 +12,8 @@ export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<PersistedInquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<PersistedInquiry | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PersistedInquiry | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/inquiries")
@@ -31,17 +35,35 @@ export default function AdminInquiriesPage() {
     if (res.ok && Array.isArray(data.data)) {
       setInquiries(data.data);
       if (selected?.id === item.id) setSelected({ ...item, status: nextStatus });
+      adminToast.success(
+        nextStatus === "REVIEWED" ? "Pesan ditandai sudah ditindaklanjuti." : "Status pesan dikembalikan ke Menunggu."
+      );
     }
   };
 
-  const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/admin/inquiries?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    const data = await res.json();
-    if (res.ok && Array.isArray(data.data)) {
-      setInquiries(data.data);
-      if (selected?.id === id) setSelected(null);
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const [res] = await Promise.all([
+        fetch(`/api/admin/inquiries?id=${encodeURIComponent(deleteTarget.id)}`, {
+          method: "DELETE",
+        }),
+        new Promise((r) => setTimeout(r, 420)),
+      ]);
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.data)) {
+        setInquiries(data.data);
+        if (selected?.id === deleteTarget.id) setSelected(null);
+        adminToast.success(`Pesan dari "${deleteTarget.name}" berhasil dihapus.`);
+      } else {
+        adminToast.error(data.error || "Gagal menghapus pesan.");
+      }
+    } catch {
+      adminToast.error("Gagal menghubungi server.");
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
     }
   };
 
@@ -150,7 +172,7 @@ export default function AdminInquiriesPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDelete(item.id)}
+                          onClick={() => setDeleteTarget(item)}
                           title="Hapus"
                           style={{
                             width: 30,
@@ -196,6 +218,19 @@ export default function AdminInquiriesPage() {
           </p>
         </div>
       )}
+      {/* Confirm Delete Modal */}
+      <AdminConfirmModal
+        isOpen={!!deleteTarget}
+        title="Hapus Pesan Kemitraan"
+        description={`Apakah Anda yakin ingin menghapus pesan dari "${deleteTarget?.name ?? ""}" mengenai "${deleteTarget?.subject ?? ""}" secara permanen?`}
+        confirmLabel="Hapus Pesan"
+        isDangerous={true}
+        isLoading={deleting}
+        onConfirm={confirmDelete}
+        onClose={() => {
+          if (!deleting) setDeleteTarget(null);
+        }}
+      />
     </div>
   );
 }

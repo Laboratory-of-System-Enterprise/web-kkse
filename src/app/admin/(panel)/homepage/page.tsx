@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 import { adminToast } from "@/components/admin/AdminToast";
 import ImageField from "@/components/admin/ImageField";
 import CleanCombobox from "@/components/admin/CleanCombobox";
@@ -197,6 +198,24 @@ export default function AdminHomepageManagerPage() {
   const [saving, setSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
+  const [deletingItem, setDeletingItem] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    toastText: string;
+    onExecute: () => void;
+  } | null>(null);
+
+  const confirmDeleteItem = async () => {
+    if (!deleteTarget) return;
+    setDeletingItem(true);
+    await new Promise((r) => setTimeout(r, 420));
+    deleteTarget.onExecute();
+    adminToast.success(deleteTarget.toastText);
+    setDeletingItem(false);
+    setDeleteTarget(null);
+  };
 
   useEffect(() => {
     fetch("/api/admin/landing")
@@ -554,10 +573,18 @@ export default function AdminHomepageManagerPage() {
                     <MiniIconBtn
                       icon={Trash2}
                       variant="danger"
-                      onClick={() => {
-                        const missions = config.about.missions.filter((_, i) => i !== idx);
-                        updateSection("about", { ...config.about, missions });
-                      }}
+                      onClick={() =>
+                        setDeleteTarget({
+                          title: "Hapus Misi",
+                          description: `Apakah Anda yakin ingin menghapus item misi "${m.code || `#${idx + 1}`}" dari daftar?`,
+                          confirmLabel: "Hapus Misi",
+                          toastText: "Item misi dihapus dari draft. Klik Simpan Perubahan untuk menayangkan.",
+                          onExecute: () => {
+                            const missions = config.about.missions.filter((_, i) => i !== idx);
+                            updateSection("about", { ...config.about, missions });
+                          },
+                        })
+                      }
                     />
                   </div>
                 ))}
@@ -681,9 +708,16 @@ export default function AdminHomepageManagerPage() {
                             icon={Trash2}
                             variant="danger"
                             onClick={() =>
-                              updateSection("activities", {
-                                ...config.activities,
-                                items: config.activities.items.filter((_, i) => i !== idx),
+                              setDeleteTarget({
+                                title: "Hapus Kegiatan",
+                                description: `Apakah Anda yakin ingin menghapus kegiatan "${item.title || `#${idx + 1}`}" dari galeri?`,
+                                confirmLabel: "Hapus Kegiatan",
+                                toastText: "Kegiatan dihapus dari draft. Klik Simpan Perubahan untuk menayangkan.",
+                                onExecute: () =>
+                                  updateSection("activities", {
+                                    ...config.activities,
+                                    items: config.activities.items.filter((_, i) => i !== idx),
+                                  }),
                               })
                             }
                           />
@@ -846,9 +880,16 @@ export default function AdminHomepageManagerPage() {
                           variant="danger"
                           disabled={config.practicum.courses.length <= 1}
                           onClick={() =>
-                            updateSection("practicum", {
-                              ...config.practicum,
-                              courses: config.practicum.courses.filter((_, i) => i !== idx),
+                            setDeleteTarget({
+                              title: "Hapus Modul Praktikum",
+                              description: `Apakah Anda yakin ingin menghapus modul "${course.name || course.code}" dari daftar praktikum?`,
+                              confirmLabel: "Hapus Modul",
+                              toastText: "Modul praktikum dihapus dari draft. Klik Simpan Perubahan untuk menayangkan.",
+                              onExecute: () =>
+                                updateSection("practicum", {
+                                  ...config.practicum,
+                                  courses: config.practicum.courses.filter((_, i) => i !== idx),
+                                }),
                             })
                           }
                         />
@@ -978,9 +1019,16 @@ export default function AdminHomepageManagerPage() {
                             icon={Trash2}
                             variant="danger"
                             onClick={() =>
-                              updateSection("divisions", {
-                                ...config.divisions,
-                                items: config.divisions.items.filter((_, i) => i !== idx),
+                              setDeleteTarget({
+                                title: "Hapus Divisi / Peran",
+                                description: `Apakah Anda yakin ingin menghapus divisi "${divItem.title || `#${idx + 1}`}"?`,
+                                confirmLabel: "Hapus Divisi",
+                                toastText: "Divisi dihapus dari draft. Klik Simpan Perubahan untuk menayangkan.",
+                                onExecute: () =>
+                                  updateSection("divisions", {
+                                    ...config.divisions,
+                                    items: config.divisions.items.filter((_, i) => i !== idx),
+                                  }),
                               })
                             }
                           />
@@ -1170,6 +1218,19 @@ export default function AdminHomepageManagerPage() {
           </SectionCard>
         </div>
       </div>
+      {/* Confirm Delete Modal */}
+      <AdminConfirmModal
+        isOpen={!!deleteTarget}
+        title={deleteTarget?.title ?? "Hapus Item"}
+        description={deleteTarget?.description ?? ""}
+        confirmLabel={deleteTarget?.confirmLabel ?? "Hapus"}
+        isDangerous={true}
+        isLoading={deletingItem}
+        onConfirm={confirmDeleteItem}
+        onClose={() => {
+          if (!deletingItem) setDeleteTarget(null);
+        }}
+      />
     </div>
   );
 }
