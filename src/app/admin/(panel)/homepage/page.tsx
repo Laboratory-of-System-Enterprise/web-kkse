@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ImageField from "@/components/admin/ImageField";
 import CleanCombobox from "@/components/admin/CleanCombobox";
@@ -258,6 +259,25 @@ export default function AdminHomepageManagerPage() {
     document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  useEffect(() => {
+    if (loading || !config) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const top = visible[0]?.target.id.replace("sec-", "");
+        if (top) setActiveSection(top);
+      },
+      { rootMargin: "-15% 0px -65% 0px", threshold: 0.01 }
+    );
+    SECTIONS.forEach((s) => {
+      const el = document.getElementById(`sec-${s.id}`);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [loading, config]);
+
   if (loading || !config) {
     return (
       <div>
@@ -350,6 +370,7 @@ export default function AdminHomepageManagerPage() {
                   type="button"
                   onClick={() => scrollTo(s.id)}
                   style={{
+                    position: "relative",
                     display: "flex",
                     alignItems: "center",
                     gap: 9,
@@ -357,17 +378,30 @@ export default function AdminHomepageManagerPage() {
                     padding: "8px 10px",
                     borderRadius: 8,
                     border: "none",
-                    background: isActive ? "var(--color-primary-light)" : "transparent",
+                    background: "transparent",
                     color: isActive ? "var(--color-primary)" : "var(--color-text-secondary)",
                     cursor: "pointer",
                     fontSize: 12.5,
                     fontWeight: isActive ? 700 : 500,
                     textAlign: "left",
-                    transition: "all 0.12s",
+                    transition: "color 0.12s",
                   }}
                 >
-                  <Icon size={14} style={{ flexShrink: 0 }} />
-                  <span>{s.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="hm-active-nav-pill"
+                      transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        borderRadius: 8,
+                        background: "var(--color-primary-light)",
+                        zIndex: 0,
+                      }}
+                    />
+                  )}
+                  <Icon size={14} style={{ flexShrink: 0, position: "relative", zIndex: 1 }} />
+                  <span style={{ position: "relative", zIndex: 1 }}>{s.label}</span>
                 </button>
               );
             })}

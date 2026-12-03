@@ -41,7 +41,15 @@ export default function AdminShellClient({
         setIsMobileOpen={setIsMobileOpen}
       />
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, minHeight: "100vh" }}>
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          minWidth: 0,
+          ...(isMobile ? { minHeight: "100vh" } : { height: "100vh" }),
+        }}
+      >
         {isMobile && (
           <header
             style={{
