@@ -68,10 +68,10 @@ export default function AdminSidebar({
         width: isMobile ? 248 : open ? 248 : 80,
         x: isMobile ? (isMobileOpen ? 0 : -248) : 0,
       }}
-      transition={{ duration: 0.28, ease: "easeInOut" }}
+      transition={{ duration: 0.3, ease: "easeInOut" }}
       style={{
         background: "var(--color-surface)",
-        borderRight: "1px solid var(--color-border)",
+        borderRight: "1px solid rgba(0,0,0,0.04)",
         display: "flex",
         flexDirection: "column",
         padding: "var(--space-6) 0 var(--space-4)",

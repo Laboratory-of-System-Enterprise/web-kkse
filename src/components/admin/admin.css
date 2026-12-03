@@ -66,6 +66,22 @@
   font-family: "Plus Jakarta Sans", "Nunito", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
+.admin-shell button {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s, background-color 0.15s;
+}
+
+.admin-shell button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.admin-table-row {
+  transition: background-color 0.15s ease;
+}
+
+.admin-table-row:hover {
+  background-color: var(--color-bg);
+}
+
 .admin-card {
   background: var(--color-surface);
   border-radius: var(--radius-lg);

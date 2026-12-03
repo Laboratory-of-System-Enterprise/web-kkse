@@ -9,12 +9,13 @@ export default function PageTransition({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const key = pathname.split("/").slice(0, 3).join("/");
   return (
     <motion.div
-      key={pathname}
+      key={key}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
     >
       {children}
     </motion.div>

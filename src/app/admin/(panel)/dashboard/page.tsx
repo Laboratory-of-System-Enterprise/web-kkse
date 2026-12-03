@@ -1,7 +1,11 @@
 import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminStatusChip from "@/components/admin/AdminStatusChip";
-import { AdminBarChartCard, AdminTrendTabCard } from "@/components/admin/AdminChartCards";
+import {
+  AdminBarChartCard,
+  AdminProgressBar,
+  AdminTrendTabCard,
+} from "@/components/admin/AdminChartCards";
 import { readLandingConfig, readInquiries } from "@/lib/landing-store";
 
 export const dynamic = "force-dynamic";
@@ -89,7 +93,7 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div className="admin-animate-fade">
+    <div>
       <AdminPageHeader
         title="Dashboard"
         description="Overview konten landing page & aktivitas Laboratory of System Enterprise."
@@ -203,24 +207,7 @@ export default async function AdminDashboardPage() {
                         </span>
                       </span>
                     </div>
-                    <div
-                      style={{
-                        height: 4,
-                        background: "var(--color-border-subtle)",
-                        borderRadius: 2,
-                        overflow: "hidden",
-                      }}
-                    >
-                      <div
-                        style={{
-                          height: "100%",
-                          width: `${pct}%`,
-                          background: item.color,
-                          borderRadius: 2,
-                          transition: "width 0.3s ease",
-                        }}
-                      />
-                    </div>
+                    <AdminProgressBar pct={pct} color={item.color} />
                   </div>
                 );
               })}
@@ -307,6 +294,7 @@ export default async function AdminDashboardPage() {
                 inquiries.slice(0, 5).map((inq) => (
                   <tr
                     key={inq.id}
+                    className="admin-table-row"
                     style={{ borderBottom: "1px solid var(--color-border-subtle)" }}
                   >
                     <td style={{ padding: "var(--space-3) var(--space-5)" }}>

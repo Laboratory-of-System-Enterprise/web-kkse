@@ -1,11 +1,66 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 
 export interface ChartBarPoint {
   label: string;
   value: number;
   hint?: string;
+}
+
+function DashedGridLines({ dasharray = "4 4" }: { dasharray?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: "24px 0 8px 0",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        pointerEvents: "none",
+      }}
+    >
+      {[0, 1, 2, 3].map((row) => (
+        <div
+          key={row}
+          style={{
+            width: "100%",
+            borderTop:
+              dasharray === "3 3"
+                ? "1px dashed var(--color-border-subtle)"
+                : "1px dashed var(--color-border-subtle)",
+            opacity: 0.9,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function AdminProgressBar({ pct, color }: { pct: number; color: string }) {
+  return (
+    <div
+      style={{
+        height: 4,
+        background: "var(--color-border-subtle)",
+        borderRadius: 2,
+        overflow: "hidden",
+      }}
+    >
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: `${pct}%` }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        style={{
+          height: "100%",
+          background: color,
+          borderRadius: 2,
+        }}
+      />
+    </div>
+  );
 }
 
 export function AdminBarChartCard({
@@ -45,6 +100,8 @@ export function AdminBarChartCard({
           position: "relative",
         }}
       >
+        <DashedGridLines dasharray="4 4" />
+
         {data.map((d, i) => {
           const pct = Math.max(8, Math.round((d.value / maxVal) * 100));
           const isHover = hoverIdx === i;
@@ -64,37 +121,67 @@ export function AdminBarChartCard({
                 cursor: "default",
               }}
             >
-              {isHover && (
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: `calc(${pct}% + 8px)`,
-                    background: "#fff",
-                    border: "1px solid var(--color-border)",
-                    borderRadius: 10,
-                    boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
-                    padding: "6px 10px",
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "var(--color-text-primary)",
-                    whiteSpace: "nowrap",
-                    zIndex: 10,
-                  }}
-                >
-                  <span style={{ color: "var(--color-primary)" }}>
-                    {d.value} {unit}
-                  </span>
-                  {d.hint ? ` · ${d.hint}` : ""}
-                </div>
-              )}
+              {/* Subtle column hover cursor matching Recharts BarChart */}
               <div
+                aria-hidden="true"
                 style={{
+                  position: "absolute",
+                  inset: "0 4px",
+                  borderRadius: 8,
+                  background: isHover ? "rgba(0, 0, 0, 0.03)" : "transparent",
+                  transition: "background-color 0.18s ease",
+                  pointerEvents: "none",
+                }}
+              />
+
+              <AnimatePresence>
+                {isHover && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 4, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                    transition={{ duration: 0.14, ease: "easeOut" }}
+                    style={{
+                      position: "absolute",
+                      bottom: `calc(${pct}% + 10px)`,
+                      background: "#fff",
+                      border: "none",
+                      borderRadius: 12,
+                      boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
+                      padding: "8px 14px",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "var(--color-text-primary)",
+                      whiteSpace: "nowrap",
+                      zIndex: 10,
+                      pointerEvents: "none",
+                    }}
+                  >
+                    <span style={{ color: "var(--color-primary)" }}>
+                      {d.value} {unit}
+                    </span>
+                    {d.hint ? ` · ${d.hint}` : ""}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <motion.div
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: 1 }}
+                transition={{
+                  duration: 0.55,
+                  delay: i * 0.055,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{
+                  position: "relative",
                   width: "100%",
-                  maxWidth: 44,
+                  maxWidth: 48,
                   height: `${pct}%`,
+                  transformOrigin: "bottom",
                   borderRadius: "6px 6px 0 0",
                   background: isHover ? "var(--color-primary-dark)" : "var(--color-primary)",
-                  transition: "height 0.35s ease, background 0.15s ease",
+                  transition: "background-color 0.15s ease",
                 }}
               />
             </div>
@@ -103,18 +190,19 @@ export function AdminBarChartCard({
       </div>
 
       <div style={{ display: "flex", gap: 12, marginTop: 10 }}>
-        {data.map((d) => (
+        {data.map((d, i) => (
           <div
             key={d.label}
             style={{
               flex: 1,
               textAlign: "center",
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: 500,
-              color: "var(--color-text-tertiary)",
+              color: hoverIdx === i ? "var(--color-text-primary)" : "var(--color-text-tertiary)",
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
+              transition: "color 0.15s ease",
             }}
           >
             {d.label}
@@ -141,10 +229,18 @@ export function AdminTrendTabCard({
 }) {
   const [activeKey, setActiveKey] = useState(tabs[0]?.key ?? "");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const current = tabs.find((t) => t.key === activeKey) ?? tabs[0];
+  const activeTabIndex = Math.max(
+    0,
+    tabs.findIndex((t) => t.key === activeKey)
+  );
+  const current = tabs[activeTabIndex] ?? tabs[0];
   const maxVal = Math.max(1, ...(current?.series.map((s) => s.value) ?? [1]));
 
   if (!current) return null;
+
+  // Match Metro Institute TrendInteractiveChart: primary maroon for tab 0, teal/blue #0369A1 for tab 1
+  const barColor = activeTabIndex === 0 ? "var(--color-primary)" : "#0369A1";
+  const barHoverColor = activeTabIndex === 0 ? "var(--color-primary-dark)" : "#075985";
 
   return (
     <div
@@ -154,6 +250,7 @@ export function AdminTrendTabCard({
         flexDirection: "column",
         padding: 0,
         border: "none",
+        borderRadius: "var(--radius-lg)",
         overflow: "hidden",
         marginBottom: "var(--space-5)",
       }}
@@ -172,7 +269,7 @@ export function AdminTrendTabCard({
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            minWidth: 220,
+            minWidth: 200,
           }}
         >
           <h2 style={{ fontSize: "14px", fontWeight: 600, color: "var(--color-text-primary)", margin: 0 }}>
@@ -190,9 +287,12 @@ export function AdminTrendTabCard({
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setActiveKey(tab.key)}
+                onClick={() => {
+                  setActiveKey(tab.key);
+                  setHoverIdx(null);
+                }}
                 style={{
-                  minWidth: 145,
+                  minWidth: 140,
                   padding: "var(--space-4) var(--space-6)",
                   border: "none",
                   borderLeft: "1px solid var(--color-border-subtle)",
@@ -212,7 +312,7 @@ export function AdminTrendTabCard({
                   style={{
                     fontSize: "24px",
                     fontWeight: 700,
-                    color: isActive ? "var(--color-primary)" : "var(--color-text-primary)",
+                    color: "var(--color-text-primary)",
                     letterSpacing: "-0.02em",
                   }}
                 >
@@ -225,85 +325,147 @@ export function AdminTrendTabCard({
       </div>
 
       <div style={{ padding: "var(--space-5)" }}>
-        <div
-          style={{
-            height: 200,
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 10,
-            paddingTop: 20,
-            borderBottom: "1px solid var(--color-border-subtle)",
-          }}
-        >
-          {current.series.map((pt, i) => {
-            const pct = Math.max(8, Math.round((pt.value / maxVal) * 100));
-            const isHover = hoverIdx === i;
-            return (
-              <div
-                key={pt.label}
-                onMouseEnter={() => setHoverIdx(i)}
-                onMouseLeave={() => setHoverIdx(null)}
-                style={{
-                  flex: 1,
-                  height: "100%",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "flex-end",
-                  alignItems: "center",
-                  position: "relative",
-                }}
-              >
-                {isHover && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      bottom: `calc(${pct}% + 8px)`,
-                      background: "#fff",
-                      border: "1px solid var(--color-border)",
-                      borderRadius: 8,
-                      padding: "6px 10px",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-                      whiteSpace: "nowrap",
-                      zIndex: 10,
-                    }}
-                  >
-                    {pt.label}: <span style={{ color: "var(--color-primary)" }}>{pt.value}</span>
-                  </div>
-                )}
-                <div
-                  style={{
-                    width: "100%",
-                    maxWidth: 38,
-                    height: `${pct}%`,
-                    borderRadius: "6px 6px 0 0",
-                    background: isHover ? "var(--color-primary-dark)" : "var(--color-primary)",
-                    transition: "height 0.3s ease",
-                  }}
-                />
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
-          {current.series.map((pt) => (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.key}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+          >
             <div
-              key={pt.label}
               style={{
-                flex: 1,
-                textAlign: "center",
-                fontSize: 11,
-                color: "var(--color-text-tertiary)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                height: 220,
+                display: "flex",
+                alignItems: "flex-end",
+                gap: 10,
+                paddingTop: 24,
+                paddingBottom: 8,
+                borderBottom: "1px solid var(--color-border-subtle)",
+                position: "relative",
               }}
             >
-              {pt.label}
+              <DashedGridLines dasharray="3 3" />
+
+              {current.series.map((pt, i) => {
+                const pct = Math.max(8, Math.round((pt.value / maxVal) * 100));
+                const isHover = hoverIdx === i;
+                return (
+                  <div
+                    key={pt.label}
+                    onMouseEnter={() => setHoverIdx(i)}
+                    onMouseLeave={() => setHoverIdx(null)}
+                    style={{
+                      flex: 1,
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "flex-end",
+                      alignItems: "center",
+                      position: "relative",
+                    }}
+                  >
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: "0 4px",
+                        borderRadius: 6,
+                        background: isHover ? "var(--color-bg)" : "transparent",
+                        transition: "background-color 0.18s ease",
+                        pointerEvents: "none",
+                      }}
+                    />
+
+                    <AnimatePresence>
+                      {isHover && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 4, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                          transition={{ duration: 0.14, ease: "easeOut" }}
+                          style={{
+                            position: "absolute",
+                            bottom: `calc(${pct}% + 10px)`,
+                            background: "#fff",
+                            border: "1px solid var(--color-border-subtle)",
+                            borderRadius: 8,
+                            padding: "8px 12px",
+                            fontSize: 12,
+                            fontWeight: 600,
+                            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                            whiteSpace: "nowrap",
+                            zIndex: 10,
+                            pointerEvents: "none",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: "50%",
+                              background: barColor,
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span style={{ fontWeight: 500, color: "var(--color-text-secondary)" }}>
+                            {pt.label}:
+                          </span>
+                          <span style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
+                            {pt.value}
+                          </span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <motion.div
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{
+                        duration: 0.52,
+                        delay: i * 0.055,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                        maxWidth: 42,
+                        height: `${pct}%`,
+                        transformOrigin: "bottom",
+                        borderRadius: "4px 4px 0 0",
+                        background: isHover ? barHoverColor : barColor,
+                        transition: "background-color 0.15s ease",
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </div>
+
+            <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+              {current.series.map((pt, i) => (
+                <div
+                  key={pt.label}
+                  style={{
+                    flex: 1,
+                    textAlign: "center",
+                    fontSize: 11,
+                    color: hoverIdx === i ? "var(--color-text-primary)" : "var(--color-text-tertiary)",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    transition: "color 0.15s ease",
+                  }}
+                >
+                  {pt.label}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
