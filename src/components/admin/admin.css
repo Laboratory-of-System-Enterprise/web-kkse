@@ -66,12 +66,28 @@
   font-family: "Plus Jakarta Sans", "Nunito", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-.admin-shell button {
-  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s, background-color 0.15s;
+.admin-shell button,
+.admin-shell .admin-btn {
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease, opacity 0.15s ease, background-color 0.15s ease;
 }
 
-.admin-shell button:active:not(:disabled) {
-  transform: scale(0.96);
+.admin-shell button:not(:disabled):not(.no-anim):not(.branched-menu__item):not(.branched-menu__head):not([role="combobox"]):hover,
+.admin-shell .admin-btn:not(.no-anim):hover {
+  transform: scale(1.02);
+}
+
+.admin-shell button:not(:disabled):not(.no-anim):not(.branched-menu__item):not(.branched-menu__head):not([role="combobox"]):active,
+.admin-shell .admin-btn:not(.no-anim):active {
+  transform: scale(0.98);
+}
+
+.admin-shell .no-anim,
+.admin-shell [role="combobox"],
+.admin-shell .no-anim:hover,
+.admin-shell [role="combobox"]:hover,
+.admin-shell .no-anim:active,
+.admin-shell [role="combobox"]:active {
+  transform: none !important;
 }
 
 .admin-table-row {
@@ -198,9 +214,35 @@
   }
 }
 
-.admin-animate-fade {
-  animation: adminFadeIn 0.35s ease;
+@keyframes adminFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
+
+.admin-animate-fade {
+  animation: adminFadeIn 200ms ease both;
+}
+
+.admin-animate-fade-up {
+  animation: adminFadeInUp 300ms ease both;
+}
+
+.admin-stagger-children > * {
+  animation: adminFadeInUp 320ms ease both;
+}
+
+.admin-stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.admin-stagger-children > *:nth-child(2) { animation-delay: 60ms; }
+.admin-stagger-children > *:nth-child(3) { animation-delay: 120ms; }
+.admin-stagger-children > *:nth-child(4) { animation-delay: 180ms; }
+.admin-stagger-children > *:nth-child(5) { animation-delay: 240ms; }
+.admin-stagger-children > *:nth-child(6) { animation-delay: 300ms; }
 
 .admin-skeleton {
   background: linear-gradient(90deg, #f1f3f5 25%, #e9ecef 50%, #f1f3f5 75%);

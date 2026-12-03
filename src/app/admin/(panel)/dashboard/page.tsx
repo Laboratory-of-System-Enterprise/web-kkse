@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminEmptyState from "@/components/admin/AdminEmptyState";
 import AdminStatusChip from "@/components/admin/AdminStatusChip";
 import {
   AdminBarChartCard,
@@ -93,13 +94,14 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div>
+    <div className="admin-animate-fade">
       <AdminPageHeader
         title="Dashboard"
         description="Overview konten landing page & aktivitas Laboratory of System Enterprise."
         action={
           <Link
             href="/admin/homepage"
+            className="admin-btn"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -118,9 +120,9 @@ export default async function AdminDashboardPage() {
         }
       />
 
-      {/* Section A: 4 KPI Cards (Metro Institute Grid) */}
+      {/* Section A: 4 KPI Cards (Metro Institute Grid + Staggered Entrance) */}
       <div
-        className="admin-grid-4"
+        className="admin-grid-4 admin-stagger-children"
         style={{ gap: "var(--space-5)", marginBottom: "var(--space-6)" }}
       >
         <KpiCard
@@ -173,16 +175,11 @@ export default async function AdminDashboardPage() {
           </h2>
 
           {totalInquiries === 0 ? (
-            <p
-              style={{
-                fontSize: 13,
-                color: "var(--color-text-tertiary)",
-                textAlign: "center",
-                padding: "48px 0",
-              }}
-            >
-              Belum ada pesan kemitraan masuk dari landing page
-            </p>
+            <AdminEmptyState
+              compact
+              title="Belum ada pesan kemitraan"
+              message="Pesan yang dikirim melalui formulir kontak landing page akan muncul di sini."
+            />
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
               {Object.entries(inquiryStatusCounts).map(([statusKey, item]) => {
