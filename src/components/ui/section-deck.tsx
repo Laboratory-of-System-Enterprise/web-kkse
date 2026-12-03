@@ -60,15 +60,14 @@ const GATE_HOLD_CONT_MS = 280; // brief momentum drain when spinning continuousl
 const GATE_HOLD_PAUSE_MS = 200; // minimum settle after landing before accepting fresh flick
 const GATE_PAUSE_GAP_MS = 140; // idle gap indicating a deliberate new scroll gesture
 
-function canInnerScroll(target: EventTarget | null, deltaY: number): boolean {
+function isInsideScrollableArea(target: EventTarget | null): boolean {
   let el = target as Node | null;
   while (el && el !== document.body && el !== document.documentElement) {
     if (el instanceof HTMLElement) {
       const style = window.getComputedStyle(el);
       const overflowY = style.overflowY;
       if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight + 2) {
-        if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
-        if (deltaY < 0 && el.scrollTop > 1) return true;
+        return true;
       }
     }
     el = el.parentElement;
@@ -483,7 +482,7 @@ export function SectionDeck({
             ? e.deltaY * vh
             : e.deltaY;
 
-      if (canInnerScroll(e.target, dy)) return;
+      if (isInsideScrollableArea(e.target)) return;
 
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
       if (maxScroll <= 0) return;
