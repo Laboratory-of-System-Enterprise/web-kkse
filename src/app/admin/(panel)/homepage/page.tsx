@@ -294,8 +294,8 @@ export default function AdminHomepageManagerPage() {
     return (
       <div>
         <AdminPageHeader
-          title="Homepage Manager"
-          breadcrumbs={[{ label: "Dashboard", href: "/admin/dashboard" }, { label: "Homepage Manager" }]}
+          title="Landing Page"
+          breadcrumbs={[{ label: "Dashboard", href: "/admin/dashboard" }, { label: "Landing Page" }]}
           description="Kelola konten, teks, dan gambar yang tampil di landing page LSE."
         />
         <div className="admin-grid-sidebar-left" style={{ gap: 24 }}>
@@ -309,8 +309,8 @@ export default function AdminHomepageManagerPage() {
   return (
     <div style={{ paddingBottom: 72 }}>
       <AdminPageHeader
-        title="Homepage Manager"
-        breadcrumbs={[{ label: "Dashboard", href: "/admin/dashboard" }, { label: "Homepage Manager" }]}
+        title="Landing Page"
+        breadcrumbs={[{ label: "Dashboard", href: "/admin/dashboard" }, { label: "Landing Page" }]}
         description="Kelola seluruh teks, gambar, agenda, praktikum, divisi, dan kontak pada landing page LSE."
       />
 
