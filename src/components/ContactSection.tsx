@@ -39,7 +39,7 @@ export default function ContactSection() {
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, []);
 
-  const options = contact.subjectOptions;
+  const options = contact.subjectOptions.map((o) => o.trim()).filter(Boolean);
   const query = formData.subject.trim().toLowerCase();
   const isPresetMatch = options.some((opt) => opt.toLowerCase() === query);
   const visibleOptions =

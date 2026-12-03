@@ -217,11 +217,25 @@ export default function AdminHomepageManagerPage() {
     if (!config) return;
     setSaving(true);
     setFeedback(null);
+    const cleanedConfig: LandingConfig = {
+      ...config,
+      practicum: {
+        ...config.practicum,
+        courses: config.practicum.courses.map((c) => ({
+          ...c,
+          topics: c.topics.map((t) => t.trim()).filter(Boolean),
+        })),
+      },
+      contact: {
+        ...config.contact,
+        subjectOptions: config.contact.subjectOptions.map((s) => s.trim()).filter(Boolean),
+      },
+    };
     try {
       const res = await fetch("/api/admin/landing", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(config),
+        body: JSON.stringify(cleanedConfig),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan perubahan.");
@@ -866,17 +880,14 @@ export default function AdminHomepageManagerPage() {
                         <div>
                           <FieldLabel
                             label="Pokok Bahasan (1 topik per baris)"
-                            hint="Setiap baris baru menjadi item bernomor 01, 02, dst."
+                            hint="Tekan Enter untuk menambah baris baru sebanyak yang dibutuhkan (jika > 5 akan otomatis bisa di-scroll di landing page)."
                           />
                           <TextArea
-                            rows={5}
+                            rows={6}
                             value={course.topics.join("\n")}
                             onChange={(v) =>
                               updateCourse({
-                                topics: v
-                                  .split("\n")
-                                  .map((line) => line.trim())
-                                  .filter(Boolean),
+                                topics: v.split("\n"),
                               })
                             }
                           />
@@ -1098,15 +1109,12 @@ export default function AdminHomepageManagerPage() {
                   hint="Ditampilkan sebagai pilihan dropdown di field Subjek formulir."
                 />
                 <TextArea
-                  rows={3}
+                  rows={4}
                   value={config.contact.subjectOptions.join("\n")}
                   onChange={(v) =>
                     updateSection("contact", {
                       ...config.contact,
-                      subjectOptions: v
-                        .split("\n")
-                        .map((s) => s.trim())
-                        .filter(Boolean),
+                      subjectOptions: v.split("\n"),
                     })
                   }
                 />

@@ -89,23 +89,36 @@ export default function PracticumModules() {
               </div>
 
               <div className="border-t border-[#722F37]/12 pt-5 md:col-span-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-                <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#722F37]/55">
-                  Pokok Bahasan Utama
-                </p>
-                <ol className="divide-y divide-[#722F37]/10">
-                  {activeCourse.topics.map((topic, idx) => (
-                    <li
-                      key={`${idx}-${topic}`}
-                      className="flex items-center gap-3.5 py-2.5 first:pt-1 last:pb-1"
-                    >
-                      <span className="font-mono text-[11px] font-bold tabular-nums text-[#722F37]/45">
-                        0{idx + 1}
-                      </span>
-                      <span className="text-xs sm:text-[13.5px] font-semibold text-[#722F37]">
-                        {topic}
-                      </span>
-                    </li>
-                  ))}
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#722F37]/55">
+                    Pokok Bahasan Utama
+                  </p>
+                  {activeCourse.topics.filter((t) => t.trim().length > 0).length > 5 && (
+                    <span className="font-mono text-[10px] font-semibold text-[#722F37]/55">
+                      Scroll ({activeCourse.topics.filter((t) => t.trim().length > 0).length})
+                    </span>
+                  )}
+                </div>
+                <ol
+                  className="max-h-[225px] sm:max-h-[245px] overflow-y-auto pr-2 divide-y divide-[#722F37]/10 [&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#722F37]/25 hover:[&::-webkit-scrollbar-thumb]:bg-[#722F37]/45"
+                  style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(114,47,55,0.28) transparent" }}
+                >
+                  {activeCourse.topics
+                    .map((t) => t.trim())
+                    .filter(Boolean)
+                    .map((topic, idx) => (
+                      <li
+                        key={`${idx}-${topic}`}
+                        className="flex items-center gap-3.5 py-2.5 first:pt-1 last:pb-1"
+                      >
+                        <span className="font-mono text-[11px] font-bold tabular-nums text-[#722F37]/45">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="text-xs sm:text-[13.5px] font-semibold text-[#722F37]">
+                          {topic}
+                        </span>
+                      </li>
+                    ))}
                 </ol>
               </div>
             </motion.div>
