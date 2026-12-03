@@ -58,15 +58,12 @@ export default function AdminLoginPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
           <div
             style={{
-              width: 46,
-              height: 46,
-              borderRadius: 12,
-              background: "var(--color-primary-light)",
-              border: "1px solid var(--color-border)",
+              width: 42,
+              height: 42,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              padding: 7,
+              flexShrink: 0,
             }}
           >
             <img
@@ -77,7 +74,7 @@ export default function AdminLoginPage() {
           </div>
           <div>
             <h1 style={{ fontSize: 19, fontWeight: 800, margin: 0, color: "var(--color-text-primary)" }}>
-              LSE Superadmin
+              LSE Admin
             </h1>
             <p style={{ fontSize: 12.5, color: "var(--color-text-secondary)", margin: 0 }}>
               Masuk untuk mengelola konten landing page

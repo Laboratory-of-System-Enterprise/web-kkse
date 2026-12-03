@@ -84,7 +84,7 @@ export default function AdminShellClient({
             >
               <Menu size={20} />
             </button>
-            <div style={{ fontWeight: 700, fontSize: "var(--text-lg)" }}>LSE Superadmin</div>
+            <div style={{ fontWeight: 700, fontSize: "var(--text-lg)" }}>LSE Admin</div>
           </header>
         )}
 

@@ -113,22 +113,17 @@ export default function AdminSidebar({
         >
           <div
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: "var(--radius-md)",
-              overflow: "hidden",
+              width: 38,
+              height: 38,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               flexShrink: 0,
-              background: "var(--color-primary-light)",
-              border: "1px solid var(--color-border)",
-              padding: 6,
             }}
           >
             <img
               src="/images/lse-logo.png"
-              alt="LSE Superadmin"
+              alt="LSE Admin"
               style={{ width: "100%", height: "100%", objectFit: "contain" }}
             />
           </div>
@@ -140,19 +135,15 @@ export default function AdminSidebar({
               overflow: "hidden",
               whiteSpace: "nowrap",
               fontWeight: 800,
-              fontSize: "1.0625rem",
+              fontSize: "1.125rem",
               color: "var(--color-text-primary)",
               letterSpacing: "-0.02em",
               display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
+              alignItems: "center",
               lineHeight: 1.15,
             }}
           >
             <span>LSE Admin</span>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--color-primary)" }}>
-              Superadmin Panel
-            </span>
           </motion.div>
         </Link>
 
