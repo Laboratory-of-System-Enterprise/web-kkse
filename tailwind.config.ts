@@ -11,7 +11,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ['"Nunito"', '"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
-        hand: ['"Shantell Sans"', '"Nunito"', "cursive", "sans-serif"],
+        hand: ['"Coolvetica"', '"Nunito"', '"Plus Jakarta Sans"', "sans-serif"],
         mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {

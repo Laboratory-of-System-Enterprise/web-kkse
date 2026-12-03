@@ -1432,7 +1432,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
             <h3
               id={titleId}
               className="mt-3.5 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-[1.7rem]"
-              style={{ fontFamily: '"Shantell Sans", "Nunito", cursive, sans-serif' }}
+              style={{ fontFamily: '"Coolvetica", "Nunito", "Plus Jakarta Sans", sans-serif', fontSynthesis: "none" }}
             >
               {item.title}
             </h3>

@@ -3,7 +3,7 @@ import { cn as baseCn } from "@/lib/utils";
 
 export const cn = baseCn;
 
-export const doodleUiFontFamily = '"Shantell Sans", "Nunito", cursive, sans-serif';
+export const doodleUiFontFamily = '"Coolvetica", "Nunito", "Plus Jakarta Sans", sans-serif';
 
 export function doodleUiFontWeight(weight: number): number {
   return weight;

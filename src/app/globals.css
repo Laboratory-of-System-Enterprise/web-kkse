@@ -147,7 +147,8 @@ body {
 main h2,
 main h3,
 main blockquote {
-  font-family: "Shantell Sans", "Nunito", cursive, sans-serif;
+  font-family: "Coolvetica", "Nunito", "Plus Jakarta Sans", sans-serif;
+  font-synthesis: none;
 }
 
 ::-webkit-scrollbar {
