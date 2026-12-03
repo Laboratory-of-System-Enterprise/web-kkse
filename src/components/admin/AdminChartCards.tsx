@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import React, { useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 
 export interface ChartBarPoint {
   label: string;
@@ -9,13 +9,15 @@ export interface ChartBarPoint {
   hint?: string;
 }
 
+const TOOLTIP_SPRING = { stiffness: 360, damping: 30, mass: 0.45 };
+
 function DashedGridLines() {
   return (
     <div
       aria-hidden="true"
       style={{
         position: "absolute",
-        inset: "24px 0 8px 0",
+        inset: "16px 0 0 0",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -28,7 +30,7 @@ function DashedGridLines() {
           style={{
             width: "100%",
             borderTop: "1px dashed var(--color-border-subtle)",
-            opacity: 0.9,
+            opacity: 0.95,
           }}
         />
       ))}
@@ -60,6 +62,56 @@ export function AdminProgressBar({ pct, color }: { pct: number; color: string })
   );
 }
 
+function useChartCursor(count: number) {
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [flipLeft, setFlipLeft] = useState(false);
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const springX = useSpring(rawX, TOOLTIP_SPRING);
+  const springY = useSpring(rawY, TOOLTIP_SPRING);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = plotRef.current?.getBoundingClientRect();
+    if (!rect || count <= 0) return;
+
+    const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
+    const relY = Math.max(12, Math.min(rect.height - 12, e.clientY - rect.top));
+    const idx = Math.min(count - 1, Math.max(0, Math.floor((relX / rect.width) * count)));
+
+    const nearRightEdge = relX > rect.width * 0.65;
+    setFlipLeft(nearRightEdge);
+
+    const targetX = nearRightEdge ? relX - 16 : relX + 16;
+    const targetY = Math.max(8, Math.min(rect.height - 44, relY - 22));
+
+    if (hoverIdx === null) {
+      rawX.jump(targetX);
+      rawY.jump(targetY);
+    } else {
+      rawX.set(targetX);
+      rawY.set(targetY);
+    }
+    setHoverIdx(idx);
+  };
+
+  const handleMouseLeave = () => {
+    setHoverIdx(null);
+  };
+
+  return {
+    plotRef,
+    hoverIdx,
+    setHoverIdx,
+    flipLeft,
+    springX,
+    springY,
+    handleMouseMove,
+    handleMouseLeave,
+  };
+}
+
 export function AdminBarChartCard({
   title,
   data,
@@ -69,8 +121,18 @@ export function AdminBarChartCard({
   data: ChartBarPoint[];
   unit?: string;
 }) {
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const maxVal = Math.max(1, ...data.map((d) => d.value));
+  const {
+    plotRef,
+    hoverIdx,
+    flipLeft,
+    springX,
+    springY,
+    handleMouseMove,
+    handleMouseLeave,
+  } = useChartCursor(data.length);
+
+  const hoveredItem = hoverIdx !== null ? data[hoverIdx] : null;
 
   return (
     <div className="admin-card" style={{ padding: "var(--space-5)", border: "none" }}>
@@ -86,15 +148,17 @@ export function AdminBarChartCard({
       </h2>
 
       <div
+        ref={plotRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
         style={{
           height: 210,
           display: "flex",
           alignItems: "flex-end",
-          gap: 12,
-          paddingTop: 24,
-          paddingBottom: 8,
+          paddingTop: 16,
           borderBottom: "1px solid var(--color-border-subtle)",
           position: "relative",
+          cursor: "default",
         }}
       >
         <DashedGridLines />
@@ -105,8 +169,6 @@ export function AdminBarChartCard({
           return (
             <div
               key={d.label}
-              onMouseEnter={() => setHoverIdx(i)}
-              onMouseLeave={() => setHoverIdx(null)}
               style={{
                 flex: 1,
                 height: "100%",
@@ -115,62 +177,34 @@ export function AdminBarChartCard({
                 justifyContent: "flex-end",
                 alignItems: "center",
                 position: "relative",
-                cursor: "default",
+                padding: "0 6px",
               }}
             >
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  inset: "0 4px",
-                  borderRadius: 8,
-                  background: isHover ? "rgba(0, 0, 0, 0.03)" : "transparent",
-                  transition: "background-color 0.18s ease",
-                  pointerEvents: "none",
-                }}
-              />
-
-              <AnimatePresence>
-                {isHover && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    style={{
-                      position: "absolute",
-                      bottom: `calc(${pct}% + 10px)`,
-                      background: "#fff",
-                      border: "none",
-                      borderRadius: 12,
-                      boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
-                      padding: "8px 14px",
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: "var(--color-text-primary)",
-                      whiteSpace: "nowrap",
-                      zIndex: 10,
-                      pointerEvents: "none",
-                    }}
-                  >
-                    <span style={{ color: "var(--color-primary)" }}>
-                      {d.value} {unit}
-                    </span>
-                    {d.hint ? ` · ${d.hint}` : ""}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {isHover && (
+                <motion.div
+                  layoutId="admin-bar-cursor-band"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: "rgba(0, 0, 0, 0.035)",
+                    pointerEvents: "none",
+                  }}
+                />
+              )}
 
               <motion.div
                 initial={{ scaleY: 0, opacity: 0.6 }}
                 animate={{ scaleY: 1, opacity: 1 }}
                 transition={{
                   duration: 0.85,
-                  delay: 0.08 + i * 0.045,
+                  delay: 0.06 + i * 0.045,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 style={{
                   position: "relative",
+                  zIndex: 1,
                   width: "100%",
                   maxWidth: 48,
                   height: `${pct}%`,
@@ -183,9 +217,55 @@ export function AdminBarChartCard({
             </div>
           );
         })}
+
+        <AnimatePresence>
+          {hoveredItem && (
+            <motion.div
+              key="bar-floating-tooltip"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.14, ease: "easeOut" }}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                x: springX,
+                y: springY,
+                zIndex: 20,
+                pointerEvents: "none",
+              }}
+            >
+              <div
+                style={{
+                  transform: flipLeft ? "translateX(-100%)" : "translateX(0)",
+                  transition: "transform 0.16s ease-out",
+                  background: "#fff",
+                  borderRadius: 12,
+                  boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
+                  padding: "8px 16px",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: "var(--color-text-primary)",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <span style={{ color: "var(--color-primary)" }}>
+                  {hoveredItem.label} : {hoveredItem.value} {unit}
+                </span>
+                {hoveredItem.hint ? (
+                  <span style={{ color: "var(--color-text-secondary)", fontWeight: 500 }}>
+                    {" "}
+                    · {hoveredItem.hint}
+                  </span>
+                ) : null}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div style={{ display: "flex", gap: 12, marginTop: 10 }}>
+      <div style={{ display: "flex", marginTop: 10 }}>
         {data.map((d, i) => (
           <div
             key={d.label}
@@ -198,6 +278,7 @@ export function AdminBarChartCard({
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
+              padding: "0 4px",
               transition: "color 0.15s ease",
             }}
           >
@@ -224,18 +305,30 @@ export function AdminTrendTabCard({
   }[];
 }) {
   const [activeKey, setActiveKey] = useState(tabs[0]?.key ?? "");
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const activeTabIndex = Math.max(
     0,
     tabs.findIndex((t) => t.key === activeKey)
   );
   const current = tabs[activeTabIndex] ?? tabs[0];
-  const maxVal = Math.max(1, ...(current?.series.map((s) => s.value) ?? [1]));
+  const series = current?.series ?? [];
+  const maxVal = Math.max(1, ...series.map((s) => s.value));
+
+  const {
+    plotRef,
+    hoverIdx,
+    setHoverIdx,
+    flipLeft,
+    springX,
+    springY,
+    handleMouseMove,
+    handleMouseLeave,
+  } = useChartCursor(series.length);
 
   if (!current) return null;
 
   const barColor = activeTabIndex === 0 ? "var(--color-primary)" : "#0369A1";
   const barHoverColor = activeTabIndex === 0 ? "var(--color-primary-dark)" : "#075985";
+  const hoveredPoint = hoverIdx !== null ? series[hoverIdx] : null;
 
   return (
     <div
@@ -322,27 +415,27 @@ export function AdminTrendTabCard({
 
       <div style={{ padding: "var(--space-5)" }}>
         <div
+          ref={plotRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
           style={{
             height: 220,
             display: "flex",
             alignItems: "flex-end",
-            gap: 10,
-            paddingTop: 24,
-            paddingBottom: 8,
+            paddingTop: 16,
             borderBottom: "1px solid var(--color-border-subtle)",
             position: "relative",
+            cursor: "default",
           }}
         >
           <DashedGridLines />
 
-          {current.series.map((pt, i) => {
+          {series.map((pt, i) => {
             const pct = Math.max(8, Math.round((pt.value / maxVal) * 100));
             const isHover = hoverIdx === i;
             return (
               <div
                 key={`${current.key}-${pt.label}`}
-                onMouseEnter={() => setHoverIdx(i)}
-                onMouseLeave={() => setHoverIdx(null)}
                 style={{
                   flex: 1,
                   height: "100%",
@@ -351,63 +444,22 @@ export function AdminTrendTabCard({
                   justifyContent: "flex-end",
                   alignItems: "center",
                   position: "relative",
+                  padding: "0 5px",
                 }}
               >
-                <div
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    inset: "0 4px",
-                    borderRadius: 6,
-                    background: isHover ? "var(--color-bg)" : "transparent",
-                    transition: "background-color 0.18s ease",
-                    pointerEvents: "none",
-                  }}
-                />
-
-                <AnimatePresence>
-                  {isHover && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                      transition={{ duration: 0.15, ease: "easeOut" }}
-                      style={{
-                        position: "absolute",
-                        bottom: `calc(${pct}% + 10px)`,
-                        background: "#fff",
-                        border: "1px solid var(--color-border-subtle)",
-                        borderRadius: 8,
-                        padding: "8px 12px",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                        whiteSpace: "nowrap",
-                        zIndex: 10,
-                        pointerEvents: "none",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 6,
-                      }}
-                    >
-                      <span
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          background: barColor,
-                          flexShrink: 0,
-                        }}
-                      />
-                      <span style={{ fontWeight: 500, color: "var(--color-text-secondary)" }}>
-                        {pt.label}:
-                      </span>
-                      <span style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
-                        {pt.value}
-                      </span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {isHover && (
+                  <motion.div
+                    layoutId="admin-trend-cursor-band"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "var(--color-bg)",
+                      pointerEvents: "none",
+                    }}
+                  />
+                )}
 
                 <motion.div
                   initial={{ scaleY: 0, opacity: 0.6 }}
@@ -419,6 +471,7 @@ export function AdminTrendTabCard({
                   }}
                   style={{
                     position: "relative",
+                    zIndex: 1,
                     width: "100%",
                     maxWidth: 42,
                     height: `${pct}%`,
@@ -431,10 +484,65 @@ export function AdminTrendTabCard({
               </div>
             );
           })}
+
+          <AnimatePresence>
+            {hoveredPoint && (
+              <motion.div
+                key="trend-floating-tooltip"
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.14, ease: "easeOut" }}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  x: springX,
+                  y: springY,
+                  zIndex: 20,
+                  pointerEvents: "none",
+                }}
+              >
+                <div
+                  style={{
+                    transform: flipLeft ? "translateX(-100%)" : "translateX(0)",
+                    transition: "transform 0.16s ease-out",
+                    background: "#fff",
+                    border: "1px solid var(--color-border-subtle)",
+                    borderRadius: 8,
+                    padding: "8px 12px",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                    whiteSpace: "nowrap",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: "50%",
+                      background: barColor,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span style={{ fontWeight: 500, color: "var(--color-text-secondary)" }}>
+                    {hoveredPoint.label}:
+                  </span>
+                  <span style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
+                    {hoveredPoint.value}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
-          {current.series.map((pt, i) => (
+        <div style={{ display: "flex", marginTop: 10 }}>
+          {series.map((pt, i) => (
             <div
               key={`${current.key}-lbl-${pt.label}`}
               style={{
@@ -445,6 +553,7 @@ export function AdminTrendTabCard({
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
+                padding: "0 4px",
                 transition: "color 0.15s ease",
               }}
             >
