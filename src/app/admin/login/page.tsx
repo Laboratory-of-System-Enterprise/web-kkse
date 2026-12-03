@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, ArrowRight, Sparkles } from "lucide-react";
+import { Lock, Mail, ArrowRight } from "lucide-react";
 import "@/components/admin/admin.css";
 
 export default function AdminLoginPage() {
@@ -110,7 +110,7 @@ export default function AdminLoginPage() {
                 marginBottom: 6,
               }}
             >
-              Email Admin
+              Email / Username Admin
             </label>
             <div style={{ position: "relative" }}>
               <Mail
@@ -124,11 +124,12 @@ export default function AdminLoginPage() {
                 }}
               />
               <input
-                type="email"
+                type="text"
                 required
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@lse.unand.ac.id"
+                placeholder="Email atau username admin"
                 className="admin-form-input"
                 style={{ width: "100%", paddingLeft: 38 }}
               />
@@ -193,45 +194,6 @@ export default function AdminLoginPage() {
             <ArrowRight size={15} />
           </button>
         </form>
-
-        <div
-          style={{
-            marginTop: 20,
-            paddingTop: 16,
-            borderTop: "1px solid var(--color-border)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
-        >
-          <span style={{ fontSize: 11.5, color: "var(--color-text-secondary)" }}>
-            Akses cepat default:
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setEmail("admin@lse.unand.ac.id");
-              setPassword("lseadmin2026");
-            }}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "6px 10px",
-              borderRadius: 8,
-              background: "var(--color-primary-light)",
-              color: "var(--color-primary)",
-              fontSize: 11.5,
-              fontWeight: 700,
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            <Sparkles size={12} />
-            <span>Isi Kredensial</span>
-          </button>
-        </div>
       </div>
     </div>
   );
