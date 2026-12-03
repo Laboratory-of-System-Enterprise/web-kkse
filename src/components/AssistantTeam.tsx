@@ -15,16 +15,16 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-4 sm:py-5"
+      className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-8 sm:py-5"
     >
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 
       {/* Header & Tabs */}
-      <div className="relative z-10 -mt-3 sm:-mt-5 mb-3 sm:mb-4 mx-auto max-w-6xl px-4 sm:px-6 text-center">
+      <div className="relative z-10 mt-0 sm:-mt-5 mb-2.5 sm:mb-4 mx-auto max-w-6xl px-4 sm:px-6 text-center">
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           {team.eyebrow}
         </p>
-        <h2 className="mb-3.5 sm:mb-4 text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
+        <h2 className="mb-2 sm:mb-4 text-2xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
           {team.heading}
         </h2>
         <p className="mx-auto max-w-2xl text-xs leading-snug text-[#722F37]/80">
@@ -39,12 +39,12 @@ export default function AssistantTeam() {
             tabs={[
               {
                 value: "active",
-                icon: <Users className="h-3.5 w-3.5" />,
+                icon: <Users className="h-3.5 w-3.5 shrink-0" />,
                 label: "Asisten Aktif",
               },
               {
                 value: "alumni",
-                icon: <Award className="h-3.5 w-3.5" />,
+                icon: <Award className="h-3.5 w-3.5 shrink-0" />,
                 label: `Alumni Hall of Fame (${team.alumniMembers.length})`,
               },
             ]}

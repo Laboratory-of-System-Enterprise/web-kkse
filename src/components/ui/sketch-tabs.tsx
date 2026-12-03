@@ -291,7 +291,7 @@ export const Tab = React.forwardRef<HTMLButtonElement, TabProps>(function Tab(
         }
       }}
       className={cn(
-        "rounded-md transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#722F37]/40",
+        "rounded-md px-2.5 pt-2 pb-3 text-[13px] sm:px-3.5 sm:text-[15px] transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#722F37]/40",
         className,
       )}
       style={{
@@ -299,9 +299,7 @@ export const Tab = React.forwardRef<HTMLButtonElement, TabProps>(function Tab(
         border: "none",
         background: "transparent",
         cursor: "pointer",
-        padding: "8px 14px 12px",
         fontFamily: doodleUiFontFamily,
-        fontSize: 15,
         fontWeight: active ? doodleUiFontWeight(650) : doodleUiFontWeight(400),
         color: active ? sketch.accent : sketch.ink,
         outline: "none",

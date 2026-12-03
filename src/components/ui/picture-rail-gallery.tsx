@@ -133,7 +133,11 @@ function layoutFor(shapes: Shape[], drops: number[], width: number, mode: "auto"
   const maxW = shapes.reduce((m, s) => Math.max(m, s.w), 0);
   const fit = n ? (width - 2 * EDGE) / (sumW + Math.max(0, n - 1) * GAP + 2 * BREATH + maxW * (LIFT_GROW - 1)) : RAIL_MAX_UNIT;
   const carousel = mode === "carousel" ? true : mode === "rail" ? false : fit < RAIL_MIN_UNIT;
-  const unit = carousel ? clamp(width * 0.19, 100, CAROUSEL_MAX_UNIT) : Math.min(RAIL_MAX_UNIT, fit);
+  const unit = carousel
+    ? width > 0 && width < 640
+      ? clamp(width * 0.34, 118, 155)
+      : clamp(width * 0.19, 100, CAROUSEL_MAX_UNIT)
+    : Math.min(RAIL_MAX_UNIT, fit);
   const railTop = 6;
   const railT = Math.round(clamp(unit * 0.11, 9, 16));
   const pivotY = railTop + railT + Math.round(unit * 0.045) + 2;
@@ -768,9 +772,9 @@ export function PictureRailGallery({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(72% 58% at 50% 44%, color-mix(in oklab, var(--color-foreground) 4%, transparent), transparent 78%)" }} />
       <LseSectionWatermark tone="warm" variant="tl-br" className="-z-10" />
       {(eyebrow || heading) && (
-        <header className="relative z-10 -mt-5 sm:-mt-7 flex flex-col items-center gap-1 px-6 pt-0 text-center">
+        <header className="relative z-10 mt-0 sm:-mt-7 flex flex-col items-center gap-1 px-4 sm:px-6 pt-0 text-center">
           {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">{eyebrow}</p>}
-          {heading && <h2 className="text-balance text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">{heading}</h2>}
+          {heading && <h2 className="text-balance text-2xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">{heading}</h2>}
         </header>
       )}
 
@@ -779,7 +783,7 @@ export function PictureRailGallery({
         data-stage
         role="group"
         aria-label={heading ?? "Picture rail"}
-        className={`relative mt-8 sm:mt-9 w-full touch-pan-y select-none ${layout.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative mt-5 sm:mt-9 w-full touch-pan-y select-none ${layout.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={{ height: layout.stageH, overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
@@ -900,14 +904,36 @@ export function PictureRailGallery({
       </div>
 
       {layout.carousel && count > 1 && (
-        <div className="relative z-10 mt-1 flex items-center justify-center gap-1.5" role="group" aria-label={heading ?? "Prints"}>
-          {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={item.title} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
-          ))}
+        <div className="relative z-10 mt-1 flex items-center justify-center gap-2.5 sm:gap-1.5" role="group" aria-label={heading ?? "Prints"}>
+          <button
+            type="button"
+            onClick={() => stepCarousel(-1)}
+            aria-label="Sebelumnya"
+            className="inline-flex size-8 items-center justify-center rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/85 text-[#722F37] transition-colors hover:bg-[#722F37] hover:text-[#FAF5EA] sm:hidden"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 3 5 8l5 5" />
+            </svg>
+          </button>
+          <div className="flex items-center gap-1.5">
+            {items.map((item, i) => (
+              <button key={item.id} type="button" aria-label={item.title} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => stepCarousel(1)}
+            aria-label="Berikutnya"
+            className="inline-flex size-8 items-center justify-center rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/85 text-[#722F37] transition-colors hover:bg-[#722F37] hover:text-[#FAF5EA] sm:hidden"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m6 3 5 5-5 5" />
+            </svg>
+          </button>
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-3 px-6 pb-7 pt-3 text-center">
+      <div className="relative z-10 flex flex-col items-center gap-3 px-4 pb-4 pt-2 sm:px-6 sm:pb-7 sm:pt-3 text-center">
         <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.75rem]">
           <p className="text-sm font-medium">{currentItem ? currentItem.title : caption}</p>
           {currentItem && <p className="mt-0.5 text-[13px] text-muted-foreground">{byline}{byline ? " · " : ""}<span className="text-foreground/80">{labels.open}</span></p>}
@@ -1331,7 +1357,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
   const description = details[0];
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-5 sm:p-8 text-[#722F37]" onKeyDown={onKeyDown}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8 md:items-center text-[#722F37]" onKeyDown={onKeyDown}>
       {/* Curated LSE Exhibition Backdrop */}
       <div
         aria-hidden="true"
@@ -1356,7 +1382,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
 
-      <div className="relative z-10 grid w-full max-w-5xl items-center justify-items-center gap-8 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-10 md:pt-4">
+      <div className="relative z-10 my-auto grid w-full max-w-5xl items-center justify-items-center gap-6 pt-12 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-10 md:pt-4 md:pb-0">
         {/* Framed Photo + 3D Spin Back */}
         <div className="flex flex-col items-center gap-3">
           <div ref={figureRef} data-figure className="relative" style={{ width: w, height: h }}>

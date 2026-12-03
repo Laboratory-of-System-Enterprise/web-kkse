@@ -640,7 +640,10 @@ export default function LanyardBadge({
     document.addEventListener("visibilitychange", onVisibilityChange)
 
     const observer = new ResizeObserver(() => {
-      if (Math.abs(root.clientWidth - W) < 1 && Math.abs(root.clientHeight - H) < 1) return
+      const widthDelta = Math.abs(root.clientWidth - W)
+      const heightDelta = Math.abs(root.clientHeight - H)
+      // Ignore small height-only jitter (e.g. mobile browser URL bar sliding) so physics & canvas don't reset while scrolling
+      if (widthDelta < 2 && heightDelta < 120) return
       build()
       draw()
       place()

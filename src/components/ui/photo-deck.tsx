@@ -109,6 +109,7 @@ interface DeckCardProps {
   total: number;
   ownBox: CardBox;
   activeBox: CardBox;
+  shuffleOffset: number;
   transition: TransitionState | null;
   locked: boolean;
   onMeasureRatio: (id: number, ratio: number) => void;
@@ -123,6 +124,7 @@ function DeckCard({
   total,
   ownBox,
   activeBox,
+  shuffleOffset,
   transition,
   locked,
   onMeasureRatio,
@@ -157,13 +159,13 @@ function DeckCard({
   React.useEffect(() => {
     if (!isTransitionTarget) return;
     if (phase === "out") {
-      animate(x, dir * 165, { duration: 0.21, ease: [0.22, 1, 0.36, 1] });
+      animate(x, dir * shuffleOffset, { duration: 0.21, ease: [0.22, 1, 0.36, 1] });
     } else if (phase === "tuck" || phase === "land") {
       animate(x, 0, { duration: 0.36, ease: [0.16, 1, 0.3, 1] });
     } else if (phase === "pull") {
-      animate(x, -165, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
+      animate(x, -shuffleOffset, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
     }
-  }, [isTransitionTarget, phase, dir, x]);
+  }, [isTransitionTarget, phase, dir, shuffleOffset, x]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const { x: dx } = info.offset;
@@ -353,8 +355,9 @@ export function PhotoDeck({
   };
 
   const current = photos[index];
-  const maxW = Math.min(410, Math.max(240, stageWidth - 16));
-  const maxH = 330;
+  const maxW = Math.min(410, Math.max(200, stageWidth - 16));
+  const maxH = stageWidth < 360 ? 172 : 330;
+  const shuffleOffset = Math.min(165, Math.max(96, Math.round(stageWidth * 0.42)));
   const activeBox = fitCardBox(ratios[index] ?? 1.45, maxW, maxH);
 
   return (
@@ -365,19 +368,19 @@ export function PhotoDeck({
       aria-label={ariaLabel || heading || "Daftar kartu"}
       onKeyDown={onKeyDown}
       className={cn(
-        "grid w-full grid-cols-1 items-center gap-8 rounded-[18px] border border-[#722F37]/15 bg-[#FFFDF9] p-6 shadow-[0_16px_40px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-12 md:py-7",
+        "grid w-full grid-cols-1 items-center gap-4 sm:gap-8 rounded-[18px] border border-[#722F37]/15 bg-[#FFFDF9] p-4 sm:p-6 shadow-[0_16px_40px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-12 md:py-7",
         className,
       )}
     >
       {/* copy column */}
-      <div className="flex h-full flex-col justify-between gap-6 md:py-2">
+      <div className="flex h-full flex-col justify-between gap-4 sm:gap-6 md:py-2">
         {heading ? (
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#722F37]/55">
             {heading}
           </p>
         ) : null}
 
-        <div className={cn("min-h-[195px]", !heading && "my-auto pt-2")}>
+        <div className={cn("min-h-[126px] sm:min-h-[195px]", !heading && "my-auto pt-1 sm:pt-2")}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={index}
@@ -388,7 +391,7 @@ export function PhotoDeck({
             >
               <div className="overflow-hidden pb-1">
                 <motion.h3
-                  className="text-[clamp(30px,3.3vw,46px)] font-bold leading-[1.06] tracking-[-0.03em] text-[#722F37]"
+                  className="text-[clamp(22px,6vw,30px)] sm:text-[clamp(30px,3.3vw,46px)] font-bold leading-[1.06] tracking-[-0.03em] text-[#722F37]"
                   variants={{
                     hidden: { y: "100%" },
                     show: { y: "0%", transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
@@ -399,7 +402,7 @@ export function PhotoDeck({
                 </motion.h3>
               </div>
               <motion.p
-                className="mt-3 text-[16px] font-semibold text-[#722F37]/85 sm:text-[17px]"
+                className="mt-2 sm:mt-3 text-sm font-semibold text-[#722F37]/85 sm:text-[17px]"
                 variants={{
                   hidden: { opacity: 0, y: 10 },
                   show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
@@ -410,7 +413,7 @@ export function PhotoDeck({
               </motion.p>
               {current.note && (
                 <motion.p
-                  className="mt-3 max-w-[42ch] text-[14px] leading-relaxed text-[#722F37]/70 sm:text-[15px]"
+                  className="mt-2 sm:mt-3 max-w-[42ch] text-[12.5px] leading-relaxed text-[#722F37]/70 sm:text-[15px]"
                   variants={{
                     hidden: { opacity: 0, y: 10 },
                     show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
@@ -456,7 +459,7 @@ export function PhotoDeck({
       {/* flexible deck stage */}
       <div
         ref={stageRef}
-        className="relative mx-auto mt-2 h-[280px] w-full max-w-[430px] select-none sm:h-[345px] md:mt-2"
+        className="relative mx-auto mt-1 h-[215px] w-full max-w-[430px] select-none sm:mt-2 sm:h-[345px] md:mt-2"
       >
         {photos.map((photo, id) => {
           const depth = (id - index + photos.length) % photos.length;
@@ -470,6 +473,7 @@ export function PhotoDeck({
               total={photos.length}
               ownBox={ownBox}
               activeBox={activeBox}
+              shuffleOffset={shuffleOffset}
               transition={transition}
               locked={transition !== null}
               onMeasureRatio={handleMeasureRatio}

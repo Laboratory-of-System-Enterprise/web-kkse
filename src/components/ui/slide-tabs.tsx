@@ -18,7 +18,9 @@ export interface SlideTabsProps<T extends string = string> {
 
 interface CursorPosition {
   left: number;
+  top: number;
   width: number;
+  height: number;
   opacity: number;
 }
 
@@ -38,7 +40,7 @@ const Tab = React.forwardRef<HTMLLIElement, TabItemProps>(function Tab(
         type="button"
         onClick={onSelect}
         aria-pressed={active}
-        className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+        className={`flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] sm:px-3.5 sm:text-xs font-semibold transition-colors duration-150 ${
           active
             ? "text-[#FAF5EA]"
             : "text-[#722F37]/75 hover:bg-[#722F37]/[0.07] hover:text-[#722F37]"
@@ -56,7 +58,7 @@ function Cursor({ position }: { position: CursorPosition }) {
       aria-hidden="true"
       animate={{ ...position }}
       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-      className="pointer-events-none absolute bottom-1 top-1 z-0 rounded-full bg-[#722F37] shadow-sm"
+      className="pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-[#722F37] shadow-sm"
     />
   );
 }
@@ -73,7 +75,9 @@ export function SlideTabs<T extends string>({
 }: SlideTabsProps<T>) {
   const [position, setPosition] = React.useState<CursorPosition>({
     left: 0,
+    top: 4,
     width: 0,
+    height: 0,
     opacity: 0,
   });
   const listRef = React.useRef<HTMLUListElement>(null);
@@ -87,10 +91,11 @@ export function SlideTabs<T extends string>({
   const moveToSelected = React.useCallback(() => {
     const el = tabsRef.current[selectedIndex];
     if (!el) return;
-    const { width } = el.getBoundingClientRect();
     setPosition({
       left: el.offsetLeft,
-      width,
+      top: el.offsetTop,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
       opacity: 1,
     });
   }, [selectedIndex]);
@@ -107,7 +112,7 @@ export function SlideTabs<T extends string>({
   return (
     <ul
       ref={listRef}
-      className={`relative mx-auto flex w-fit items-center rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/90 p-1 shadow-xs ${
+      className={`relative mx-auto flex w-fit max-w-full flex-wrap items-center justify-center rounded-2xl sm:rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/90 p-1 shadow-xs ${
         className ?? ""
       }`}
     >

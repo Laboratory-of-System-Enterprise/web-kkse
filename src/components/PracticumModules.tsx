@@ -26,15 +26,15 @@ export default function PracticumModules() {
   const ActiveIcon = ICON_MAP[activeCourse.iconKey] ?? Database;
 
   return (
-    <section className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-6 sm:py-8">
+    <section className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-9 sm:py-8">
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 
       <div className="relative z-10 mx-auto w-full max-w-4xl px-4 sm:px-6">
-        <div className="-mt-5 sm:-mt-7 mb-5 sm:mb-6 text-center">
+        <div className="mt-0 sm:-mt-7 mb-4 sm:mb-6 text-center">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {practicum.eyebrow}
           </p>
-          <h2 className="mb-3.5 sm:mb-4 text-3xl font-black leading-tight tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
+          <h2 className="mb-2.5 sm:mb-4 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
             {practicum.heading}
           </h2>
           <p className="mx-auto max-w-xl text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
@@ -49,7 +49,7 @@ export default function PracticumModules() {
                 const Icon = ICON_MAP[course.iconKey] ?? Database;
                 return {
                   value: course.id,
-                  icon: <Icon className="h-3.5 w-3.5" />,
+                  icon: <Icon className="h-3.5 w-3.5 shrink-0" />,
                   label: course.shortLabel,
                 };
               })}
@@ -57,7 +57,7 @@ export default function PracticumModules() {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-[26px] border border-[#722F37]/12 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_24px_60px_-28px_rgba(48,14,19,0.22)]">
+        <div className="relative overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#722F37]/12 bg-[#FFFDF9] p-4 sm:p-8 shadow-[0_24px_60px_-28px_rgba(48,14,19,0.22)]">
           <LseLogoShadow className="pointer-events-none absolute -bottom-10 -right-8 w-40 -rotate-[12deg] text-[#D8C398]/[0.22]" />
 
           <AnimatePresence mode="wait" initial={false}>
@@ -67,7 +67,7 @@ export default function PracticumModules() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="relative z-10 grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-9"
+              className="relative z-10 grid grid-cols-1 items-center gap-4 sm:gap-6 md:grid-cols-12 md:gap-9"
             >
               <div className="md:col-span-5">
                 <div className="flex items-center gap-2.5">
@@ -79,21 +79,21 @@ export default function PracticumModules() {
                   </span>
                 </div>
 
-                <h3 className="mt-4 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-[1.7rem]">
+                <h3 className="mt-3 sm:mt-4 text-xl font-black leading-tight tracking-tight text-[#722F37] sm:text-[1.7rem]">
                   {activeCourse.name}
                 </h3>
 
-                <p className="mt-2.5 text-xs sm:text-[13.5px] leading-relaxed text-[#722F37]/80">
+                <p className="mt-2 sm:mt-2.5 text-xs sm:text-[13.5px] leading-relaxed text-[#722F37]/80">
                   {activeCourse.tagline}
                 </p>
               </div>
 
-              <div className="border-t border-[#722F37]/12 pt-5 md:col-span-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+              <div className="border-t border-[#722F37]/12 pt-4 md:col-span-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
                 <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#722F37]/55">
                   Pokok Bahasan Utama
                 </p>
                 <ol
-                  className="max-h-[188px] sm:max-h-[196px] overflow-y-auto overscroll-contain pr-2 divide-y divide-[#722F37]/10 [&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#722F37]/25 hover:[&::-webkit-scrollbar-thumb]:bg-[#722F37]/45"
+                  className="max-h-[175px] sm:max-h-[196px] overflow-y-auto overscroll-contain pr-2 divide-y divide-[#722F37]/10 [&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#722F37]/25 hover:[&::-webkit-scrollbar-thumb]:bg-[#722F37]/45"
                   style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(114,47,55,0.28) transparent" }}
                 >
                   {activeCourse.topics

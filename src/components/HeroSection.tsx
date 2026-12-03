@@ -7,7 +7,7 @@ import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 import { ScrollCueSymbol } from "@/components/ui/scroll-cue";
 import { useSectionDeck } from "@/components/ui/section-deck";
 import { useLandingConfig } from "@/components/LandingProvider";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
 interface HeroSectionProps {
   onExploreClick?: () => void;
@@ -130,7 +130,32 @@ function LseCardBack({ koorName, koorRole, koorCode }: { koorName: string; koorR
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
   const { hero } = useLandingConfig();
   const deck = useSectionDeck();
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [heroCardWidth, setHeroCardWidth] = React.useState(224);
+  const [isMobileViewport, setIsMobileViewport] = React.useState(false);
+
+  React.useEffect(() => {
+    const syncViewport = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw < 400 || vh < 680) {
+        setHeroCardWidth(186);
+        setIsMobileViewport(true);
+      } else if (vw < 640) {
+        setHeroCardWidth(202);
+        setIsMobileViewport(true);
+      } else {
+        setHeroCardWidth(224);
+        setIsMobileViewport(false);
+      }
+    };
+    syncViewport();
+    window.addEventListener("resize", syncViewport, { passive: true });
+    return () => window.removeEventListener("resize", syncViewport);
+  }, []);
+
   const scrollTo = (id: string) => {
+    setMobileMenuOpen(false);
     if (deck) {
       deck.jumpToAnchor(id);
       return;
@@ -168,13 +193,13 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
            ============================================================= */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 flex select-none flex-col items-center justify-center -translate-y-6 sm:-translate-y-8 px-5 text-center"
+          className="pointer-events-none absolute inset-0 z-10 flex select-none flex-col items-center justify-center -translate-y-6 sm:-translate-y-8 px-4 sm:px-5 text-center"
         >
-          <span className="mb-1 text-xs sm:text-lg md:text-2xl font-bold uppercase tracking-[0.26em] text-[#FAF5EA]/35">
+          <span className="mb-1 text-[10px] sm:text-lg md:text-2xl font-bold uppercase tracking-[0.2em] sm:tracking-[0.26em] text-[#FAF5EA]/35">
             {hero.tagline}
           </span>
           <span
-            className="inline-block uppercase leading-[0.86] tracking-[0.02em] text-white/[0.16] text-[3.3rem] sm:text-[5.5rem] md:text-[7.4rem] lg:text-[9.2rem] font-black"
+            className="inline-block whitespace-nowrap uppercase leading-[0.86] tracking-[0.02em] text-white/[0.16] text-[clamp(2.1rem,10.4vw,3.3rem)] sm:text-[5.5rem] md:text-[7.4rem] lg:text-[9.2rem] font-black"
             style={{
               fontFamily: DISPLAY_FONT,
               WebkitMaskImage: SCRATCH_MASK,
@@ -193,8 +218,19 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
             TOP BAR: LEFT PILLS + CREAM SVG CENTER NOTCH + RIGHT PILLS
             `pointer-events-none` on wrapper keeps lanyard drag zones unobstructed
            ============================================================= */}
-        <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
-          {/* Left Navigation Pills */}
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-3.5 pt-3.5 sm:px-8 sm:pt-5">
+          {/* Mobile Navigation Drawer Toggle (< lg) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((o) => !o)}
+            aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            aria-expanded={mobileMenuOpen}
+            className="pointer-events-auto inline-flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/25 text-white/95 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/15 lg:hidden"
+          >
+            {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+          </button>
+
+          {/* Left Navigation Pills (Desktop) */}
           <nav aria-label="Navigasi utama" className="pointer-events-auto hidden lg:flex items-center gap-2">
             {NAV_LINKS.map((item) => (
               <a
@@ -213,7 +249,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
 
           {/* Top-Center Smooth S-Curve Trapezoid Notch (Anchors Lanyard Straps Visually) */}
           <div className="pointer-events-auto absolute left-1/2 top-0 -translate-x-1/2">
-            <div className="relative flex h-[62px] w-[260px] sm:h-[68px] sm:w-[300px] items-center justify-center">
+            <div className="relative flex h-[50px] w-[142px] sm:h-[68px] sm:w-[300px] items-center justify-center">
               <svg
                 viewBox="0 0 300 68"
                 className="pointer-events-none absolute inset-0 h-full w-full text-[#EFDFBB]"
@@ -237,7 +273,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 <img
                   src="/images/lse-logo.png"
                   alt="Logo LSE"
-                  className="size-9 sm:size-10 object-contain"
+                  className="size-7 sm:size-10 object-contain"
                 />
               </a>
             </div>
@@ -262,15 +298,44 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
                 e.preventDefault();
                 scrollTo("kontak");
               }}
-              className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#140608]/90 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-[#722F37]"
+              className="group inline-flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-white/15 bg-[#140608]/90 py-1 pl-3 pr-1 sm:py-1.5 sm:pl-4 sm:pr-1.5 text-[11px] sm:text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-[#722F37]"
             >
-              <span>Hubungi Lab</span>
-              <span className="flex size-7 items-center justify-center rounded-full bg-[#EFDFBB] text-[#722F37] transition-transform group-hover:rotate-45">
+              <span className="sm:hidden">Kontak</span>
+              <span className="hidden sm:inline">Hubungi Lab</span>
+              <span className="flex size-6 sm:size-7 items-center justify-center rounded-full bg-[#EFDFBB] text-[#722F37] transition-transform group-hover:rotate-45">
                 <ArrowUpRight className="size-3.5" strokeWidth={2.4} />
               </span>
             </a>
           </div>
         </header>
+
+        {/* Mobile Floating Navigation Panel (< lg) */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Navigasi mobile"
+            className="pointer-events-auto absolute left-3.5 right-3.5 top-16 z-40 rounded-2xl border border-[#EFDFBB]/20 bg-[#1B0709]/95 p-3 text-[#FAF5EA] shadow-2xl backdrop-blur-xl sm:left-8 sm:right-auto sm:w-64 lg:hidden"
+          >
+            <div className="grid grid-cols-2 gap-1.5">
+              {[
+                ...NAV_LINKS,
+                { label: "Tim Asisten", id: "tim-asisten" },
+                { label: "Kontak", id: "kontak" },
+              ].map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo(item.id);
+                  }}
+                  className="rounded-xl px-3 py-2 text-xs font-semibold text-[#EFDFBB]/90 transition-colors hover:bg-[#722F37] hover:text-[#FAF5EA]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
 
         {/* =============================================================
             INTERACTIVE 3D LANYARD BADGE CENTERPIECE
@@ -286,8 +351,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           inkColor="#D8C398"
           cardColor="#FAF5EA"
           surfaceTone="dark"
-          cardWidth={224}
-          bottomReserve={56}
+          cardWidth={heroCardWidth}
+          bottomReserve={isMobileViewport ? 64 : 56}
           flipButton={false}
           height="100dvh"
         />

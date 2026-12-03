@@ -34,17 +34,17 @@ function QuoteWatermark() {
 export default function AboutSection() {
   const { about } = useLandingConfig();
   return (
-    <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
+    <section className="min-h-[100dvh] flex flex-col justify-center py-9 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
       <LseSectionWatermark tone="light" variant="tr-bl" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         {/* Compact Section Header */}
-        <div className="text-center max-w-3xl mx-auto -mt-5 sm:-mt-8 mb-8 sm:mb-10">
+        <div className="text-center max-w-3xl mx-auto mt-0 sm:-mt-8 mb-5 sm:mb-10">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {about.eyebrow}
           </p>
-          <h2 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-black text-[#722F37] tracking-tight mb-2.5 leading-tight text-balance">
+          <h2 className="text-2xl sm:text-4xl lg:text-[2.85rem] font-black text-[#722F37] tracking-tight mb-2 sm:mb-2.5 leading-tight text-balance">
             {about.title}
           </h2>
           <p className="text-xs sm:text-[13.5px] text-[#722F37]/75 leading-relaxed text-pretty max-w-2xl mx-auto">
@@ -57,7 +57,7 @@ export default function AboutSection() {
           <div className="flex justify-center mb-3.5">
             <TabList aria-label="Visi dan Misi Laboratorium" className="justify-center">
               {TABS.map((tab) => (
-                <Tab key={tab.id} value={tab.id} className="text-sm sm:text-[15px]">
+                <Tab key={tab.id} value={tab.id} className="text-[13px] sm:text-[15px]">
                   {tab.label}
                 </Tab>
               ))}
@@ -65,7 +65,7 @@ export default function AboutSection() {
           </div>
 
           {/* Main Stadium / Capsule Quote Container */}
-          <div className="relative rounded-[2.5rem] sm:rounded-full bg-[#EFE0C1]/75 px-7 sm:px-16 md:px-24 py-9 sm:py-11 min-h-[210px] sm:min-h-[225px] flex items-center justify-center overflow-hidden">
+          <div className="relative rounded-3xl sm:rounded-full bg-[#EFE0C1]/75 px-5 sm:px-16 md:px-24 py-6 sm:py-11 min-h-[170px] sm:min-h-[225px] flex items-center justify-center overflow-hidden">
             <QuoteWatermark />
 
             <TabPanel
@@ -73,7 +73,7 @@ export default function AboutSection() {
               style={{ paddingTop: 0 }}
               className="relative z-10 max-w-2xl mx-auto text-center"
             >
-              <blockquote className="text-base sm:text-xl md:text-[21px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
+              <blockquote className="text-[15px] sm:text-xl md:text-[21px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
                 &ldquo;{about.visionQuote}&rdquo;
               </blockquote>
             </TabPanel>
@@ -83,11 +83,11 @@ export default function AboutSection() {
               style={{ paddingTop: 0 }}
               className="relative z-10 w-full max-w-4xl mx-auto"
             >
-              <ol className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-0 md:divide-x md:divide-[#722F37]/12">
+              <ol className="grid grid-cols-1 gap-4 divide-y divide-[#722F37]/12 md:grid-cols-3 md:gap-0 md:divide-y-0 md:divide-x md:divide-[#722F37]/12">
                 {about.missions.map((item) => (
                   <li
                     key={item.code}
-                    className="flex flex-col items-center text-center md:px-6 first:md:pl-0 last:md:pr-0"
+                    className="flex flex-col items-center text-center pt-4 first:pt-0 md:px-6 md:pt-0 first:md:pl-0 last:md:pr-0"
                   >
                     <span className="font-mono text-[10px] font-semibold tracking-widest text-[#722F37]/45 mb-1.5 tabular-nums">
                       {item.code}

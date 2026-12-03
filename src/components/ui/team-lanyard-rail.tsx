@@ -1157,9 +1157,29 @@ export function TeamLanyardRail({
 
       {size.carousel && count > 1 && (
         <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3 px-4 pb-2" aria-label={labels.show}>
+          <button
+            type="button"
+            onClick={() => stepCarousel(-1)}
+            aria-label="Sebelumnya"
+            className="inline-flex size-8 items-center justify-center rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/85 text-[#722F37] transition-colors hover:bg-[#722F37] hover:text-[#FAF5EA] sm:hidden"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 3 5 8l5 5" />
+            </svg>
+          </button>
           <span className="min-w-[4.5rem] text-center font-mono text-xs font-semibold tabular-nums text-foreground/80">
             {String((centerIndex ?? 0) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
           </span>
+          <button
+            type="button"
+            onClick={() => stepCarousel(1)}
+            aria-label="Berikutnya"
+            className="inline-flex size-8 items-center justify-center rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/85 text-[#722F37] transition-colors hover:bg-[#722F37] hover:text-[#FAF5EA] sm:hidden"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m6 3 5 5-5 5" />
+            </svg>
+          </button>
           <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
             {items.map((item, i) => (
               <span
@@ -1303,13 +1323,13 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
   const links = item.links ?? [];
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-6 text-foreground" onKeyDown={onKeyDown}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-6 md:items-center text-foreground" onKeyDown={onKeyDown}>
       <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`} onClick={dismiss} />
       <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/80 outline-none transition-[opacity,color,background-color] hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`}>
         {closeLabel}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
-      <div className="relative grid w-full max-w-4xl items-center justify-items-center gap-8 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-12">
+      <div className="relative my-auto grid w-full max-w-4xl items-center justify-items-center gap-6 pt-12 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-12 md:pt-10 md:pb-0">
         <div ref={figureRef} data-figure className="relative" style={{ width: w, height: h }}>
           <div aria-hidden="true" className="absolute inset-x-[10%] -bottom-[5%] h-[12%] rounded-[50%] bg-black opacity-[0.2] blur-xl dark:opacity-60" />
           <div className="relative size-full overflow-hidden rounded-3xl border-[6px] border-[#FAF5EA] bg-muted shadow-[0_24px_48px_-16px_rgba(78,29,35,0.28)]">

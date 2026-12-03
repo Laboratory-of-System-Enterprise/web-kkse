@@ -101,10 +101,10 @@ export function tearLine(seed = 11, from = -3000, to = 4000, step = 10, cx = 500
  * Calibrated to the SVG viewBox (y: 17..539, tear line cy=318) so the last torn
  * paper teeth exit the top & bottom of the viewport at the EXACT instant open === 1.0.
  */
-export function pieceMotion(open: number) {
+export function pieceMotion(open: number, travelScale = 1) {
   return {
-    top: { dx: -18 * open, dy: -418 * open, rot: -2.4 * open },
-    bottom: { dx: 20 * open, dy: 325 * open, rot: 2.0 * open },
+    top: { dx: -18 * open, dy: -418 * open * travelScale, rot: -2.4 * open },
+    bottom: { dx: 20 * open, dy: 325 * open * travelScale, rot: 2.0 * open },
   }
 }
 
@@ -146,16 +146,18 @@ function Half({
   side,
   line,
   open,
+  travelScale,
   children,
 }: {
   id: string
   side: "top" | "bottom"
   line: Pt[]
   open: number
+  travelScale: number
   children: React.ReactNode
 }) {
   const up = side === "top"
-  const m = pieceMotion(open)[side]
+  const m = pieceMotion(open, travelScale)[side]
   const shape = up
     ? [[line[0][0], -FAR] as Pt, [line[line.length - 1][0], -FAR] as Pt, ...[...line].reverse()]
     : [...line, [line[line.length - 1][0], FAR] as Pt, [line[0][0], FAR] as Pt]
@@ -221,8 +223,29 @@ export default function TigerTearReveal({
   const id = "ttr" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const line = React.useMemo(() => tearLine(), [])
   const [pState, setPState] = React.useState<number>(progress ?? 0)
+  const [travelScale, setTravelScale] = React.useState(1)
+  const openCurtainRef = React.useRef<() => void>(() => {})
 
   const controlled = progress !== undefined
+
+  React.useEffect(() => {
+    const updateTravelScale = () => {
+      const vw = window.innerWidth || 1000
+      const vh = window.innerHeight || 600
+      // Scale vertical clear distance on portrait screens so both halves exit viewport edges smoothly
+      const viewBoxAspect = 928 / 468
+      const viewportAspect = vw / vh
+      if (viewportAspect < viewBoxAspect) {
+        const visibleSvgH = vh / (vw / 928)
+        setTravelScale(Math.max(1, Math.min(4.2, (visibleSvgH / 468) * 1.12)))
+      } else {
+        setTravelScale(1)
+      }
+    }
+    updateTravelScale()
+    window.addEventListener("resize", updateTravelScale, { passive: true })
+    return () => window.removeEventListener("resize", updateTravelScale)
+  }, [])
 
   React.useEffect(() => {
     if (controlled) {
@@ -364,16 +387,22 @@ export default function TigerTearReveal({
 
       if (currentP < 0.999) {
         e.preventDefault()
-        targetP = clamp01(targetP + dy * 0.0016)
+        targetP = clamp01(targetP + dy * 0.0036)
         startLoop()
         return
       }
 
       if (window.scrollY <= 2 && dy < 0) {
         e.preventDefault()
-        targetP = clamp01(targetP + dy * 0.0016)
+        targetP = clamp01(targetP + dy * 0.0036)
         startLoop()
       }
+    }
+
+    openCurtainRef.current = () => {
+      if (currentP >= 0.999) return
+      targetP = 1
+      startLoop()
     }
 
     window.addEventListener("wheel", onWheel, { passive: false })
@@ -510,10 +539,10 @@ export default function TigerTearReveal({
             {/* Whole sheet during the crack phase (s.open === 0), then two halves parting */}
             {s.open > 0 ? (
               <>
-                <Half id={id} side="top" line={line} open={s.open}>
+                <Half id={id} side="top" line={line} open={s.open} travelScale={travelScale}>
                   {sheet}
                 </Half>
-                <Half id={id} side="bottom" line={line} open={s.open}>
+                <Half id={id} side="bottom" line={line} open={s.open} travelScale={travelScale}>
                   {sheet}
                 </Half>
               </>
@@ -537,11 +566,17 @@ export default function TigerTearReveal({
 
       {hint && !controlled && s.open < 0.15 ? (
         <div
-          aria-hidden="true"
           className="pointer-events-none fixed inset-x-0 bottom-7 z-[65] flex justify-center"
           style={{ color: ink, opacity: Math.max(0, 0.72 - s.crack * 3.2) }}
         >
-          <ScrollCueSymbol />
+          <button
+            type="button"
+            onClick={() => openCurtainRef.current()}
+            aria-label="Gulir untuk membuka halaman"
+            className="pointer-events-auto rounded-full p-1 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/50"
+          >
+            <ScrollCueSymbol />
+          </button>
         </div>
       ) : null}
     </section>

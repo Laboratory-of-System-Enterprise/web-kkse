@@ -100,6 +100,7 @@ export function SectionDeck({
   const lastTimeRef = React.useRef<number>(0);
   const reducedRef = React.useRef<boolean>(false);
   const viewportHRef = React.useRef<number>(900);
+  const viewportWRef = React.useRef<number>(0);
   const jumpRef = React.useRef<JumpState | null>(null);
 
   const scrollRef = React.useRef({
@@ -117,7 +118,9 @@ export function SectionDeck({
   // Deterministic flow offset sum + canonical landing stops — zero `getBoundingClientRect()` during rAF!
   const measureSlots = React.useCallback(() => {
     if (typeof window === "undefined") return;
+    const vw = window.innerWidth || 1200;
     const vh = window.innerHeight || 900;
+    viewportWRef.current = vw;
     viewportHRef.current = vh;
 
     const ordered = Array.from(slotsRef.current.values()).sort((a, b) => a.index - b.index);
@@ -626,6 +629,16 @@ export function SectionDeck({
     };
 
     const onResize = () => {
+      const vw = window.innerWidth || 1200;
+      const vh = window.innerHeight || 900;
+      const widthSame = Math.abs(vw - viewportWRef.current) < 2;
+      const heightDiff = Math.abs(vh - viewportHRef.current);
+      const activeTag = document.activeElement?.tagName;
+      const editingInput = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+      // Prevent mobile soft keyboard or small mobile URL-bar collapse from reflowing sticky slots mid-scroll/typing
+      if (widthSame && ((editingInput && heightDiff > 0) || heightDiff < 95)) {
+        return;
+      }
       measureSlots();
       scheduleTick();
     };

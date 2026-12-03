@@ -82,15 +82,15 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-6 sm:py-8">
+    <section className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-9 sm:py-8">
       <LseSectionWatermark tone="light" variant="tl-br" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">
-        <div className="-mt-4 sm:-mt-6 mb-5 sm:mb-6 text-center">
+        <div className="mt-0 sm:-mt-6 mb-4 sm:mb-6 text-center">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {contact.eyebrow}
           </p>
-          <h2 className="mb-3 sm:mb-3.5 text-3xl font-black leading-tight tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="mb-2 sm:mb-3.5 text-2xl font-black leading-tight tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.75rem]">
             {contact.heading}
           </h2>
           <p className="mx-auto max-w-lg text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
@@ -98,8 +98,8 @@ export default function ContactSection() {
           </p>
         </div>
 
-        <div className="rounded-[26px] border border-[#722F37]/12 bg-[#FFFDF9] shadow-[0_24px_60px_-28px_rgba(48,14,19,0.24)] grid grid-cols-1 lg:grid-cols-12">
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-t-[25px] bg-[#722F37] p-6 sm:p-7 text-[#FAF5EA] lg:col-span-5 lg:rounded-l-[25px] lg:rounded-tr-none">
+        <div className="rounded-[22px] sm:rounded-[26px] border border-[#722F37]/12 bg-[#FFFDF9] shadow-[0_24px_60px_-28px_rgba(48,14,19,0.24)] grid grid-cols-1 lg:grid-cols-12">
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-t-[21px] sm:rounded-t-[25px] bg-[#722F37] p-5 sm:p-7 text-[#FAF5EA] lg:col-span-5 lg:rounded-l-[25px] lg:rounded-tr-none">
             <LseLogoShadow className="pointer-events-none absolute -bottom-10 -right-8 w-44 -rotate-[12deg] text-[#EFDFBB]/[0.10]" />
 
             <div className="relative z-10">
@@ -109,19 +109,19 @@ export default function ContactSection() {
               <h3 className="mt-1.5 text-xl sm:text-2xl font-black tracking-tight text-[#FAF5EA]">
                 {contact.panelTitle}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#EFDFBB]/80">
+              <p className="mt-1.5 sm:mt-2 text-xs leading-relaxed text-[#EFDFBB]/80">
                 {contact.panelDesc}
               </p>
             </div>
 
-            <ul className="relative z-10 mt-6 space-y-3 border-t border-[#EFDFBB]/15 pt-5 text-xs text-[#EFDFBB]/90">
+            <ul className="relative z-10 mt-4 space-y-2.5 border-t border-[#EFDFBB]/15 pt-4 sm:mt-6 sm:space-y-3 sm:pt-5 text-xs text-[#EFDFBB]/90">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-[#D8C398]" />
                 <span className="leading-snug">{contact.address}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="size-4 shrink-0 text-[#D8C398]" />
-                <span>{contact.email}</span>
+                <span className="break-all sm:break-normal">{contact.email}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Clock className="size-4 shrink-0 text-[#D8C398]" />
@@ -130,7 +130,7 @@ export default function ContactSection() {
             </ul>
           </div>
 
-          <div className="p-6 sm:p-7 text-[#722F37] lg:col-span-7">
+          <div className="p-5 sm:p-7 text-[#722F37] lg:col-span-7">
             <h3 className="text-lg sm:text-xl font-extrabold text-[#722F37]">
               Kirim Pesan Kemitraan
             </h3>
@@ -161,7 +161,7 @@ export default function ContactSection() {
                     placeholder="Nama lengkap atau instansi"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 px-3.5 py-2 text-xs sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 px-3.5 py-2 text-base sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
                   />
                 </div>
 
@@ -175,7 +175,7 @@ export default function ContactSection() {
                     placeholder="email@domain.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 px-3.5 py-2 text-xs sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 px-3.5 py-2 text-base sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -201,7 +201,7 @@ export default function ContactSection() {
                       setFormData({ ...formData, subject: e.target.value });
                       setComboOpen(true);
                     }}
-                    className="w-full rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 py-2 pl-3.5 pr-9 text-xs sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 py-2 pl-3.5 pr-9 text-base sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
                   />
                   <button
                     type="button"
@@ -261,7 +261,7 @@ export default function ContactSection() {
                   placeholder="Tulis rencana kolaborasi atau pertanyaan Anda..."
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full resize-none rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 px-3.5 py-2 text-xs sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-[#722F37]/18 bg-[#FAF5EA]/70 px-3.5 py-2 text-base sm:text-sm text-[#722F37] placeholder:text-[#722F37]/35 transition-colors focus:border-[#722F37] focus:bg-white focus:outline-none"
                 />
               </div>
 
