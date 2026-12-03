@@ -1033,7 +1033,7 @@ export function TeamLanyardRail({
         role="group"
         aria-label={heading ?? "Team"}
         aria-roledescription="lanyard rail"
-        className={`relative mt-4 w-full touch-pan-y select-none ${size.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative mt-1 sm:mt-2 w-full touch-pan-y select-none ${size.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={{ height: g.height, overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
