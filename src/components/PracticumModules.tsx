@@ -1,85 +1,52 @@
 "use client";
 
 import * as React from "react";
-import { Database, Workflow } from "lucide-react";
+import { Database, Workflow, BookOpen } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { LseLogoShadow, LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 import { SlideTabs } from "@/components/ui/slide-tabs";
+import { useLandingConfig } from "@/components/LandingProvider";
 
-interface PracticumCourse {
-  id: "erp" | "mpb";
-  code: string;
-  shortLabel: string;
-  name: string;
-  tagline: string;
-  icon: React.ElementType;
-  topics: string[];
-}
-
-const practicumCourses: readonly PracticumCourse[] = [
-  {
-    id: "erp",
-    code: "PRAKTIKUM 01",
-    shortLabel: "Enterprise Resource Planning (ERP)",
-    name: "Enterprise Resource Planning",
-    tagline:
-      "Integrasi aliran data dan proses bisnis lintas fungsi melalui konfigurasi modul inti perusahaan secara real-time.",
-    icon: Database,
-    topics: [
-      "Master Data & Struktur Organisasi",
-      "Siklus Procure-to-Pay",
-      "Inventori & Multi-Gudang",
-      "Siklus Order-to-Cash",
-      "Produksi & Akuntansi Terintegrasi",
-    ],
-  },
-  {
-    id: "mpb",
-    code: "PRAKTIKUM 02",
-    shortLabel: "Manajemen Proses Bisnis (MPB)",
-    name: "Manajemen Proses Bisnis",
-    tagline:
-      "Pemodelan alur kerja, identifikasi bottleneck, dan rekayasa ulang proses bisnis berstandar notasi BPMN 2.0.",
-    icon: Workflow,
-    topics: [
-      "Konsep & Siklus Hidup BPM",
-      "Pemodelan Standar BPMN 2.0",
-      "Pemetaan Proses Berjalan (As-Is)",
-      "Perancangan Target (To-Be)",
-      "Simulasi Efisiensi & Waktu Siklus",
-    ],
-  },
-];
+const ICON_MAP = {
+  database: Database,
+  workflow: Workflow,
+  book: BookOpen,
+} as const;
 
 export default function PracticumModules() {
-  const [activeId, setActiveId] = React.useState<"erp" | "mpb">("erp");
+  const { practicum } = useLandingConfig();
+  const courses = practicum.courses;
+  const [activeId, setActiveId] = React.useState<string>(courses[0]?.id ?? "erp");
+
   const activeCourse =
-    practicumCourses.find((c) => c.id === activeId) ?? practicumCourses[0];
-  const ActiveIcon = activeCourse.icon;
+    courses.find((c) => c.id === activeId) ?? courses[0];
+
+  if (!activeCourse) return null;
+
+  const ActiveIcon = ICON_MAP[activeCourse.iconKey] ?? Database;
 
   return (
     <section className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-6 sm:py-8">
       <LseSectionWatermark tone="warm" variant="tr-bl" />
 
       <div className="relative z-10 mx-auto w-full max-w-4xl px-4 sm:px-6">
-        {/* Centered Header matching AboutSection & AssistantTeam */}
         <div className="-mt-5 sm:-mt-7 mb-5 sm:mb-6 text-center">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
-            Praktikum Laboratorium
+            {practicum.eyebrow}
           </p>
           <h2 className="text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.85rem]">
-            Praktikum yang Diampu
+            {practicum.heading}
           </h2>
           <p className="mx-auto mt-1.5 max-w-xl text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
-            Dua mata praktikum utama Departemen Sistem Informasi: ERP dan Manajemen Proses Bisnis.
+            {practicum.subtitle}
           </p>
 
           <div className="mt-4 flex justify-center">
             <SlideTabs
-              value={activeId}
+              value={activeCourse.id}
               onValueChange={setActiveId}
-              tabs={practicumCourses.map((course) => {
-                const Icon = course.icon;
+              tabs={courses.map((course) => {
+                const Icon = ICON_MAP[course.iconKey] ?? Database;
                 return {
                   value: course.id,
                   icon: <Icon className="h-3.5 w-3.5" />,
@@ -90,7 +57,6 @@ export default function PracticumModules() {
           </div>
         </div>
 
-        {/* Single Clean Editorial Showcase Card */}
         <div className="relative overflow-hidden rounded-[26px] border border-[#722F37]/12 bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_24px_60px_-28px_rgba(48,14,19,0.22)]">
           <LseLogoShadow className="pointer-events-none absolute -bottom-10 -right-8 w-40 -rotate-[12deg] text-[#D8C398]/[0.22]" />
 
@@ -103,7 +69,6 @@ export default function PracticumModules() {
               transition={{ duration: 0.22, ease: "easeOut" }}
               className="relative z-10 grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-9"
             >
-              {/* Left Summary Column */}
               <div className="md:col-span-5">
                 <div className="flex items-center gap-2.5">
                   <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#722F37] text-[#FAF5EA] shadow-xs">
@@ -123,7 +88,6 @@ export default function PracticumModules() {
                 </p>
               </div>
 
-              {/* Right Minimal Numbered Syllabus List */}
               <div className="border-t border-[#722F37]/12 pt-5 md:col-span-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
                 <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#722F37]/55">
                   Pokok Bahasan Utama
@@ -131,7 +95,7 @@ export default function PracticumModules() {
                 <ol className="divide-y divide-[#722F37]/10">
                   {activeCourse.topics.map((topic, idx) => (
                     <li
-                      key={topic}
+                      key={`${idx}-${topic}`}
                       className="flex items-center gap-3.5 py-2.5 first:pt-1 last:pb-1"
                     >
                       <span className="font-mono text-[11px] font-bold tabular-nums text-[#722F37]/45">

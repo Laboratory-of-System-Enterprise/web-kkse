@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { inquiriesStore, InquiryMessage } from "@/lib/data/labData";
+import { appendInquiry, readInquiries, type PersistedInquiry } from "@/lib/landing-store";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,16 +15,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const newInquiry: InquiryMessage = {
+    const newInquiry: PersistedInquiry = {
       id: `INQ-${Date.now()}`,
-      name: name.trim(),
-      email: email.trim(),
-      subject: subject.trim(),
-      message: message.trim(),
+      name: String(name).trim(),
+      email: String(email).trim(),
+      subject: String(subject).trim(),
+      message: String(message).trim(),
       createdAt: new Date().toISOString(),
+      status: "PENDING",
     };
 
-    inquiriesStore.push(newInquiry);
+    await appendInquiry(newInquiry);
 
     return NextResponse.json({
       status: "success",
@@ -38,9 +41,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
+  const inquiries = await readInquiries();
   return NextResponse.json({
     status: "success",
-    totalInquiries: inquiriesStore.length,
-    inquiries: inquiriesStore,
+    totalInquiries: inquiries.length,
+    inquiries,
   });
 }

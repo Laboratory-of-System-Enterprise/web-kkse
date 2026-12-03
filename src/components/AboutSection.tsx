@@ -3,24 +3,7 @@
 import * as React from "react";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/sketch-tabs";
 import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
-
-const VISION_QUOTE =
-  "Menjadi pusat riset dan pengembangan talenta sistem enterprise yang bereputasi unggul dalam penguasaan Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis secara terintegrasi pada tahun 2030.";
-
-const MISSION_ITEMS = [
-  {
-    code: "01",
-    text: "Menyelenggarakan asistensi praktikum komprehensif berstandar industri pada bidang Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.",
-  },
-  {
-    code: "02",
-    text: "Mendorong riset terapan kolaboratif antara sivitas akademika dengan industri nasional dan institusi pemerintahan.",
-  },
-  {
-    code: "03",
-    text: "Mencetak asisten laboratorium dan lulusan yang kompeten dalam implementasi sistem ERP serta pemodelan dan rekayasa proses bisnis.",
-  },
-] as const;
+import { useLandingConfig } from "@/components/LandingProvider";
 
 const TABS = [
   { id: "visi", label: "Visi Laboratorium" },
@@ -49,6 +32,7 @@ function QuoteWatermark() {
 }
 
 export default function AboutSection() {
+  const { about } = useLandingConfig();
   return (
     <section className="min-h-[100dvh] flex flex-col justify-center py-7 sm:py-10 bg-[#FAF5EA] relative overflow-hidden">
       {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
@@ -58,13 +42,13 @@ export default function AboutSection() {
         {/* Compact Section Header */}
         <div className="text-center max-w-3xl mx-auto -mt-5 sm:-mt-8 mb-8 sm:mb-10">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
-            Profil Laboratorium &amp; Filosofi
+            {about.eyebrow}
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-black text-[#722F37] tracking-tight mb-2.5 leading-tight text-balance">
-            Pusat Keunggulan Rekayasa Sistem Enterprise
+            {about.title}
           </h2>
           <p className="text-xs sm:text-[13.5px] text-[#722F37]/75 leading-relaxed text-pretty max-w-2xl mx-auto">
-            Laboratory of System Enterprise (LSE) merupakan laboratorium riset dan pengajaran di Jurusan Sistem Informasi, FTI Universitas Andalas yang berfokus pada bidang Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.
+            {about.subtitle}
           </p>
         </div>
 
@@ -90,7 +74,7 @@ export default function AboutSection() {
               className="relative z-10 max-w-2xl mx-auto text-center"
             >
               <blockquote className="text-base sm:text-xl md:text-[21px] italic font-normal leading-relaxed text-[#722F37] text-pretty">
-                &ldquo;{VISION_QUOTE}&rdquo;
+                &ldquo;{about.visionQuote}&rdquo;
               </blockquote>
             </TabPanel>
 
@@ -100,7 +84,7 @@ export default function AboutSection() {
               className="relative z-10 w-full max-w-4xl mx-auto"
             >
               <ol className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-0 md:divide-x md:divide-[#722F37]/12">
-                {MISSION_ITEMS.map((item) => (
+                {about.missions.map((item) => (
                   <li
                     key={item.code}
                     className="flex flex-col items-center text-center md:px-6 first:md:pl-0 last:md:pr-0"

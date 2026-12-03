@@ -12,14 +12,10 @@ import {
   Check,
 } from "lucide-react";
 import { LseLogoShadow, LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
-
-const SUBJECT_OPTIONS = [
-  "Workshop & Seminar",
-  "Riset & Studi Kasus",
-  "Kunjungan Lab",
-] as const;
+import { useLandingConfig } from "@/components/LandingProvider";
 
 export default function ContactSection() {
+  const { contact } = useLandingConfig();
   const [formData, setFormData] = React.useState({
     name: "",
     email: "",
@@ -43,12 +39,13 @@ export default function ContactSection() {
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, []);
 
+  const options = contact.subjectOptions;
   const query = formData.subject.trim().toLowerCase();
-  const isPresetMatch = SUBJECT_OPTIONS.some((opt) => opt.toLowerCase() === query);
+  const isPresetMatch = options.some((opt) => opt.toLowerCase() === query);
   const visibleOptions =
     !query || isPresetMatch
-      ? SUBJECT_OPTIONS
-      : SUBJECT_OPTIONS.filter((opt) => opt.toLowerCase().includes(query));
+      ? options
+      : options.filter((opt) => opt.toLowerCase().includes(query));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,57 +86,50 @@ export default function ContactSection() {
       <LseSectionWatermark tone="light" variant="tl-br" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">
-        {/* Centered Header */}
         <div className="-mt-4 sm:-mt-6 mb-5 sm:mb-6 text-center">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
-            Kemitraan &amp; Kontak
+            {contact.eyebrow}
           </p>
           <h2 className="text-3xl font-black tracking-tight text-[#722F37] sm:text-4xl lg:text-[2.75rem]">
-            Jalin Kemitraan Bersama LSE
+            {contact.heading}
           </h2>
           <p className="mx-auto mt-1.5 max-w-lg text-xs sm:text-[13px] leading-relaxed text-[#722F37]/75">
-            Terbuka untuk kolaborasi workshop, riset terapan, maupun kunjungan akademik.
+            {contact.subtitle}
           </p>
         </div>
 
-        {/* Unified Two-Tone Editorial Contact Card */}
         <div className="rounded-[26px] border border-[#722F37]/12 bg-[#FFFDF9] shadow-[0_24px_60px_-28px_rgba(48,14,19,0.24)] grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Accent Panel (Deep Wine Lanyard Tone) */}
           <div className="relative flex flex-col justify-between overflow-hidden rounded-t-[25px] bg-[#722F37] p-6 sm:p-7 text-[#FAF5EA] lg:col-span-5 lg:rounded-l-[25px] lg:rounded-tr-none">
             <LseLogoShadow className="pointer-events-none absolute -bottom-10 -right-8 w-44 -rotate-[12deg] text-[#EFDFBB]/[0.10]" />
 
             <div className="relative z-10">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D8C398]">
-                Sekretariat LSE
+                {contact.panelLabel}
               </p>
               <h3 className="mt-1.5 text-xl sm:text-2xl font-black tracking-tight text-[#FAF5EA]">
-                Hubungi Kami
+                {contact.panelTitle}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[#EFDFBB]/80">
-                Silakan hubungi sekretariat atau sampaikan rencana kolaborasi Anda melalui formulir.
+                {contact.panelDesc}
               </p>
             </div>
 
-            {/* Minimal Contact Lines */}
             <ul className="relative z-10 mt-6 space-y-3 border-t border-[#EFDFBB]/15 pt-5 text-xs text-[#EFDFBB]/90">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-[#D8C398]" />
-                <span className="leading-snug">
-                  Departemen Sistem Informasi, FTI Unand, Padang
-                </span>
+                <span className="leading-snug">{contact.address}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="size-4 shrink-0 text-[#D8C398]" />
-                <span>enterprise.lab@fti.unand.ac.id</span>
+                <span>{contact.email}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Clock className="size-4 shrink-0 text-[#D8C398]" />
-                <span>Senin – Jumat · 08.00 – 17.00 WIB</span>
+                <span>{contact.hours}</span>
               </li>
             </ul>
           </div>
 
-          {/* Right Form Surface */}
           <div className="p-6 sm:p-7 text-[#722F37] lg:col-span-7">
             <h3 className="text-lg sm:text-xl font-extrabold text-[#722F37]">
               Kirim Pesan Kemitraan

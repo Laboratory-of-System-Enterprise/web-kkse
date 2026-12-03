@@ -1,0 +1,58 @@
+"use client";
+
+import * as React from "react";
+import HeroSection from "@/components/HeroSection";
+import AboutSection from "@/components/AboutSection";
+import ActivitiesSection from "@/components/ActivitiesSection";
+import PracticumModules from "@/components/PracticumModules";
+import DivisionsSection from "@/components/DivisionsSection";
+import AssistantTeam from "@/components/AssistantTeam";
+import ContactSection from "@/components/ContactSection";
+import Footer from "@/components/Footer";
+import { SectionDeck, DeckSection } from "@/components/ui/section-deck";
+import { LandingProvider } from "@/components/LandingProvider";
+import type { LandingConfig } from "@/lib/landing-config";
+
+export default function HomeClient({ initialConfig }: { initialConfig: LandingConfig }) {
+  return (
+    <LandingProvider initialConfig={initialConfig}>
+      <div className="relative min-h-screen flex flex-col bg-[#240B0E] text-foreground overflow-x-clip">
+        <SectionDeck>
+          <main className="contents">
+            <DeckSection index={0} anchorId="beranda">
+              <HeroSection />
+            </DeckSection>
+
+            <DeckSection index={1} anchorId="tentang-lab">
+              <AboutSection />
+            </DeckSection>
+
+            <DeckSection index={2} anchorId="kegiatan-lab">
+              <ActivitiesSection />
+            </DeckSection>
+
+            <DeckSection index={3} anchorId="modul-praktikum">
+              <PracticumModules />
+            </DeckSection>
+
+            <DeckSection index={4} anchorId="divisi-lab">
+              <DivisionsSection />
+            </DeckSection>
+
+            <DeckSection index={5} anchorId="tim-asisten">
+              <AssistantTeam />
+            </DeckSection>
+
+            <DeckSection index={6} anchorId="kontak">
+              <ContactSection />
+            </DeckSection>
+          </main>
+
+          <DeckSection index={7} anchorId="footer" isLast>
+            <Footer />
+          </DeckSection>
+        </SectionDeck>
+      </div>
+    </LandingProvider>
+  );
+}

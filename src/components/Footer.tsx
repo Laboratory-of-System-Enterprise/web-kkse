@@ -3,8 +3,10 @@
 import * as React from "react";
 import { ArrowUp, Mail, Github, Instagram, Linkedin } from "lucide-react";
 import { useSectionDeck } from "@/components/ui/section-deck";
+import { useLandingConfig } from "@/components/LandingProvider";
 
 export default function Footer() {
+  const { footer } = useLandingConfig();
   const deck = useSectionDeck();
 
   const jumpTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -46,12 +48,11 @@ export default function Footer() {
                 />
               </span>
               <h3 className="text-[14px] font-bold tracking-tight text-[#FAF5EA]">
-                Laboratory of System Enterprise
+                {footer.brandName}
               </h3>
             </a>
             <p className="max-w-[300px] text-[13px] font-medium leading-relaxed text-[#EFDFBB]/85">
-              Laboratorium riset dan praktikum Departemen Sistem Informasi FTI Universitas Andalas
-              yang berfokus pada Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.
+              {footer.brandDesc}
             </p>
           </div>
 
@@ -119,7 +120,7 @@ export default function Footer() {
             <h3 className="mb-5 text-[14px] font-bold text-[#FAF5EA]">Ikuti Kami</h3>
             <div className="flex items-center gap-4">
               <a
-                href="https://instagram.com"
+                href={footer.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
@@ -128,7 +129,7 @@ export default function Footer() {
                 <Instagram className="h-5 w-5" />
               </a>
               <a
-                href="https://github.com/Laboratory-of-System-Enterprise/web-kkse"
+                href={footer.githubUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
@@ -137,7 +138,7 @@ export default function Footer() {
                 <Github className="h-5 w-5" />
               </a>
               <a
-                href="https://linkedin.com"
+                href={footer.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="LinkedIn"

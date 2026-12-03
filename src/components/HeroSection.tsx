@@ -5,6 +5,7 @@ import TigerTearReveal from "@/components/ui/tiger-tear-reveal";
 import LanyardBadge from "@/components/ui/lanyard-badge";
 import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 import { useSectionDeck } from "@/components/ui/section-deck";
+import { useLandingConfig } from "@/components/LandingProvider";
 import { ArrowUpRight } from "lucide-react";
 
 interface HeroSectionProps {
@@ -13,9 +14,6 @@ interface HeroSectionProps {
 }
 
 const DISPLAY_FONT = '"Archivo Black", "Arial Black", Impact, sans-serif';
-
-const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2200&q=85";
 
 // SVG alpha mask applying crisp diagonal scratches across the backdrop wordmark
 const SCRATCH_MASK =
@@ -29,7 +27,7 @@ const NAV_LINKS = [
 ] as const;
 
 /** Front face of the hanging LSE official ID card (224 x 336 proportioned). */
-function LseCardFront() {
+function LseCardFront({ koorName, koorRole, koorCode }: { koorName: string; koorRole: string; koorCode: string }) {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
       {/* Subtle monochrome shadow silhouettes of the official LSE emblem */}
@@ -46,7 +44,7 @@ function LseCardFront() {
           />
         </div>
         <span className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#722F37]/75">
-          DSI.SE.11.14
+          {koorCode}
         </span>
       </div>
 
@@ -72,10 +70,10 @@ function LseCardFront() {
       {/* Bottom Deep Wine holder nameplate */}
       <div className="relative z-10 ml-4 rounded-tl-[22px] bg-[#722F37] px-4 py-2.5 text-[#FAF5EA]">
         <div className="font-mono text-[6.8px] font-semibold uppercase tracking-[0.14em] text-[#D8C398]">
-          Koordinator Asisten Lab
+          {koorRole}
         </div>
         <div className="mt-0.5 text-[9.5px] font-bold leading-tight text-[#FAF5EA]">
-          Rafi Yandra Maulana Fauzi
+          {koorName}
         </div>
       </div>
     </div>
@@ -83,7 +81,7 @@ function LseCardFront() {
 }
 
 /** Back face of the hanging LSE card: assistant identity and affiliation. */
-function LseCardBack() {
+function LseCardBack({ koorName, koorRole, koorCode }: { koorName: string; koorRole: string; koorCode: string }) {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FFFDF9] text-[#722F37]">
       <LseLogoShadow className="absolute -right-[34px] top-[34px] w-[122px] -rotate-[10deg] text-[#D8C398]/30" />
@@ -93,7 +91,7 @@ function LseCardBack() {
         <div className="flex items-center gap-2">
           <LseLogoShadow className="w-4 text-[#722F37]/55" />
           <span className="font-mono text-[7.5px] font-semibold uppercase tracking-[0.12em] text-[#722F37]/70">
-            DSI.SE.11.14
+            {koorCode}
           </span>
         </div>
 
@@ -103,12 +101,10 @@ function LseCardBack() {
           className="text-[13.5px] font-black uppercase leading-[1.08] tracking-tight text-[#722F37]"
           style={{ fontFamily: DISPLAY_FONT }}
         >
-          Rafi Yandra
-          <br />
-          Maulana Fauzi
+          {koorName}
         </div>
         <p className="mt-1 text-[7.5px] font-bold uppercase tracking-[0.14em] text-[#722F37]/75">
-          Koordinator Asisten Lab
+          {koorRole}
         </p>
       </div>
 
@@ -117,7 +113,7 @@ function LseCardBack() {
         <LseLogoShadow className="absolute -left-[12px] -top-[22px] w-[162px] rotate-[10deg] text-[#EFDFBB]/[0.13]" />
         <div className="relative z-10">
           <div className="font-mono text-[7px] uppercase tracking-[0.16em] text-[#D8C398]">
-            NO. ANGGOTA · DSI.SE.11.14
+            NO. ANGGOTA · {koorCode}
           </div>
           <div className="mt-0.5 text-[8px] font-bold leading-snug text-[#FAF5EA]">
             Laboratory of System Enterprise
@@ -131,6 +127,7 @@ function LseCardBack() {
 }
 
 export function HeroSection({ onExploreClick }: HeroSectionProps) {
+  const { hero } = useLandingConfig();
   const deck = useSectionDeck();
   const scrollTo = (id: string) => {
     if (deck) {
@@ -143,8 +140,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
 
   return (
     <TigerTearReveal
-      tagline="LABORATORY OF SYSTEM"
-      word="ENTERPRISE"
+      tagline={hero.tagline}
+      word={hero.word}
       paper="#EFDFBB"
       ink="#722F37"
       taglineColor="#4E1D23"
@@ -158,7 +155,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
            ============================================================= */}
         <div className="pointer-events-none absolute inset-0 z-0">
           <img
-            src={HERO_IMAGE}
+            src={hero.heroImage}
             alt="Laboratory of System Enterprise"
             className="h-full w-full object-cover object-center"
           />
@@ -173,7 +170,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           className="pointer-events-none absolute inset-0 z-10 flex select-none flex-col items-center justify-center -translate-y-6 sm:-translate-y-8 px-5 text-center"
         >
           <span className="mb-1 text-xs sm:text-lg md:text-2xl font-bold uppercase tracking-[0.26em] text-[#FAF5EA]/35">
-            Laboratory of System
+            {hero.tagline}
           </span>
           <span
             className="inline-block uppercase leading-[0.86] tracking-[0.02em] text-white/[0.16] text-[3.3rem] sm:text-[5.5rem] md:text-[7.4rem] lg:text-[9.2rem] font-black"
@@ -187,7 +184,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
               maskRepeat: "no-repeat",
             }}
           >
-            Enterprise
+            {hero.word}
           </span>
         </div>
 
@@ -279,8 +276,8 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
            ============================================================= */}
         <LanyardBadge
           className="z-20"
-          front={<LseCardFront />}
-          back={<LseCardBack />}
+          front={<LseCardFront koorName={hero.koorName} koorRole={hero.koorRole} koorCode={hero.koorCode} />}
+          back={<LseCardBack koorName={hero.koorName} koorRole={hero.koorRole} koorCode={hero.koorCode} />}
           strapText="laboratory of system"
           strapLabel="LSE UNAND"
           strapLogoUrl="/images/lse-logo.png"
