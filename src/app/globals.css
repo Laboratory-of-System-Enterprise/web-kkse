@@ -155,3 +155,32 @@ main blockquote {
   width: 0;
   height: 0;
 }
+
+@keyframes lseScrollWheel {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  75% {
+    transform: translateY(10px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@keyframes lseScrollChevron {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 0.95;
+  }
+}

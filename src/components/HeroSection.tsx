@@ -4,6 +4,7 @@ import * as React from "react";
 import TigerTearReveal from "@/components/ui/tiger-tear-reveal";
 import LanyardBadge from "@/components/ui/lanyard-badge";
 import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
+import { ScrollCueSymbol } from "@/components/ui/scroll-cue";
 import { useSectionDeck } from "@/components/ui/section-deck";
 import { useLandingConfig } from "@/components/LandingProvider";
 import { ArrowUpRight } from "lucide-react";
@@ -146,7 +147,7 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       ink="#722F37"
       taglineColor="#4E1D23"
       height="100dvh"
-      hint={false}
+      hint={true}
     >
       {/* Full-Screen Hero Stage with Original Hallway Photography */}
       <div className="relative h-[100dvh] w-full overflow-hidden bg-[#1A080B]">
@@ -290,6 +291,16 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           flipButton={false}
           height="100dvh"
         />
+
+        {/* Minimalist Text-Free Scroll Indicator on Hero Stage */}
+        <button
+          type="button"
+          onClick={() => scrollTo("tentang-lab")}
+          aria-label="Gulir ke bagian berikutnya"
+          className="group pointer-events-auto absolute bottom-4 sm:bottom-5 left-1/2 z-30 -translate-x-1/2 rounded-full p-1 text-[#EFDFBB]/75 transition-all duration-300 hover:scale-105 hover:text-[#FAF5EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EFDFBB]/60"
+        >
+          <ScrollCueSymbol capsuleClassName="bg-black/20 backdrop-blur-xs" />
+        </button>
       </div>
     </TigerTearReveal>
   );
