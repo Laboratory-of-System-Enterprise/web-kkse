@@ -86,11 +86,9 @@ export default async function AdminDashboardPage() {
     value: c.topics.length,
   }));
 
-  const assistantSeries = [
-    { label: "Aktif", value: totalAsisten },
+  const teamSeries = [
+    { label: "Asisten Aktif", value: totalAsisten },
     { label: "Alumni", value: totalAlumni },
-    { label: "Divisi", value: totalDivisions },
-    { label: "Misi", value: config.about.missions.length },
   ];
 
   return (
@@ -215,8 +213,8 @@ export default async function AdminDashboardPage() {
 
       {/* Section F: Interactive Chart Tabs (Matching Metro Institute TrendInteractiveChart) */}
       <AdminTrendTabCard
-        title="Struktur Konten Aktif"
-        description="Klik tab di kanan untuk meninjau rincian modul praktikum & SDM laboratorium"
+        title="Rincian Praktikum & SDM"
+        description="Klik tab di kanan untuk melihat rincian pokok bahasan praktikum & keanggotaan lab"
         tabs={[
           {
             key: "practicum",
@@ -226,9 +224,9 @@ export default async function AdminDashboardPage() {
           },
           {
             key: "team",
-            label: "Total SDM & Misi",
-            total: assistantSeries.reduce((a, b) => a + b.value, 0),
-            series: assistantSeries,
+            label: "Total SDM Lab",
+            total: teamSeries.reduce((a, b) => a + b.value, 0),
+            series: teamSeries,
           },
         ]}
       />
