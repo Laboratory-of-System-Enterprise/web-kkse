@@ -376,7 +376,7 @@ export default async function AdminDashboardPage() {
                     {item.title}
                   </div>
                   <div style={{ fontSize: 12, color: "var(--color-text-tertiary)", marginTop: 2 }}>
-                    {item.artist} · {item.year}
+                    {item.artist}
                   </div>
                 </div>
                 <AdminStatusChip status="PUBLISHED" />

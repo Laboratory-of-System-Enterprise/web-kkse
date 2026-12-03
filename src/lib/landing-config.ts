@@ -10,7 +10,6 @@ export interface ActivityConfigItem {
   id: string;
   title: string;
   artist: string;
-  year: string;
   image: string;
   aspect: number;
   frame: PictureFrameStyle;
@@ -360,7 +359,6 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         id: "asistensi-praktikum",
         title: "Asistensi Praktikum ERP & MPB",
         artist: "Divisi Litbang LSE · Praktikum ERP & MPB",
-        year: "Semester Aktif",
         image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
         aspect: 1.45,
         frame: "walnut",
@@ -373,7 +371,6 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         id: "upgrading-internal",
         title: "Upgrading Internal Korps Asisten",
         artist: "Koordinator Asisten · Pengurus Inti LSE",
-        year: "Pembinaan SDM",
         image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
         aspect: 1.38,
         frame: "wine",
@@ -386,7 +383,6 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         id: "workshop-kajian",
         title: "Workshop & Kajian Sistem Enterprise",
         artist: "Divisi Litbang & Pengpel LSE",
-        year: "Edukasi Terbuka",
         image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
         aspect: 1.48,
         frame: "cream",
@@ -399,7 +395,6 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         id: "studi-banding",
         title: "Studi Banding & Kunjungan Lab",
         artist: "Divisi Pengpel & RTK LSE",
-        year: "Relasi Akademik",
         image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
         aspect: 1.4,
         frame: "walnut",
@@ -412,7 +407,6 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         id: "regenerasi-inaugurasi",
         title: "Regenerasi Korps & Inaugurasi LSE",
         artist: "Keluarga Besar LSE · FTI Unand",
-        year: "Tahunan",
         image: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80",
         aspect: 1.45,
         frame: "wine",

@@ -696,24 +696,18 @@ export default function AdminHomepageManagerPage() {
                             <TextInput value={item.artist} onChange={(v) => updateItem({ artist: v })} />
                           </div>
                         </div>
-                        <div className="admin-grid-2" style={{ gap: 12 }}>
-                          <div>
-                            <FieldLabel label="Periode / Label" />
-                            <TextInput value={item.year} onChange={(v) => updateItem({ year: v })} />
-                          </div>
-                          <div>
-                            <FieldLabel label="Warna Bingkai" />
-                            <select
-                              className="admin-form-input"
-                              value={item.frame}
-                              onChange={(e) => updateItem({ frame: e.target.value as PictureFrameStyle })}
-                              style={{ width: "100%" }}
-                            >
-                              <option value="walnut">Walnut (Cokelat Tua)</option>
-                              <option value="wine">Wine (Maroon LSE)</option>
-                              <option value="cream">Cream (Dutch White)</option>
-                            </select>
-                          </div>
+                        <div>
+                          <FieldLabel label="Warna Bingkai" />
+                          <select
+                            className="admin-form-input"
+                            value={item.frame}
+                            onChange={(e) => updateItem({ frame: e.target.value as PictureFrameStyle })}
+                            style={{ width: "100%" }}
+                          >
+                            <option value="walnut">Walnut (Cokelat Tua)</option>
+                            <option value="wine">Wine (Maroon LSE)</option>
+                            <option value="cream">Cream (Dutch White)</option>
+                          </select>
                         </div>
                         <div>
                           <FieldLabel label="Catatan / Deskripsi" />
@@ -741,7 +735,6 @@ export default function AdminHomepageManagerPage() {
                         id: `kegiatan-${Date.now()}`,
                         title: `Kegiatan Baru #${nextIdx}`,
                         artist: "Divisi LSE · Sistem Informasi Unand",
-                        year: "Agenda Baru",
                         image:
                           "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
                         aspect: 1.45,

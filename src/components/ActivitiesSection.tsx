@@ -13,7 +13,6 @@ export default function ActivitiesSection() {
         id: item.id,
         title: item.title,
         artist: item.artist,
-        year: item.year,
         image: item.image,
         aspect: item.aspect,
         frame: item.frame,
