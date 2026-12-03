@@ -521,8 +521,8 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
     brandName: "Laboratory of System Enterprise",
     brandDesc:
       "Laboratorium riset dan praktikum Departemen Sistem Informasi FTI Universitas Andalas yang berfokus pada Enterprise Resource Planning (ERP) dan Manajemen Proses Bisnis.",
-    instagramUrl: "https://instagram.com",
-    githubUrl: "https://github.com/Laboratory-of-System-Enterprise/web-kkse",
-    linkedinUrl: "https://linkedin.com",
+    instagramUrl: "",
+    githubUrl: "",
+    linkedinUrl: "",
   },
 };

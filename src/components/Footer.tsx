@@ -9,6 +9,19 @@ export default function Footer() {
   const { footer } = useLandingConfig();
   const deck = useSectionDeck();
 
+  const socialLinks = [
+    { key: "instagram", label: "Instagram", raw: footer.instagramUrl, Icon: Instagram },
+    { key: "github", label: "GitHub", raw: footer.githubUrl, Icon: Github },
+    { key: "linkedin", label: "LinkedIn", raw: footer.linkedinUrl, Icon: Linkedin },
+  ]
+    .map((item) => {
+      const trimmed = item.raw?.trim() ?? "";
+      if (!trimmed) return null;
+      const href = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      return { ...item, href };
+    })
+    .filter((item): item is { key: string; label: string; raw: string; href: string; Icon: typeof Instagram } => item !== null);
+
   const jumpTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     if (deck) {
@@ -107,39 +120,26 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 6: Ikuti Kami */}
-          <div className="col-span-2 flex items-center justify-between border-t border-[#EFDFBB]/15 pt-5 md:block md:col-span-1 md:border-t-0 md:pt-0">
-            <h3 className="mb-0 text-[14px] font-bold text-[#FAF5EA] md:mb-5">Ikuti Kami</h3>
-            <div className="flex items-center gap-4">
-              <a
-                href={footer.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram"
-                className="text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
-              >
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a
-                href={footer.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub"
-                className="text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
-              >
-                <Github className="h-5 w-5" />
-              </a>
-              <a
-                href={footer.linkedinUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="LinkedIn"
-                className="text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
-              >
-                <Linkedin className="h-5 w-5" />
-              </a>
+          {/* Column 6: Ikuti Kami (hanya tampil jika minimal 1 URL sosmed diisi di admin) */}
+          {socialLinks.length > 0 && (
+            <div className="col-span-2 flex items-center justify-between border-t border-[#EFDFBB]/15 pt-5 md:block md:col-span-1 md:border-t-0 md:pt-0">
+              <h3 className="mb-0 text-[14px] font-bold text-[#FAF5EA] md:mb-5">Ikuti Kami</h3>
+              <div className="flex items-center gap-4">
+                {socialLinks.map(({ key, label, href, Icon }) => (
+                  <a
+                    key={key}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={label}
+                    className="text-[#EFDFBB]/85 transition-colors hover:text-[#FAF5EA]"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
