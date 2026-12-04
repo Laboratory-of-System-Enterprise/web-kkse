@@ -324,7 +324,7 @@ export function PictureRailGallery({
       let ringTotal = 0;
       for (let i = 0; i < n; i++) ringTotal += (feet[i] ?? 0) + gapAfter(i);
       const maxFoot = feet.reduce((m, f) => Math.max(m, f), 0);
-      const cyclic = n > 2 && ringTotal >= lay.width + maxFoot * 0.4;
+      const cyclic = n > 2 && ringTotal >= lay.width + maxFoot;
       const c = clamp(front ?? centreIndex, 0, Math.max(0, n - 1));
       xs[c] = lay.width / 2;
       if (cyclic) {
@@ -464,6 +464,27 @@ export function PictureRailGallery({
       if (shape) s.vsw[i] = (s.vsw[i] ?? 0) + clamp((hv - was) * (DEG / pendulum(lay, shape, i)) * (i === s.drag ? DRAG_COUPLING : SWING_COUPLING), -40, 40);
     }
     if (s.drag >= 0) s.vx[s.drag] = s.hv[s.drag] ?? 0;
+    const total = live.current.ringTotal;
+    if (live.current.cyclic && total > 0 && lay.width > 0) {
+      for (let i = 0; i < n; i++) {
+        const shape = list[i];
+        if (!shape) continue;
+        const w = shape.w * lay.unit;
+        const x = s.x[i] ?? 0;
+        const rightCut = lay.width + w / 2 + 24;
+        const leftCut = -w / 2 - 24;
+        const tx = s.tx[i] ?? x;
+        if (x > rightCut && tx > lay.width / 2 + total / 2 && x - total < leftCut + 8) {
+          s.x[i] = x - total;
+          s.hx[i] = (s.hx[i] ?? x) - total;
+          s.tx[i] = tx - total;
+        } else if (x < leftCut && tx < lay.width / 2 - total / 2 && x + total > rightCut - 8) {
+          s.x[i] = x + total;
+          s.hx[i] = (s.hx[i] ?? x) + total;
+          s.tx[i] = tx + total;
+        }
+      }
+    }
     let busy = s.drag >= 0 || now < s.free;
     for (let i = 0; i < n; i++) {
       paint(i);
@@ -521,11 +542,8 @@ export function PictureRailGallery({
         const wrappedRel = ((((rel + total / 2) % total) + total) % total) - total / 2;
         tx = layout.width / 2 + wrappedRel;
         if (!fresh && !reduced) {
-          const shift = Math.round((tx - (s.tx[i] ?? tx)) / total) * total;
-          if (shift) {
-            s.x[i] = (s.x[i] ?? 0) + shift;
-            s.hx[i] = (s.hx[i] ?? s.x[i]) + shift;
-          }
+          const refX = s.x[i] ?? s.tx[i] ?? tx;
+          tx += Math.round((refX - tx) / total) * total;
         }
       }
       s.tx[i] = tx;
@@ -734,11 +752,8 @@ export function PictureRailGallery({
               const rel = tx - lay.width / 2;
               const wrappedRel = ((((rel + total / 2) % total) + total) % total) - total / 2;
               tx = lay.width / 2 + wrappedRel;
-              const shift = Math.round((tx - (s.tx[i] ?? tx)) / total) * total;
-              if (shift) {
-                s.x[i] = (s.x[i] ?? 0) + shift;
-                s.hx[i] = (s.hx[i] ?? s.x[i]) + shift;
-              }
+              const refX = s.x[i] ?? s.tx[i] ?? tx;
+              tx += Math.round((refX - tx) / total) * total;
             }
             s.tx[i] = tx;
           }
@@ -841,11 +856,8 @@ export function PictureRailGallery({
           if (total > 0) {
             const rel = tx - lay.width / 2;
             tx = lay.width / 2 + (((((rel + total / 2) % total) + total) % total) - total / 2);
-            const shift = Math.round((tx - (s.tx[i] ?? tx)) / total) * total;
-            if (shift) {
-              s.x[i] = (s.x[i] ?? 0) + shift;
-              s.hx[i] = (s.hx[i] ?? s.x[i]) + shift;
-            }
+            const refX = s.x[i] ?? s.tx[i] ?? tx;
+            tx += Math.round((refX - tx) / total) * total;
           }
           s.tx[i] = tx;
         }
