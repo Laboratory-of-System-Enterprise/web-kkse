@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/sketch-tabs";
-import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 import { useLandingConfig } from "@/components/LandingProvider";
 
 const TABS = [
@@ -34,13 +33,10 @@ function QuoteWatermark() {
 export default function AboutSection() {
   const { about } = useLandingConfig();
   return (
-    <section className="min-h-[100svh] sm:min-h-[100dvh] flex flex-col justify-center py-9 sm:py-12 bg-[#FAF5EA] relative overflow-hidden">
-      {/* Subtle monochrome LSE emblem watermarks echoing the lanyard card styling */}
-      <LseSectionWatermark tone="light" variant="tr-bl" />
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+    <section className="relative overflow-hidden bg-transparent pt-9 pb-7 sm:pt-12 sm:pb-9">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10 w-full">
         {/* Compact Section Header */}
-        <div className="text-center max-w-3xl mx-auto mt-0 mb-5 sm:mb-9">
+        <div className="text-center max-w-3xl mx-auto mt-0 mb-5 sm:mb-7">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {about.eyebrow}
           </p>
@@ -65,15 +61,15 @@ export default function AboutSection() {
           </div>
 
           {/* Main Stadium / Capsule Quote Container */}
-          <div className="relative rounded-3xl sm:rounded-full bg-[#EFE0C1]/75 px-5 sm:px-16 md:px-24 py-6 sm:py-11 min-h-[170px] sm:min-h-[225px] flex items-center justify-center overflow-hidden">
+          <div className="relative rounded-3xl sm:rounded-full bg-[#EFE0C1]/75 px-5 py-6 sm:px-16 md:px-24 sm:py-12 min-h-[155px] sm:min-h-[215px] flex items-center justify-center overflow-hidden">
             <QuoteWatermark />
 
             <TabPanel
               value="visi"
               style={{ paddingTop: 0 }}
-              className="relative z-10 max-w-2xl mx-auto text-center"
+              className="relative z-10 max-w-3xl mx-auto text-center"
             >
-              <blockquote className="text-[17px] sm:text-2xl md:text-[25px] italic font-normal leading-relaxed tracking-[0.01em] text-[#722F37] text-pretty">
+              <blockquote className="text-[18px] sm:text-2xl md:text-[28px] italic font-normal leading-relaxed tracking-[0.01em] text-[#722F37] text-pretty">
                 &ldquo;{about.visionQuote}&rdquo;
               </blockquote>
             </TabPanel>
@@ -81,7 +77,7 @@ export default function AboutSection() {
             <TabPanel
               value="misi"
               style={{ paddingTop: 0 }}
-              className="relative z-10 w-full max-w-4xl mx-auto"
+              className="relative z-10 w-full max-w-5xl mx-auto"
             >
               <ol className="grid grid-cols-1 gap-4 divide-y divide-[#722F37]/12 md:grid-cols-3 md:gap-0 md:divide-y-0 md:divide-x md:divide-[#722F37]/12">
                 {about.missions.map((item) => (

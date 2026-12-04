@@ -40,7 +40,7 @@ const Tab = React.forwardRef<HTMLLIElement, TabItemProps>(function Tab(
         type="button"
         onClick={onSelect}
         aria-pressed={active}
-        className={`flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] sm:px-3.5 sm:text-xs font-semibold transition-colors duration-150 ${
+        className={`flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 text-center text-[11px] leading-tight sm:px-3.5 sm:text-xs font-semibold transition-colors duration-150 ${
           active
             ? "text-[#FAF5EA]"
             : "text-[#722F37]/75 hover:bg-[#722F37]/[0.07] hover:text-[#722F37]"
@@ -112,7 +112,7 @@ export function SlideTabs<T extends string>({
   return (
     <ul
       ref={listRef}
-      className={`relative mx-auto flex w-fit max-w-full flex-wrap items-center justify-center rounded-2xl sm:rounded-full border border-[#722F37]/20 bg-[#FAF5EA]/90 p-1 shadow-xs ${
+      className={`relative mx-auto flex w-fit max-w-full flex-wrap items-center justify-center rounded-2xl sm:rounded-full border border-[#722F37]/15 bg-[#EFE0C1]/70 p-1 shadow-xs ${
         className ?? ""
       }`}
     >

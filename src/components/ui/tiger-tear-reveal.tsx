@@ -114,7 +114,7 @@ export function fibreWidths(n: number, open: number, seed = 5) {
 const VIEW_W = 1000
 const CX = 500
 const CY = 318
-const FAR = 4000
+const FAR = 2000
 const FRAME_X = 20
 const FRAME_Y = 34
 const FRAME_W = 960
@@ -185,7 +185,7 @@ const SheetArt = React.memo(function SheetArt({
 }) {
   return (
     <>
-      <rect x={-FAR} y={-FAR} width={FAR * 2 + VIEW_W} height={FAR * 2} fill={paper} />
+      <rect x={-1200} y={-FAR} width={3400} height={FAR * 2} fill={paper} />
       <g opacity={0.08} aria-hidden="true">
         <image
           href="/images/lse-logo.png"
@@ -252,7 +252,7 @@ const HalfLayer = React.memo(function HalfLayer({
       viewBox={FRAME}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[60] h-full w-full will-change-transform [backface-visibility:hidden]"
+      className="pointer-events-none fixed inset-0 z-[60] h-full w-full will-change-transform [backface-visibility:hidden] [transform:translateZ(0)]"
       style={{
         overflow: "visible",
         display: "block",
@@ -319,6 +319,8 @@ export default function TigerTearReveal({
   const crackLeftRef = React.useRef<SVGPathElement | null>(null)
   const crackRightRef = React.useRef<SVGPathElement | null>(null)
   const hintWrapRef = React.useRef<HTMLDivElement | null>(null)
+  const hintBtnRef = React.useRef<HTMLButtonElement | null>(null)
+  const hasScrolledRef = React.useRef<boolean>(false)
 
   const id = "ttr" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const controlled = progress !== undefined
@@ -344,24 +346,40 @@ export default function TigerTearReveal({
   const openCurtainRef = React.useRef<() => void>(() => {})
   const progressRef = React.useRef<number>(progress ?? 0)
   const lastEventAtRef = React.useRef<number>(0)
+  const wasHeroVisibleRef = React.useRef<boolean>(false)
+  const wasCurtainDoneRef = React.useRef<boolean>(false)
 
   const applyVisual = React.useCallback((p: number) => {
     progressRef.current = p
     const s = stages(p)
     const done = s.open >= 0.998
+    const heroShown = s.open > 0.005
     setCurtainMounted((prev) => (prev === !done ? prev : !done))
 
     if (heroLayerRef.current) {
-      heroLayerRef.current.style.opacity = s.open > 0.005 ? "1" : "0"
+      heroLayerRef.current.style.opacity = heroShown ? "1" : "0"
+      heroLayerRef.current.style.willChange = done ? "auto" : "opacity"
     }
 
     if (hintWrapRef.current) {
-      hintWrapRef.current.style.display = hint && !controlled && s.open < 0.15 ? "flex" : "none"
-      hintWrapRef.current.style.opacity = String(Math.max(0, 0.72 - s.crack * 3.2))
+      const hidden = hasScrolledRef.current || s.crack > 0.01 || heroShown || !hint || controlled
+      hintWrapRef.current.style.display = !controlled && hint && s.open < 0.15 ? "flex" : "none"
+      hintWrapRef.current.style.opacity = hidden ? "0" : "0.72"
+      if (hintBtnRef.current) {
+        hintBtnRef.current.style.pointerEvents = hidden ? "none" : "auto"
+      }
     }
 
     const now = performance.now()
-    if (now - lastEventAtRef.current > 32 || p === 0 || p >= 0.998) {
+    const heroVisibilityChanged = heroShown !== wasHeroVisibleRef.current
+    const curtainDoneChanged = done !== wasCurtainDoneRef.current
+    if (heroVisibilityChanged) {
+      wasHeroVisibleRef.current = heroShown
+    }
+    if (curtainDoneChanged) {
+      wasCurtainDoneRef.current = done
+    }
+    if (heroVisibilityChanged || curtainDoneChanged || now - lastEventAtRef.current > 32 || p === 0 || p >= 0.998 || done) {
       lastEventAtRef.current = now
       window.dispatchEvent(new CustomEvent("lse-tear-open", { detail: s.open }))
     }
@@ -385,11 +403,11 @@ export default function TigerTearReveal({
       const dashOffset = (1000 * (1 - s.crack)).toFixed(1)
       if (crackLeftRef.current) {
         crackLeftRef.current.style.opacity = s.crack > 0.002 ? "1" : "0"
-        crackLeftRef.current.setAttribute("stroke-dashoffset", dashOffset)
+        crackLeftRef.current.style.strokeDashoffset = dashOffset
       }
       if (crackRightRef.current) {
         crackRightRef.current.style.opacity = s.crack > 0.002 ? "1" : "0"
-        crackRightRef.current.setAttribute("stroke-dashoffset", dashOffset)
+        crackRightRef.current.style.strokeDashoffset = dashOffset
       }
       return
     }
@@ -435,7 +453,7 @@ export default function TigerTearReveal({
     syncMetrics()
     window.addEventListener("resize", syncMetrics, { passive: true })
     return () => window.removeEventListener("resize", syncMetrics)
-  }, [applyVisual, curtainMounted])
+  }, [applyVisual])
 
   React.useEffect(() => {
     if (controlled) {
@@ -449,6 +467,23 @@ export default function TigerTearReveal({
     let lastTime = 0
     let arrivedTopAt = 0
     let touchY = 0
+
+    const markUserScrolled = () => {
+      if (hasScrolledRef.current) return
+      hasScrolledRef.current = true
+      ;(window as Window & { __lseHasScrolled?: boolean }).__lseHasScrolled = true
+      window.dispatchEvent(new Event("lse-user-scrolled"))
+      if (hintWrapRef.current) {
+        hintWrapRef.current.style.opacity = "0"
+      }
+      if (hintBtnRef.current) {
+        hintBtnRef.current.style.pointerEvents = "none"
+      }
+    }
+
+    if (window.scrollY > 4) {
+      markUserScrolled()
+    }
 
     applyVisual(currentP)
 
@@ -478,7 +513,7 @@ export default function TigerTearReveal({
           currentP = clamp01(currentP + step)
         }
 
-        if (currentP >= 0.992) {
+        if (diff > 0 && currentP >= 0.992) {
           currentP = 1
           targetP = 1
         }
@@ -505,6 +540,7 @@ export default function TigerTearReveal({
 
     const onWheel = (e: WheelEvent) => {
       const now = performance.now()
+      if (Math.abs(e.deltaY) > 0) markUserScrolled()
 
       if (currentP < 0.999) {
         e.preventDefault()
@@ -535,6 +571,7 @@ export default function TigerTearReveal({
 
     const onScroll = () => {
       const now = performance.now()
+      if (window.scrollY > 4) markUserScrolled()
       if (currentP < 0.999) {
         if (window.scrollY > 0) {
           window.scrollTo(0, 0)
@@ -551,6 +588,7 @@ export default function TigerTearReveal({
       const downKeys = ["ArrowDown", "PageDown", " "]
       const upKeys = ["ArrowUp", "PageUp", "Home"]
       if (currentP < 0.999 && downKeys.includes(e.key)) {
+        markUserScrolled()
         e.preventDefault()
         const jump = e.key === "ArrowDown" ? 0.14 : 0.38
         targetP = clamp01(targetP + jump)
@@ -573,6 +611,7 @@ export default function TigerTearReveal({
       const currentY = e.touches[0].clientY
       const dy = touchY - currentY
       touchY = currentY
+      if (Math.abs(dy) >= 4) markUserScrolled()
 
       if (currentP < 0.999) {
         e.preventDefault()
@@ -597,6 +636,21 @@ export default function TigerTearReveal({
       startLoop()
     }
 
+    const onForceOpen = (e: Event) => {
+      const immediate = Boolean((e as CustomEvent<{ immediate?: boolean }>).detail?.immediate)
+      if (immediate) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+        currentP = 1
+        targetP = 1
+        markUserScrolled()
+        applyVisual(1)
+        return
+      }
+      openCurtainRef.current()
+    }
+
+    window.addEventListener("lse-open-curtain", onForceOpen)
     window.addEventListener("wheel", onWheel, { passive: false })
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("keydown", onKeyDown)
@@ -605,6 +659,7 @@ export default function TigerTearReveal({
 
     return () => {
       cancelAnimationFrame(rafId)
+      window.removeEventListener("lse-open-curtain", onForceOpen)
       window.removeEventListener("wheel", onWheel)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("keydown", onKeyDown)
@@ -639,9 +694,10 @@ export default function TigerTearReveal({
       {/* Revealed Hero underneath */}
       <div
         ref={heroLayerRef}
-        className="relative z-10 h-full w-full overflow-hidden"
+        className="relative z-10 h-full w-full overflow-hidden [contain:layout_paint]"
         style={{
           opacity: 0,
+          willChange: "opacity",
         }}
       >
         {children}
@@ -657,7 +713,7 @@ export default function TigerTearReveal({
             preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label={(tagline ? tagline + ". " : "") + word}
-            className="fixed inset-0 z-[60] h-full w-full pointer-events-auto will-change-transform [backface-visibility:hidden]"
+            className="fixed inset-0 z-[60] h-full w-full pointer-events-auto will-change-transform [backface-visibility:hidden] [transform:translateZ(0)]"
             style={{
               overflow: "visible",
               display: "block",
@@ -708,10 +764,11 @@ export default function TigerTearReveal({
       {hint && !controlled && curtainMounted ? (
         <div
           ref={hintWrapRef}
-          className="pointer-events-none fixed inset-x-0 bottom-7 z-[65] flex justify-center"
+          className="pointer-events-none fixed inset-x-0 bottom-7 z-[65] flex justify-center transition-opacity duration-200"
           style={{ color: ink, opacity: 0.72 }}
         >
           <button
+            ref={hintBtnRef}
             type="button"
             onClick={() => openCurtainRef.current()}
             aria-label="Gulir untuk membuka halaman"

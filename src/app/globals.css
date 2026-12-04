@@ -142,6 +142,7 @@ body {
   font-family: "Nunito", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  overscroll-behavior-x: none;
 }
 
 main h2,

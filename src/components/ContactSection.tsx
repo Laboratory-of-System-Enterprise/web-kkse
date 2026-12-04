@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Check,
 } from "lucide-react";
-import { LseLogoShadow, LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
+import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 import { useLandingConfig } from "@/components/LandingProvider";
 
 export default function ContactSection() {
@@ -30,13 +30,13 @@ export default function ContactSection() {
   const comboRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    const onPointerDown = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (comboRef.current && !comboRef.current.contains(e.target as Node)) {
         setComboOpen(false);
       }
     };
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
   const options = contact.subjectOptions.map((o) => o.trim()).filter(Boolean);
@@ -82,10 +82,8 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="relative min-h-[100svh] sm:min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#FAF5EA] py-9 sm:py-10">
-      <LseSectionWatermark tone="light" variant="tl-br" />
-
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">
+    <section className="relative overflow-hidden bg-transparent py-7 sm:py-10">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12">
         <div className="mt-0 mb-4 sm:mb-6 text-center">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
             {contact.eyebrow}
@@ -98,8 +96,8 @@ export default function ContactSection() {
           </p>
         </div>
 
-        <div className="rounded-[22px] sm:rounded-[26px] border border-[#722F37]/12 bg-[#FFFDF9] shadow-[0_24px_60px_-28px_rgba(48,14,19,0.24)] grid grid-cols-1 lg:grid-cols-12">
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-t-[21px] sm:rounded-t-[25px] bg-[#722F37] p-5 sm:p-7 text-[#FAF5EA] lg:col-span-5 lg:rounded-l-[25px] lg:rounded-tr-none">
+        <div className="rounded-[22px] sm:rounded-[28px] border border-[#722F37]/12 bg-[#FFFDF9] shadow-[0_24px_60px_-28px_rgba(48,14,19,0.24)] grid grid-cols-1 lg:grid-cols-12">
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-t-[21px] sm:rounded-t-[27px] bg-[#722F37] p-5 sm:p-8 lg:p-10 text-[#FAF5EA] lg:col-span-5 lg:rounded-l-[27px] lg:rounded-tr-none">
             <LseLogoShadow className="pointer-events-none absolute -bottom-10 -right-8 w-44 -rotate-[12deg] text-[#EFDFBB]/[0.10]" />
 
             <div className="relative z-10">
@@ -130,7 +128,7 @@ export default function ContactSection() {
             </ul>
           </div>
 
-          <div className="p-5 sm:p-7 text-[#722F37] lg:col-span-7">
+          <div className="p-5 sm:p-8 lg:p-10 text-[#722F37] lg:col-span-7">
             <h3 className="text-xl sm:text-[1.5rem] font-normal tracking-[0.01em] text-[#722F37]">
               Kirim Pesan Kemitraan
             </h3>
@@ -220,7 +218,7 @@ export default function ContactSection() {
                 {comboOpen && visibleOptions.length > 0 && (
                   <ul
                     role="listbox"
-                    className="absolute left-0 right-0 z-20 mt-1.5 overflow-hidden rounded-xl border border-[#722F37]/15 bg-[#FFFDF9] py-1 shadow-[0_14px_32px_-12px_rgba(48,14,19,0.22)]"
+                    className="absolute left-0 right-0 z-20 mt-1.5 max-h-52 overflow-y-auto overscroll-contain rounded-xl border border-[#722F37]/15 bg-[#FFFDF9] py-1 shadow-[0_14px_32px_-12px_rgba(48,14,19,0.22)]"
                   >
                     {visibleOptions.map((topic) => {
                       const selected = formData.subject === topic;
@@ -230,12 +228,12 @@ export default function ContactSection() {
                             type="button"
                             role="option"
                             aria-selected={selected}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
                               setFormData((prev) => ({ ...prev, subject: topic }));
                               setComboOpen(false);
                             }}
-                            className={`flex w-full items-center justify-between px-3.5 py-2 text-left text-xs sm:text-[13px] transition-colors ${
+                            className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs sm:text-[13px] transition-colors ${
                               selected
                                 ? "bg-[#EFDFBB]/55 font-semibold text-[#722F37]"
                                 : "text-[#722F37]/85 hover:bg-[#FAF5EA]"

@@ -110,6 +110,7 @@ interface DeckCardProps {
   ownBox: CardBox;
   activeBox: CardBox;
   shuffleOffset: number;
+  maxDrag: number;
   transition: TransitionState | null;
   locked: boolean;
   onMeasureRatio: (id: number, ratio: number) => void;
@@ -125,6 +126,7 @@ function DeckCard({
   ownBox,
   activeBox,
   shuffleOffset,
+  maxDrag,
   transition,
   locked,
   onMeasureRatio,
@@ -155,7 +157,7 @@ function DeckCard({
     }
   }, [photo.src, reportRatio]);
 
-  // Drive smooth per-card horizontal shuffle offset without throwing off-screen.
+  // Drive smooth per-card horizontal shuffle offset matching original timing (without interrupting in-flight easing).
   React.useEffect(() => {
     if (!isTransitionTarget) return;
     if (phase === "out") {
@@ -170,11 +172,12 @@ function DeckCard({
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const { x: dx } = info.offset;
     const v = info.velocity.x;
-    const flick = Math.abs(v) > 520 && Math.abs(dx) > 32 && Math.sign(v) === Math.sign(dx);
-    if (Math.abs(dx) > 85 || flick) {
+    const flick = Math.abs(v) > 460 && Math.abs(dx) > 24 && Math.sign(v) === Math.sign(dx);
+    if (Math.abs(dx) > Math.max(30, Math.round(maxDrag * 0.55)) || flick) {
       if (dx < 0) {
         onTriggerNext(-1);
       } else {
+        animate(x, 0, { type: "spring", stiffness: 420, damping: 32 });
         onTriggerPrev();
       }
     } else {
@@ -192,7 +195,7 @@ function DeckCard({
   }
 
   const stackScale = Math.max(0.84, 1 - Math.min(depth, 3) * 0.045);
-  const stackY = Math.min(depth, 3) * -15;
+  const stackY = Math.min(depth, 3) * -14;
   const stackRotate = isTop ? 0 : TILT[depth % TILT.length];
   const stackOpacity =
     phase === "pull" || phase === "land" || phase === "out" || phase === "tuck"
@@ -227,7 +230,7 @@ function DeckCard({
     >
       <motion.div
         className={cn(
-          "overflow-hidden rounded-[12px] border-[6px] border-white bg-white shadow-[0_14px_32px_-12px_rgba(48,14,19,0.24)]",
+          "overflow-hidden rounded-[12px] border-[5px] sm:border-[6px] border-white bg-white shadow-[0_14px_32px_-12px_rgba(48,14,19,0.24)]",
           isTop && !locked
             ? "pointer-events-auto cursor-grab touch-pan-y active:cursor-grabbing"
             : "pointer-events-none",
@@ -237,8 +240,8 @@ function DeckCard({
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         style={{ x, rotate: dragRotate }}
         drag={isTop && !locked ? "x" : false}
-        dragConstraints={{ left: -175, right: 175 }}
-        dragElastic={0.2}
+        dragConstraints={{ left: -maxDrag, right: maxDrag }}
+        dragElastic={0.12}
         dragMomentum={false}
         onDragEnd={isTop && !locked ? onDragEnd : undefined}
       >
@@ -320,7 +323,7 @@ export function PhotoDeck({
       schedule(() => {
         setTransition(null);
         busyRef.current = false;
-      }, 590);
+      }, 610);
     },
     [index, photos.length, schedule],
   );
@@ -340,7 +343,7 @@ export function PhotoDeck({
     schedule(() => {
       setTransition(null);
       busyRef.current = false;
-    }, 580);
+    }, 600);
   }, [index, photos.length, schedule]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -355,10 +358,19 @@ export function PhotoDeck({
   };
 
   const current = photos[index];
-  const maxW = Math.min(410, Math.max(200, stageWidth - 16));
-  const maxH = stageWidth < 360 ? 172 : 330;
-  const shuffleOffset = Math.min(165, Math.max(96, Math.round(stageWidth * 0.42)));
+  const isCompactStage = stageWidth < 400;
+  const isMobileStage = stageWidth < 480;
+  const maxW = isMobileStage
+    ? Math.min(310, Math.max(204, Math.round(stageWidth * 0.74)))
+    : Math.min(410, Math.max(190, Math.round(stageWidth * 0.65)));
+  const maxH = isCompactStage ? 205 : isMobileStage ? 230 : 340;
   const activeBox = fitCardBox(ratios[index] ?? 1.45, maxW, maxH);
+  // Compute horizontal shuffle headroom so cards perform full smooth side peel strictly inside the outer white card.
+  const outerSidePad = isCompactStage ? 20 : stageWidth < 500 ? 32 : 56;
+  const availableHalfSpan = Math.floor(stageWidth / 2) + outerSidePad - 12;
+  const maxExcursion = Math.max(36, availableHalfSpan - Math.round((maxW * 0.94) / 2 + 14));
+  const shuffleOffset = Math.min(148, maxExcursion);
+  const maxDrag = Math.max(36, shuffleOffset - 12);
 
   return (
     <div
@@ -368,19 +380,19 @@ export function PhotoDeck({
       aria-label={ariaLabel || heading || "Daftar kartu"}
       onKeyDown={onKeyDown}
       className={cn(
-        "grid w-full grid-cols-1 items-center gap-4 sm:gap-8 rounded-[18px] border border-[#722F37]/15 bg-[#FFFDF9] p-4 sm:p-6 shadow-[0_16px_40px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-12 md:py-7",
+        "grid w-full grid-cols-1 items-center gap-5 sm:gap-8 overflow-hidden rounded-[22px] sm:rounded-[28px] border border-[#722F37]/15 bg-[#FFFDF9] p-5 sm:p-8 shadow-[0_18px_46px_-24px_rgba(48,14,19,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#722F37]/30 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)] md:gap-10 md:px-12 md:py-10 lg:gap-12 lg:px-14 lg:py-12",
         className,
       )}
     >
       {/* copy column */}
-      <div className="flex h-full flex-col justify-between gap-4 sm:gap-6 md:py-2">
+      <div className="flex min-w-0 h-full flex-col justify-between gap-4 sm:gap-6 md:py-2">
         {heading ? (
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#722F37]/55">
             {heading}
           </p>
         ) : null}
 
-        <div className={cn("min-h-[126px] sm:min-h-[195px]", !heading && "my-auto pt-1 sm:pt-2")}>
+        <div className={cn("min-h-[120px] sm:min-h-[225px]", !heading && "my-auto pt-0.5 sm:pt-2")}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={index}
@@ -391,7 +403,7 @@ export function PhotoDeck({
             >
               <div className="overflow-hidden pb-1">
                 <motion.h3
-                  className="text-[clamp(26px,7vw,34px)] sm:text-[clamp(36px,4vw,54px)] font-normal leading-[1.04] tracking-[0.005em] text-[#722F37]"
+                  className="text-[clamp(28px,7vw,38px)] sm:text-[clamp(40px,4vw,58px)] font-normal leading-[1.04] tracking-[0.005em] text-[#722F37]"
                   variants={{
                     hidden: { y: "100%" },
                     show: { y: "0%", transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
@@ -402,7 +414,7 @@ export function PhotoDeck({
                 </motion.h3>
               </div>
               <motion.p
-                className="mt-2 sm:mt-3 text-sm font-semibold text-[#722F37]/85 sm:text-[17px]"
+                className="mt-2 sm:mt-3 text-sm font-semibold text-[#722F37]/85 sm:text-[18px]"
                 variants={{
                   hidden: { opacity: 0, y: 10 },
                   show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
@@ -413,7 +425,7 @@ export function PhotoDeck({
               </motion.p>
               {current.note && (
                 <motion.p
-                  className="mt-2 sm:mt-3 max-w-[42ch] text-[12.5px] leading-relaxed text-[#722F37]/70 sm:text-[15px]"
+                  className="mt-2 sm:mt-3 max-w-[46ch] text-[13px] leading-relaxed text-[#722F37]/70 sm:text-[15.5px]"
                   variants={{
                     hidden: { opacity: 0, y: 10 },
                     show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
@@ -459,7 +471,7 @@ export function PhotoDeck({
       {/* flexible deck stage */}
       <div
         ref={stageRef}
-        className="relative mx-auto mt-1 h-[215px] w-full max-w-[430px] select-none sm:mt-2 sm:h-[345px] md:mt-2"
+        className="relative mx-auto mt-0 h-[235px] w-full min-w-0 max-w-[640px] select-none sm:mt-2 sm:h-[380px] lg:h-[420px]"
       >
         {photos.map((photo, id) => {
           const depth = (id - index + photos.length) % photos.length;
@@ -474,6 +486,7 @@ export function PhotoDeck({
               ownBox={ownBox}
               activeBox={activeBox}
               shuffleOffset={shuffleOffset}
+              maxDrag={maxDrag}
               transition={transition}
               locked={transition !== null}
               onMeasureRatio={handleMeasureRatio}

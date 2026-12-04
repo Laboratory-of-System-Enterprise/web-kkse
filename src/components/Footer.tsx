@@ -28,7 +28,7 @@ export default function Footer() {
       deck.jumpToAnchor(id);
       return;
     }
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    window.dispatchEvent(new CustomEvent("lse-jump-anchor", { detail: id }));
   };
 
   return (
@@ -144,7 +144,7 @@ export default function Footer() {
       </div>
 
       {/* Giant Gradient Fade Wordmark */}
-      <div className="pointer-events-none mt-8 flex w-full select-none justify-center overflow-hidden px-4 pb-2 md:mt-16">
+      <div className="pointer-events-none mt-8 flex w-full select-none justify-center overflow-hidden px-4 pb-2 md:mt-12">
         <h2 className="whitespace-nowrap bg-gradient-to-b from-[#EFDFBB]/25 to-transparent bg-clip-text pb-2 text-[11vw] font-bold leading-[0.95] tracking-tight text-transparent">
           System Enterprise
         </h2>

@@ -65,6 +65,8 @@ export interface TeamLanyardRailProps extends React.ComponentProps<"section"> {
   onFlippedChange?: (index: number | null) => void;
   onOpenChange?: (index: number | null) => void;
   labels?: TeamLanyardRailLabels;
+  /** Visual styling variant: standard Cream/Wine for Active Assistants, prestige Toga Gold/Burgundy-Noir for Alumni. */
+  variant?: "active" | "alumni";
 }
 
 const RATIO = 96 / 62;
@@ -88,6 +90,8 @@ const REST_Y = [9, -10, 7, -8, 10, -7, 8, -9];
 const REST_Z = [-1.6, 1.2, -2, 1.5, -1, 1.8, -1.3, 2];
 const DROPS = [6, 20, 0, 13, 22, 4, 16, 9];
 const TONES = ["text-chart-1", "text-chart-2", "text-chart-3", "text-chart-4", "text-chart-5"] as const;
+const ALUMNI_TONE_COLOR = "#2B0C10";
+const GOLD_METAL = "linear-gradient(to right, #8A6B2F, #F4DFAA 38%, #C8A252 70%, #735622)";
 const DEFAULT_LABELS: TeamLanyardRailLabels = {
   flip: "Click or press Enter to flip the badge",
   back: "Click again or press Esc to turn it back",
@@ -146,7 +150,7 @@ function layoutTargets(width: number, W: number, carousel: boolean, center: numb
   }
   const pitch = W * CAROUSEL_PITCH;
   const total = pitch * count;
-  const cyclic = count > 2 && total >= width + W * 2;
+  const cyclic = count > 2 && total >= width + W * 1.1;
   const c = center ?? 0;
   const xs = Array.from({ length: count }, (_, i) => {
     let k = i - c;
@@ -262,7 +266,159 @@ function Silhouette() {
   );
 }
 
-const BadgeFaces = React.memo(function BadgeFaces({ item }: { item: LanyardMember }) {
+function TogaCapCrest({ className = "size-[1.2em]" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 28 24"
+      className={className}
+      fill="none"
+    >
+      {/* Flat mortarboard diamond */}
+      <polygon
+        points="14,2 27,8.5 14,15 1,8.5"
+        fill="currentColor"
+      />
+      {/* Skullcap crown */}
+      <path
+        d="M6.5 12.2v4.6c0 1.8 3.35 3.4 7.5 3.4s7.5-1.6 7.5-3.4v-4.6L14 16l-7.5-3.8z"
+        fill="currentColor"
+        opacity="0.88"
+      />
+      {/* Gold cord from apex & hanging graduation tassel */}
+      <circle cx="14" cy="8.5" r="1.2" fill="#2B0C10" />
+      <path
+        d="M14 8.5 L23.5 11.4 L23.5 17.8"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M22.1 17.8 L24.9 17.8 L25.4 21.8 L21.6 21.8 Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+const BadgeFaces = React.memo(function BadgeFaces({
+  item,
+  variant = "active",
+}: {
+  item: LanyardMember;
+  variant?: "active" | "alumni";
+}) {
+  if (variant === "alumni") {
+    const cohort = item.team?.trim() || "Alumni LSE";
+    return (
+      <>
+        <span
+          data-face="front"
+          className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[0.68em] border border-[#E8C97A]/45 bg-gradient-to-b from-[#3A141A] via-[#2A0B10] to-[#1A0609] text-[#FAF5EA] [backface-visibility:hidden]"
+          style={{
+            transform: "translateZ(1px)",
+            boxShadow: "inset 0 0 0 0.08em rgba(232,201,122,0.22)",
+          }}
+        >
+          <Hole />
+          <LseLogoShadow className="absolute -right-[3.7em] top-[4.8em] w-[9.5em] -rotate-[12deg] text-[#E8C97A]/[0.09]" />
+          <LseLogoShadow className="absolute -left-[2.2em] -bottom-[1.4em] w-[7.25em] rotate-[16deg] text-[#E8C97A]/[0.07]" />
+
+          {/* Top Toga Crest & Hall of Fame stamp */}
+          <span className="relative z-10 flex items-center justify-between px-[0.8em] pt-[1.38em]">
+            <span className="flex size-[1.75em] items-center justify-center rounded-[0.42em] border border-[#E8C97A]/40 bg-[#E8C97A]/15 text-[#E8C97A]">
+              <TogaCapCrest className="size-[1.22em]" />
+            </span>
+            <span className="rounded-full border border-[#E8C97A]/35 bg-[#E8C97A]/12 px-[0.55em] py-[0.18em] font-mono text-[0.34em] font-semibold uppercase tracking-[0.14em] text-[#F4DFA8]">
+              Hall of Fame
+            </span>
+          </span>
+
+          {/* Center Alumni Toga Title */}
+          <span className="relative z-10 block px-[0.8em] text-left">
+            <span className="block text-[0.38em] font-bold uppercase tracking-[0.22em] text-[#E8C97A]/90">
+              Purna Asisten
+            </span>
+            <span
+              className="mt-[0.06em] block text-[1.12em] font-black uppercase leading-[0.95] tracking-[0.02em] text-[#FAF5EA]"
+              style={{ fontFamily: DISPLAY_FONT }}
+            >
+              Alumni LSE
+            </span>
+            <span aria-hidden="true" className="my-[0.42em] block h-[0.1em] w-[1.8em] rounded-full bg-[#E8C97A]" />
+            <span className="block font-mono text-[0.39em] font-semibold uppercase leading-snug tracking-[0.14em] text-[#EFDFBB]/85">
+              {cohort} · FTI Unand
+            </span>
+          </span>
+
+          {/* Bottom Inverted Champagne Cream & Gold Nameplate */}
+          <span className="relative z-10 ml-[0.8em] block rounded-tl-[1.1em] border-t border-l border-[#E8C97A]/60 bg-[#FAF5EA] px-[0.8em] py-[0.5em] text-[#3D1519]">
+            <span className="block truncate font-mono text-[0.33em] font-bold uppercase tracking-[0.13em] text-[#8C3C46]">
+              {item.role}
+            </span>
+            <span className="mt-[0.08em] block truncate text-[0.475em] font-extrabold leading-tight text-[#3D1519]">
+              {item.name}
+            </span>
+          </span>
+          <Finish />
+        </span>
+
+        <span
+          data-face="back"
+          className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[0.68em] border border-[#E8C97A]/45 bg-gradient-to-b from-[#3A141A] via-[#2A0B10] to-[#1A0609] text-[#FAF5EA] [backface-visibility:hidden]"
+          style={{ transform: "rotateY(180deg) translateZ(1px)" }}
+        >
+          <Hole />
+          <LseLogoShadow className="absolute -right-[1.7em] top-[1.7em] w-[6.1em] -rotate-[10deg] text-[#E8C97A]/[0.09]" />
+
+          {/* Upper Honour Identity */}
+          <span className="relative z-10 block px-[0.8em] pt-[1.55em]">
+            <span className="flex items-center gap-[0.42em] text-[#E8C97A]">
+              <TogaCapCrest className="size-[1em]" />
+              <span className="truncate font-mono text-[0.36em] font-semibold uppercase tracking-[0.14em] text-[#F4DFA8]">
+                {cohort}
+              </span>
+            </span>
+            <span aria-hidden="true" className="my-[0.4em] block h-[0.1em] w-[1.2em] bg-[#E8C97A]" />
+            <span
+              className="line-clamp-2 block text-[0.66em] font-black uppercase leading-[1.08] tracking-tight text-[#FAF5EA]"
+              style={{ fontFamily: DISPLAY_FONT }}
+            >
+              {item.name}
+            </span>
+            <span className="mt-[0.22em] line-clamp-2 block text-[0.37em] font-bold uppercase leading-snug tracking-[0.13em] text-[#E8C97A]/90">
+              {item.role}
+            </span>
+          </span>
+
+          {/* Bottom Champagne Gold Honour Base */}
+          <span
+            className="relative z-10 flex h-[40%] flex-col justify-end overflow-hidden rounded-tl-[1.6em] p-[0.8em] text-[#2A0B10]"
+            style={{ background: "linear-gradient(145deg, #F5E5BF 0%, #DFC387 58%, #C4A05A 100%)" }}
+          >
+            <LseLogoShadow className="absolute -left-[0.6em] -top-[1.1em] w-[8.1em] rotate-[10deg] text-[#3D1519]/[0.09]" />
+            <span className="relative z-10 block">
+              <span className="block truncate font-mono text-[0.34em] font-bold uppercase tracking-[0.15em] text-[#722F37]">
+                ALUMNI HALL OF FAME
+              </span>
+              <span className="mt-[0.1em] block text-[0.4em] font-extrabold leading-snug text-[#2A0B10]">
+                Laboratory of System Enterprise
+                <br />
+                FTI Universitas Andalas
+              </span>
+            </span>
+          </span>
+          <Finish />
+        </span>
+
+        {[0, 1].map((side) => (
+          <span key={side} aria-hidden="true" className="absolute inset-y-[0.68em] block w-[2px] bg-[#C4A05A]" style={{ [side ? "right" : "left"]: 0, transform: `translateX(${side ? 1 : -1}px) rotateY(90deg)` }} />
+        ))}
+      </>
+    );
+  }
+
   const badgeCode = item.team?.split(" · ")[0] ?? "LSE · 2026";
   return (
     <>
@@ -382,6 +538,7 @@ export function TeamLanyardRail({
   onFlippedChange,
   onOpenChange,
   labels = DEFAULT_LABELS,
+  variant = "active",
   className,
   ...rest
 }: TeamLanyardRailProps) {
@@ -413,7 +570,7 @@ export function TeamLanyardRail({
   const active = valid(activeProp !== undefined ? activeProp : innerActive);
   const flipped = valid(flippedProp !== undefined ? flippedProp : innerFlipped);
   const geo = React.useMemo(() => geometry(size.W, items), [size.W, items]);
-  const live = React.useRef({ active, flipped, openIndex: null as number | null, size, geo, reduced, count, carouselIndex: 0, cyclic: false, activeControlled: false, flippedControlled: false });
+  const live = React.useRef({ active, flipped, openIndex: null as number | null, visible: false, size, geo, reduced, count, carouselIndex: 0, cyclic: false, activeControlled: false, flippedControlled: false });
   live.current = { ...live.current, active, flipped, openIndex, size, geo, reduced, count, activeControlled: activeProp !== undefined, flippedControlled: flippedProp !== undefined };
   const callbacks = React.useRef({ onActiveChange, onFlippedChange, onOpenChange });
   callbacks.current = { onActiveChange, onFlippedChange, onOpenChange };
@@ -456,7 +613,8 @@ export function TeamLanyardRail({
       const n = Math.max(1, live.current.count);
       const railW = Math.min(MAX_W, (width - 40) / (n * RAIL_PITCH_MIN + 0.4));
       const carousel = railW < MIN_RAIL_W;
-      const W = Math.round((carousel ? clamp(width * 0.155, 138, MAX_W) : railW) * 4) / 4;
+      const targetW = width > 0 && width < 640 ? clamp(width * 0.39, 138, 160) : clamp(width * 0.155, 138, MAX_W);
+      const W = Math.round((carousel ? targetW : railW) * 4) / 4;
       setSize((old) => (Math.abs(old.width - width) < 0.5 && old.carousel === carousel && old.W === W ? old : { width, W, carousel }));
     };
     measure(stage.clientWidth);
@@ -467,10 +625,28 @@ export function TeamLanyardRail({
 
   const paint = React.useCallback((i: number) => {
     const s = sim.current;
-    const g = live.current.geo;
+    const L = live.current;
+    const g = L.geo;
     const slot = slots.current[i];
     if (!slot) return;
-    slot.style.transform = `translate3d(${((s.x[i] ?? 0) - g.W / 2).toFixed(2)}px,0,0)`;
+    const x = s.x[i] ?? 0;
+    const width = L.size.width;
+    const cullMargin = g.W * 1.8;
+    const offscreen =
+      width > 0 &&
+      (x < -cullMargin || x > width + cullMargin) &&
+      i !== L.active &&
+      i !== L.flipped &&
+      i !== L.openIndex &&
+      i !== s.drag &&
+      i !== s.pull &&
+      document.activeElement !== buttons.current[i];
+    if (offscreen) {
+      if (slot.style.visibility !== "hidden") slot.style.visibility = "hidden";
+      return;
+    }
+    if (slot.style.visibility) slot.style.visibility = "";
+    slot.style.transform = `translate3d(${(x - g.W / 2).toFixed(2)}px,0,0)`;
     const sw = s.sw[i] ?? 0;
     const swing = swings.current[i];
     if (swing) swing.style.transform = `rotate(${sw.toFixed(3)}deg)`;
@@ -509,6 +685,11 @@ export function TeamLanyardRail({
   const step = React.useCallback((now: number) => {
     const s = sim.current;
     const L = live.current;
+    if (!L.visible) {
+      s.raf = 0;
+      s.last = 0;
+      return;
+    }
     const n = L.count;
     const g = L.geo;
     const { width, carousel } = L.size;
@@ -518,12 +699,15 @@ export function TeamLanyardRail({
     const sub = Math.max(3, Math.ceil(dt / 0.006));
     const h = dt / sub;
     let busy = false;
+    const activeSwiping = pointer.current.id >= 0 && pointer.current.mode === "swipe";
+    const baseStiff = activeSwiping ? 90 : 44;
+    const dampRatio = activeSwiping ? 0.9 : 0.94;
     for (let k = 0; k < sub; k++) {
       for (let i = 0; i < n; i++) {
         const before = s.vx[i] ?? 0;
         if (i !== s.drag) {
           const restoring = now > s.free;
-          const ax = restoring ? -130 * ((s.x[i] ?? 0) - (s.tx[i] ?? 0)) - 2 * Math.sqrt(130) * 0.86 * before : -3.2 * before;
+          const ax = restoring ? -baseStiff * ((s.x[i] ?? 0) - (s.tx[i] ?? 0)) - 2 * Math.sqrt(baseStiff) * dampRatio * before : -3.2 * before;
           s.vx[i] = before + ax * h;
           s.x[i] = (s.x[i] ?? 0) + (s.vx[i] ?? 0) * h;
         }
@@ -580,8 +764,12 @@ export function TeamLanyardRail({
           s.st[i] = Math.max(-g.cordRest * 0.85, s.st[i] ?? 0);
         }
       }
-      for (let a = 0; a < n - 1; a++) {
-        const b = a + 1;
+      const order = carousel
+        ? Array.from({ length: n }, (_, idx) => idx).sort((ia, ib) => (s.x[ia] ?? 0) - (s.x[ib] ?? 0))
+        : Array.from({ length: n }, (_, idx) => idx);
+      for (let k = 0; k < n - 1; k++) {
+        const a = order[k]!;
+        const b = order[k + 1]!;
         if ((s.x[b] ?? 0) <= (s.x[a] ?? 0)) continue;
         const [aTop, aBottom, aArmTop, aArmBottom] = cardEdge(s, g, a, 1);
         const [bTop, bBottom, bArmTop, bArmBottom] = cardEdge(s, g, b, -1);
@@ -647,6 +835,7 @@ export function TeamLanyardRail({
   const kick = React.useCallback(() => {
     const s = sim.current;
     if (live.current.reduced) { cancelAnimationFrame(s.raf); s.raf = 0; snap(); return; }
+    if (!live.current.visible) return;
     if (!s.raf) { s.last = 0; s.raf = requestAnimationFrame(step); }
   }, [snap, step]);
 
@@ -702,16 +891,58 @@ export function TeamLanyardRail({
 
   React.useEffect(() => { if (reduced) kick(); }, [reduced, kick]);
 
-  const swayed = React.useRef(false);
+  const swayed = React.useRef({ done: false, timers: [] as number[] });
+  const startSway = React.useCallback(() => {
+    const sw = swayed.current;
+    if (sw.done || live.current.reduced || !live.current.size.width || !live.current.visible) return;
+    sw.done = true;
+    const n = live.current.count;
+    for (let i = 0; i < n; i++) {
+      sw.timers.push(window.setTimeout(() => impulse(i, (i % 2 ? -1 : 1) * (30 - (i % 4) * 3)), 60 + i * 70));
+    }
+  }, [impulse]);
+
   const ready = size.width > 0;
   React.useEffect(() => {
-    if (!ready || reduced || swayed.current) return;
-    const timers = Array.from({ length: count }, (_, i) => window.setTimeout(() => impulse(i, (i % 2 ? -1 : 1) * (30 - (i % 4) * 3)), 60 + i * 70));
-    const done = window.setTimeout(() => { swayed.current = true; }, 80 + count * 70);
-    return () => { timers.forEach((t) => window.clearTimeout(t)); window.clearTimeout(done); };
-  }, [ready, reduced, count, impulse]);
+    if (ready && !reduced) startSway();
+  }, [ready, reduced, count, startSway]);
 
-  React.useEffect(() => () => { cancelAnimationFrame(sim.current.raf); sim.current.raf = 0; }, []);
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof IntersectionObserver === "undefined") {
+      live.current.visible = true;
+      startSway();
+      kick();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const next = entry.isIntersecting;
+        if (live.current.visible === next) return;
+        live.current.visible = next;
+        if (next) {
+          startSway();
+          kick();
+        } else if (sim.current.raf) {
+          cancelAnimationFrame(sim.current.raf);
+          sim.current.raf = 0;
+          sim.current.last = 0;
+        }
+      },
+      { rootMargin: "140px 0px", threshold: 0.01 },
+    );
+    io.observe(stage);
+    return () => io.disconnect();
+  }, [kick, startSway]);
+
+  React.useEffect(() => () => {
+    swayed.current.timers.forEach((t) => window.clearTimeout(t));
+    swayed.current.timers = [];
+    cancelAnimationFrame(sim.current.raf);
+    sim.current.raf = 0;
+  }, []);
 
   const previous = React.useRef({ active: null as number | null, flipped: null as number | null });
   React.useEffect(() => {
@@ -798,8 +1029,22 @@ export function TeamLanyardRail({
   const retarget = () => {
     const s = sim.current;
     const L = live.current;
-    const { xs } = layoutTargets(L.size.width, L.size.W, L.size.carousel, L.size.carousel ? (L.active ?? L.carouselIndex) : null, L.count);
-    for (let i = 0; i < L.count; i++) s.tx[i] = (xs[i] ?? 0) + (L.size.carousel ? pointer.current.swipe : 0);
+    const { xs, total } = layoutTargets(L.size.width, L.size.W, L.size.carousel, L.size.carousel ? (L.active ?? L.carouselIndex) : null, L.count);
+    for (let i = 0; i < L.count; i++) {
+      let tx = (xs[i] ?? 0) + (L.size.carousel ? pointer.current.swipe : 0);
+      if (L.size.carousel && total > 0) {
+        const rel = tx - L.size.width / 2;
+        const wrappedRel = ((((rel + total / 2) % total) + total) % total) - total / 2;
+        tx = L.size.width / 2 + wrappedRel;
+        if (!L.reduced) {
+          const shift = Math.round((tx - (s.tx[i] ?? tx)) / total) * total;
+          if (shift) {
+            s.x[i] = (s.x[i] ?? 0) + shift;
+          }
+        }
+      }
+      s.tx[i] = tx;
+    }
     if (L.reduced) snap();
     else kick();
   };
@@ -880,7 +1125,7 @@ export function TeamLanyardRail({
         s.free = now + 900;
         kick();
       } else if (p.mode === "swipe") {
-        p.swipe = dx;
+        p.swipe = dx * 0.72;
         retarget();
       }
       return;
@@ -932,15 +1177,15 @@ export function TeamLanyardRail({
       return;
     }
     if (p.mode === "swipe") {
-      const dx = event.clientX - p.x;
+      const swipeDx = (event.clientX - p.x) * 0.72;
       const n = L.count;
       const current = L.active ?? L.carouselIndex;
       const pitch = Math.max(120, L.size.W * CAROUSEL_PITCH);
       let by = 0;
-      if (Math.abs(dx) > 36) {
-        const raw = Math.round(-dx / pitch);
-        by = raw !== 0 ? raw : (dx < 0 ? 1 : -1);
-      } else if (Math.abs(p.v) > 0.35) {
+      if (Math.abs(swipeDx) > 36) {
+        const raw = Math.round(-swipeDx / (pitch * 1.15));
+        by = clamp(raw !== 0 ? raw : (swipeDx < 0 ? 1 : -1), -2, 2);
+      } else if (Math.abs(p.v) > 0.45) {
         by = p.v < 0 ? 1 : -1;
       }
       pointer.current.swipe = 0;
@@ -974,13 +1219,22 @@ export function TeamLanyardRail({
     event.preventDefault();
     stop();
     const from = L.active ?? focusIndex;
-    const next = event.key === "Home" ? 0 : event.key === "End" ? L.count - 1 : clamp(from + (event.key === "ArrowRight" ? 1 : -1), 0, L.count - 1);
+    const delta = event.key === "ArrowRight" ? 1 : -1;
+    const next = event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? L.count - 1
+        : L.cyclic && L.count > 0
+          ? (((from + delta) % L.count) + L.count) % L.count
+          : clamp(from + delta, 0, L.count - 1);
     setFocusIndex(next);
     setActive(next);
     buttons.current[next]?.focus({ preventScroll: true });
   };
 
   const wheelStamp = React.useRef(0);
+  const wheelAcc = React.useRef(0);
+  const wheelLastAt = React.useRef(0);
   const stepCarousel = React.useCallback((delta: number) => {
     const L = live.current;
     stop();
@@ -990,13 +1244,32 @@ export function TeamLanyardRail({
     setActive(next);
   }, [setActive, stop]);
 
-  const onWheel = (event: React.WheelEvent) => {
-    if (!size.carousel || Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 22) return;
-    const now = performance.now();
-    if (now - wheelStamp.current < 280) return;
-    wheelStamp.current = now;
-    stepCarousel(event.deltaX > 0 ? 1 : -1);
-  };
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const handleWheel = (event: WheelEvent) => {
+      const L = live.current;
+      if (!L.size.carousel) return;
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      // Prevent browser back/forward history swipe when wheeling horizontally across lanyard rail
+      event.preventDefault();
+      const now = performance.now();
+      if (now - wheelLastAt.current > 180) wheelAcc.current = 0;
+      wheelLastAt.current = now;
+      if (now - wheelStamp.current < 560) {
+        wheelAcc.current = 0;
+        return;
+      }
+      wheelAcc.current += event.deltaX;
+      if (Math.abs(wheelAcc.current) < 42) return;
+      const dir = wheelAcc.current > 0 ? 1 : -1;
+      wheelAcc.current = 0;
+      wheelStamp.current = now;
+      stepCarousel(dir);
+    };
+    stage.addEventListener("wheel", handleWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", handleWheel);
+  }, [stepCarousel]);
 
   const g = geo;
   const W = g.W;
@@ -1018,8 +1291,7 @@ export function TeamLanyardRail({
       data-flipped={flipped ?? ""}
       className={`relative isolate w-full overflow-hidden [contain:layout_style_paint] bg-background text-foreground ${className ?? ""}`}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(closest-side at 50% 46%, color-mix(in oklab, var(--color-foreground) 7%, transparent), transparent)" }} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(color-mix(in oklab, var(--color-foreground) 8%, transparent) 1px, transparent 1.3px) 0 0 / 18px 18px", maskImage: "radial-gradient(closest-side at 50% 50%, black 55%, transparent)", WebkitMaskImage: "radial-gradient(closest-side at 50% 50%, black 55%, transparent)" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(color-mix(in oklab, var(--color-foreground) 7%, transparent) 1px, transparent 1.3px) 0 0 / 18px 18px", maskImage: "radial-gradient(closest-side at 50% 50%, black 45%, transparent)", WebkitMaskImage: "radial-gradient(closest-side at 50% 50%, black 45%, transparent)" }} />
       {(eyebrow || heading) && (
         <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-7 text-center">
           {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">{eyebrow}</p>}
@@ -1033,13 +1305,12 @@ export function TeamLanyardRail({
         role="group"
         aria-label={heading ?? "Team"}
         aria-roledescription="lanyard rail"
-        className={`relative mt-1 sm:mt-2 w-full touch-pan-y select-none ${size.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative mt-1 sm:mt-2 w-full touch-pan-y overscroll-x-none select-none ${size.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={{ height: g.height, overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
         onPointerUp={(event) => finishPointer(event, false)}
         onPointerCancel={(event) => finishPointer(event, true)}
-        onWheel={onWheel}
         onPointerLeave={(event) => {
           pointer.current.hoverHit = -1;
           if (event.pointerType === "mouse" && pointer.current.id < 0 && !size.carousel && !document.activeElement?.matches("[data-badge]:focus-visible")) setActive(null);
@@ -1060,7 +1331,9 @@ export function TeamLanyardRail({
 
         <div className="pointer-events-none absolute inset-0">
         {items.map((item, i) => {
-          const tone = TONES[((item.tone ?? (i % 5) + 1) - 1) % TONES.length] ?? TONES[0];
+          const isAlumni = variant === "alumni";
+          const tone = isAlumni ? "" : (TONES[((item.tone ?? (i % 5) + 1) - 1) % TONES.length] ?? TONES[0]);
+          const activeMetal = isAlumni ? GOLD_METAL : METAL;
           const isActive = active === i;
           const isFlipped = flipped === i;
           const strap = g.straps[i] ?? 0;
@@ -1073,9 +1346,15 @@ export function TeamLanyardRail({
               ref={(node) => { slots.current[i] = node; }}
               data-lanyard={i}
               className={`pointer-events-none absolute left-0 top-0 ${tone}`}
-              style={{ width: W, height: g.height, zIndex: isFlipped ? 40 : isActive ? 30 : 10 + i, transform: `translate3d(${(((sim.current.x[i] ?? (staticXs[i] ?? (W * (i + 0.6))))) - W / 2).toFixed(2)}px,0,0)` }}
+              style={{
+                width: W,
+                height: g.height,
+                zIndex: isFlipped ? 40 : isActive ? 30 : 10 + i,
+                color: isAlumni ? ALUMNI_TONE_COLOR : undefined,
+                transform: `translate3d(${(((sim.current.x[i] ?? (staticXs[i] ?? (W * (i + 0.6))))) - W / 2).toFixed(2)}px,0,0)`,
+              }}
             >
-              <span aria-hidden="true" className="absolute block rounded-full" style={{ left: W / 2 - 4.5 * g.u, top: g.railY - g.ring, width: 9 * g.u, height: g.ring * 2, border: `${Math.max(1.6, 2.2 * g.u).toFixed(2)}px solid color-mix(in oklab, var(--color-muted-foreground) 45%, white)`, boxShadow: "inset 1px 0 0 color-mix(in oklab, black 25%, transparent), 1px 1px 2px color-mix(in oklab, black 20%, transparent)" }} />
+              <span aria-hidden="true" className="absolute block rounded-full" style={{ left: W / 2 - 4.5 * g.u, top: g.railY - g.ring, width: 9 * g.u, height: g.ring * 2, border: `${Math.max(1.6, 2.2 * g.u).toFixed(2)}px solid ${isAlumni ? "#D8B467" : "color-mix(in oklab, var(--color-muted-foreground) 45%, white)"}`, boxShadow: "inset 1px 0 0 color-mix(in oklab, black 25%, transparent), 1px 1px 2px color-mix(in oklab, black 20%, transparent)" }} />
               <span ref={(node) => { swings.current[i] = node; }} data-swing className="absolute inset-0 block" style={{ transformOrigin: `${W / 2}px ${g.pivotY}px` }}>
                 <span ref={(node) => { straps.current[i] = node; }} data-strap aria-hidden="true" className="absolute inset-0 block" style={{ ["--stretch" as string]: "0px" }}>
                   <span className="absolute block bg-black/15 blur-[2px] dark:bg-black/45" style={{ left: W / 2 - g.strapW / 2 + 3 * g.u, top: g.pivotY + 3, width: g.strapW, height: strap }} />
@@ -1093,15 +1372,15 @@ export function TeamLanyardRail({
                       ].join(","),
                     }}
                   >
-                    <span className="absolute inset-y-0 left-[1.5px] right-[1.5px] block border-x border-dashed border-white/35" />
+                    <span className={`absolute inset-y-0 left-[1.5px] right-[1.5px] block border-x border-dashed ${isAlumni ? "border-[#E8C97A]/60" : "border-white/35"}`} />
                     <span className="absolute inset-x-0 top-0 block bg-black/25" style={{ height: 7 * g.u }} />
-                    <span className="absolute inset-x-[2px] block border-t border-dashed border-white/45" style={{ top: 9 * g.u }} />
+                    <span className={`absolute inset-x-[2px] block border-t border-dashed ${isAlumni ? "border-[#E8C97A]/65" : "border-white/45"}`} style={{ top: 9 * g.u }} />
                   </span>
                   <svg aria-hidden="true" className="absolute overflow-visible" style={{ left: W / 2 - g.strapW * 0.75, top: g.pivotY - 4 * g.u, width: g.strapW * 1.5, height: 8 * g.u }} viewBox="0 0 30 16" preserveAspectRatio="none">
-                    <rect x="2" y="3" width="26" height="10" rx="5" fill="none" stroke="color-mix(in oklab, var(--color-muted-foreground) 40%, white)" strokeWidth="3" />
+                    <rect x="2" y="3" width="26" height="10" rx="5" fill="none" stroke={isAlumni ? "#DFBF76" : "color-mix(in oklab, var(--color-muted-foreground) 40%, white)"} strokeWidth="3" />
                     <path d="M7 4.5 H23" stroke="white" strokeOpacity="0.6" strokeWidth="1" />
                   </svg>
-                  <span className="absolute block rounded-[2px]" style={{ left: W / 2 - g.strapW / 2 - 1.5, top: g.pivotY + strap - g.crimp * 0.4, width: g.strapW + 3, height: g.crimp, background: METAL, boxShadow: "0 1px 1.5px color-mix(in oklab, black 30%, transparent)" }} />
+                  <span className="absolute block rounded-[2px]" style={{ left: W / 2 - g.strapW / 2 - 1.5, top: g.pivotY + strap - g.crimp * 0.4, width: g.strapW + 3, height: g.crimp, background: activeMetal, boxShadow: "0 1px 1.5px color-mix(in oklab, black 30%, transparent)" }} />
                   <span
                     className="absolute block rounded-full"
                     style={{
@@ -1109,17 +1388,19 @@ export function TeamLanyardRail({
                       top: reelTop,
                       width: g.reel,
                       height: g.reel,
-                      background: "radial-gradient(circle at 34% 30%, color-mix(in oklab, var(--color-foreground) 48%, var(--color-background)) 0%, var(--color-foreground) 58%, color-mix(in oklab, var(--color-foreground) 82%, var(--color-background)) 100%)",
+                      background: isAlumni
+                        ? "radial-gradient(circle at 34% 30%, #4E1E24 0%, #2B0C10 62%, #190608 100%)"
+                        : "radial-gradient(circle at 34% 30%, color-mix(in oklab, var(--color-foreground) 48%, var(--color-background)) 0%, var(--color-foreground) 58%, color-mix(in oklab, var(--color-foreground) 82%, var(--color-background)) 100%)",
                       boxShadow: "inset 0 -1px 2px color-mix(in oklab, black 40%, transparent), 0 2px 3px color-mix(in oklab, black 28%, transparent)",
                     }}
                   >
-                    <span className="absolute inset-[14%] block rounded-full border border-white/20" />
-                    <span className="absolute left-1/2 top-1/2 block size-[32%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: METAL }} />
+                    <span className={`absolute inset-[14%] block rounded-full border ${isAlumni ? "border-[#E8C97A]/45" : "border-white/20"}`} />
+                    <span className="absolute left-1/2 top-1/2 block size-[32%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: activeMetal }} />
                   </span>
                   <span ref={(node) => { cords.current[i] = node; }} className="absolute block w-[1.5px] bg-foreground/60" style={{ left: W / 2 - 0.75, top: reelTop + g.reel * 0.82, height: g.cordRest, transformOrigin: "50% 0" }} />
                 </span>
                 <span ref={(node) => { hangs.current[i] = node; }} data-hang className="absolute left-0 block" style={{ top: clipTop, width: W, height: cardOffset + g.H, transformOrigin: `${W / 2}px 0px` }}>
-                  <span aria-hidden="true" className="absolute left-0 block" style={{ top: cardOffset, width: W, height: g.H, filter: `blur(${Math.max(4, 8 * g.u).toFixed(1)}px)` }}>
+                  <span aria-hidden="true" className="absolute left-0 block will-change-transform [transform:translateZ(0)]" style={{ top: cardOffset, width: W, height: g.H, filter: `blur(${Math.max(4, 8 * g.u).toFixed(1)}px)` }}>
                     <span ref={(node) => { shadows.current[i] = node; }} data-shadow className="absolute inset-0 block rounded-[10px] bg-black/25 dark:bg-black/70" />
                   </span>
                   <button
@@ -1138,7 +1419,7 @@ export function TeamLanyardRail({
                     onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) toggleFlip(i); }}
                   >
                     <span ref={(node) => { flips.current[i] = node; }} data-flip className="absolute inset-0 block [transform-style:preserve-3d]" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${REST_Y[i % REST_Y.length] ?? 0}deg)` }}>
-                      <BadgeFaces item={item} />
+                      <BadgeFaces item={item} variant={variant} />
                     </span>
                   </button>
                   <span aria-hidden="true" className="pointer-events-none absolute block" style={{ left: W / 2 - g.clipW / 2, top: 0, width: g.clipW, height: g.clipH + 10 * g.u }}>
@@ -1209,6 +1490,7 @@ export function TeamLanyardRail({
           uid={uid}
           item={items[openIndex]}
           tone={TONES[((items[openIndex].tone ?? (openIndex % 5) + 1) - 1) % TONES.length] ?? TONES[0]}
+          variant={variant}
           index={openIndex}
           total={count}
           labels={labels}
@@ -1230,10 +1512,11 @@ function fitPhotoWidth() {
   return clamp(Math.min(maxW, maxH / 1.2), 200, 340);
 }
 
-function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift, onClose }: {
+function BadgeDetail({ uid, item, variant, index, total, labels, reduced, source, onLift, onClose }: {
   uid: string;
   item: LanyardMember;
   tone: string;
+  variant?: "active" | "alumni";
   index: number;
   total: number;
   labels: TeamLanyardRailLabels;
@@ -1323,9 +1606,9 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
   const links = item.links ?? [];
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-6 md:items-center text-foreground" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/80 outline-none transition-[opacity,color,background-color] hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-4 sm:p-6 md:items-center text-foreground" onKeyDown={onKeyDown}>
+      <div aria-hidden="true" className={`fixed inset-0 bg-background/90 backdrop-blur-xl transition-opacity motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`} onClick={dismiss} />
+      <button ref={closeRef} type="button" onClick={dismiss} className={`fixed right-4 top-4 sm:right-5 sm:top-5 z-20 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground/80 outline-none transition-[opacity,color,background-color] hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-200"}`}>
         {closeLabel}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
@@ -1348,10 +1631,18 @@ function BadgeDetail({ uid, item, index, total, labels, reduced, source, onLift,
         </div>
 
         <div className={`flex flex-col gap-3.5 text-center transition-[opacity,transform] motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100 delay-75 duration-300" : "translate-y-1.5 opacity-0 duration-200"}`}>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">
-            {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-            {item.team ? ` · ${item.team}` : ""}
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">
+              {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+              {item.team ? ` · ${item.team}` : ""}
+            </p>
+            {variant === "alumni" && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#3D1519] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#E8C97A]">
+                <TogaCapCrest className="size-3" />
+                <span>Hall of Fame</span>
+              </span>
+            )}
+          </div>
           <h3 id={titleId} className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{item.name}</h3>
           <p className="text-sm font-medium text-muted-foreground">{item.role}</p>
           {item.bio && <p className="text-sm leading-relaxed text-foreground/85">{item.bio}</p>}

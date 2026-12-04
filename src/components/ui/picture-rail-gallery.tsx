@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { LseLogoShadow, LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
+import { LseLogoShadow } from "@/components/ui/lse-logo-shadow";
 import { SlideTabs } from "@/components/ui/slide-tabs";
 
 export type PictureFrameStyle = "wine" | "walnut" | "cream" | "black" | "oak" | "white";
@@ -133,10 +133,11 @@ function layoutFor(shapes: Shape[], drops: number[], width: number, mode: "auto"
   const maxW = shapes.reduce((m, s) => Math.max(m, s.w), 0);
   const fit = n ? (width - 2 * EDGE) / (sumW + Math.max(0, n - 1) * GAP + 2 * BREATH + maxW * (LIFT_GROW - 1)) : RAIL_MAX_UNIT;
   const carousel = mode === "carousel" ? true : mode === "rail" ? false : fit < RAIL_MIN_UNIT;
+  const maxUnit = width > 1500 ? Math.min(270, Math.round(width * 0.15)) : CAROUSEL_MAX_UNIT;
   const unit = carousel
     ? width > 0 && width < 640
       ? clamp(width * 0.34, 118, 155)
-      : clamp(width * 0.19, 100, CAROUSEL_MAX_UNIT)
+      : clamp(width * 0.19, 100, maxUnit)
     : Math.min(RAIL_MAX_UNIT, fit);
   const railTop = 6;
   const railT = Math.round(clamp(unit * 0.11, 9, 16));
@@ -182,22 +183,28 @@ function reach(s: Sim, lay: Layout, shape: Shape, i: number) {
 /** Frames can't pass through each other or the rail ends: push apart and share momentum (the step turns the resulting hook motion into swing). */
 function resolveContacts(s: Sim, lay: Layout, list: Shape[], margin: number) {
   const n = list.length;
+  if (n <= 1) return;
+  const order = lay.carousel
+    ? Array.from({ length: n }, (_, i) => i).sort((a, b) => (s.x[a] ?? 0) - (s.x[b] ?? 0))
+    : Array.from({ length: n }, (_, i) => i);
   for (let pass = 0; pass < 3; pass++) {
-    for (let i = 0; i < n - 1; i++) {
-      const a = list[i];
-      const b = list[i + 1];
+    for (let k = 0; k < n - 1; k++) {
+      const ia = order[k]!;
+      const ib = order[k + 1]!;
+      const a = list[ia];
+      const b = list[ib];
       if (!a || !b) continue;
-      const overlap = (s.x[i] ?? 0) + reach(s, lay, a, i)[1] - ((s.x[i + 1] ?? 0) + reach(s, lay, b, i + 1)[0]) + margin;
+      const overlap = (s.x[ia] ?? 0) + reach(s, lay, a, ia)[1] - ((s.x[ib] ?? 0) + reach(s, lay, b, ib)[0]) + margin;
       if (overlap <= 0) continue;
-      if (i === s.drag) s.x[i + 1] = (s.x[i + 1] ?? 0) + overlap;
-      else if (i + 1 === s.drag) s.x[i] = (s.x[i] ?? 0) - overlap;
-      else { s.x[i] = (s.x[i] ?? 0) - overlap / 2; s.x[i + 1] = (s.x[i + 1] ?? 0) + overlap / 2; }
-      const va = s.vx[i] ?? 0;
-      const vb = s.vx[i + 1] ?? 0;
+      if (ia === s.drag) s.x[ib] = (s.x[ib] ?? 0) + overlap;
+      else if (ib === s.drag) s.x[ia] = (s.x[ia] ?? 0) - overlap;
+      else { s.x[ia] = (s.x[ia] ?? 0) - overlap / 2; s.x[ib] = (s.x[ib] ?? 0) + overlap / 2; }
+      const va = s.vx[ia] ?? 0;
+      const vb = s.vx[ib] ?? 0;
       if (va > vb) {
         const shared = (va + vb) / 2;
-        if (i !== s.drag) s.vx[i] = shared;
-        if (i + 1 !== s.drag) s.vx[i + 1] = shared;
+        if (ia !== s.drag) s.vx[ia] = shared;
+        if (ib !== s.drag) s.vx[ib] = shared;
       }
     }
   }
@@ -279,8 +286,8 @@ export function PictureRailGallery({
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
   const hover = React.useRef({ hit: -1, x: 0, t: 0 });
-  const live = React.useRef({ active: null as number | null, layout, shapes, reduced, count, openIndex: null as number | null, carouselIndex: Math.min(1, Math.max(0, count - 1)) });
-  live.current = { ...live.current, active: current, layout, shapes, reduced, count, openIndex };
+  const live = React.useRef({ active: null as number | null, layout, shapes, reduced, count, openIndex: null as number | null, lifted: null as number | null, visible: false, carouselIndex: Math.min(1, Math.max(0, count - 1)), cyclic: false, ringTotal: 0 });
+  live.current = { ...live.current, active: current, layout, shapes, reduced, count, openIndex, lifted };
   // Latest host props for stable callbacks: an inline onActiveChange must not restart the autoplay timer on every parent render.
   const host = React.useRef({ controlled, onActiveChange, onOpenChange });
   host.current = { controlled, onActiveChange, onOpenChange };
@@ -309,39 +316,76 @@ export function PictureRailGallery({
 
   const targetsFor = React.useCallback((lay: Layout, front: number | null, centreIndex: number) => {
     const n = shapes.length;
+    if (n === 0) return { xs: [] as number[], total: 0, cyclic: false };
     const feet = shapes.map((s, i) => s.w * lay.unit * (i === front ? LIFT_GROW : 1));
-    const gapAfter = (a: number) => lay.unit * (GAP + (front !== null && (a === front || a + 1 === front) ? BREATH : 0));
+    const gapAfter = (a: number) => lay.unit * (GAP + (front !== null && (a === front || (a + 1) % n === front) ? BREATH : 0));
     const xs = feet.map(() => 0);
     if (lay.carousel) {
+      let ringTotal = 0;
+      for (let i = 0; i < n; i++) ringTotal += (feet[i] ?? 0) + gapAfter(i);
+      const maxFoot = feet.reduce((m, f) => Math.max(m, f), 0);
+      const cyclic = n > 2 && ringTotal >= lay.width + maxFoot * 0.4;
       const c = clamp(front ?? centreIndex, 0, Math.max(0, n - 1));
       xs[c] = lay.width / 2;
+      if (cyclic) {
+        const rightCount = Math.floor((n - 1) / 2);
+        const leftCount = n - 1 - rightCount;
+        for (let step = 1; step <= rightCount; step++) {
+          const prevIdx = (c + step - 1) % n;
+          const idx = (c + step) % n;
+          xs[idx] = (xs[prevIdx] ?? 0) + ((feet[prevIdx] ?? 0) + (feet[idx] ?? 0)) / 2 + gapAfter(prevIdx);
+        }
+        for (let step = 1; step <= leftCount; step++) {
+          const nextIdx = (c - step + 1 + n) % n;
+          const idx = (c - step + n) % n;
+          xs[idx] = (xs[nextIdx] ?? 0) - ((feet[nextIdx] ?? 0) + (feet[idx] ?? 0)) / 2 - gapAfter(idx);
+        }
+        return { xs, total: ringTotal, cyclic: true };
+      }
       for (let i = c + 1; i < n; i++) xs[i] = (xs[i - 1] ?? 0) + ((feet[i - 1] ?? 0) + (feet[i] ?? 0)) / 2 + gapAfter(i - 1);
       for (let i = c - 1; i >= 0; i--) xs[i] = (xs[i + 1] ?? 0) - ((feet[i + 1] ?? 0) + (feet[i] ?? 0)) / 2 - gapAfter(i);
-      return xs;
+      return { xs, total: 0, cyclic: false };
     }
     let total = 0;
     for (let i = 0; i < n; i++) total += (feet[i] ?? 0) + (i < n - 1 ? gapAfter(i) : 0);
     let cursor = (lay.width - total) / 2;
     for (let i = 0; i < n; i++) { xs[i] = cursor + (feet[i] ?? 0) / 2; cursor += (feet[i] ?? 0) + gapAfter(i); }
-    return xs;
+    return { xs, total: 0, cyclic: false };
   }, [shapes]);
 
   const paint = React.useCallback((i: number) => {
     const s = sim.current;
-    const { layout: lay, shapes: list, count: n } = live.current;
+    const L = live.current;
+    const { layout: lay, shapes: list, count: n } = L;
     const shape = list[i];
     if (!shape) return;
     const w = shape.w * lay.unit;
     const x = s.x[i] ?? 0;
+    const hang = hangs.current[i];
+    const back = backs.current[i];
+    const cullMargin = w * 1.8;
+    const offscreen =
+      lay.width > 0 &&
+      (x < -cullMargin || x > lay.width + cullMargin) &&
+      i !== L.active &&
+      i !== hover.current.hit &&
+      i !== s.drag &&
+      i !== L.openIndex &&
+      document.activeElement !== slots.current[i];
+    if (offscreen) {
+      if (hang && hang.style.visibility !== "hidden") hang.style.visibility = "hidden";
+      if (back && back.style.visibility !== "hidden") back.style.visibility = "hidden";
+      return;
+    }
+    if (hang && hang.style.visibility) hang.style.visibility = "";
+    if (back && L.lifted !== i && back.style.visibility) back.style.visibility = "";
     const theta = s.sw[i] ?? 0;
     const e = clamp(s.e[i] ?? 0, 0, 1.2);
     const lit = clamp(e, 0, 1);
     // Flat against the wall a frame can't turn; it faces the pointer only as far as it has lifted off.
     const ty = (s.ty[i] ?? 0) * lit;
     const left = `translate3d(${(x - w / 2).toFixed(2)}px,0,0)`;
-    const hang = hangs.current[i];
     if (hang) hang.style.transform = left;
-    const back = backs.current[i];
     if (back) back.style.transform = `${left} rotate(${theta.toFixed(3)}deg)`;
     const swing = swings.current[i];
     if (swing) swing.style.transform = `rotate(${theta.toFixed(3)}deg)`;
@@ -366,7 +410,12 @@ export function PictureRailGallery({
 
   const step = React.useCallback((now: number) => {
     const s = sim.current;
-    const { layout: lay, shapes: list, count: n } = live.current;
+    const { layout: lay, shapes: list, count: n, visible } = live.current;
+    if (!visible) {
+      s.raf = 0;
+      s.last = 0;
+      return;
+    }
     // Keep real time when frames come slowly (a busy screen recorder, a slow phone): up to 100 ms a frame, in sub-steps of at most 11.5 ms.
     const dt = s.last ? Math.min(0.1, (now - s.last) / 1000) : 1 / 60;
     s.last = now;
@@ -374,6 +423,9 @@ export function PictureRailGallery({
     const h = dt / sub;
     const margin = MARGIN * lay.unit;
     const restoring = now > s.free;
+    const activeSwiping = pointer.current.id >= 0 && pointer.current.moved;
+    const baseStiff = activeSwiping ? 90 : 44;
+    const dampRatio = activeSwiping ? 0.9 : 0.94;
     for (let k = 0; k < sub; k++) {
       for (let i = 0; i < n; i++) {
         const shape = list[i];
@@ -381,8 +433,8 @@ export function PictureRailGallery({
         const len = pendulum(lay, shape, i);
         if (i !== s.drag) {
           const before = s.vx[i] ?? 0;
-          const stiff = restoring ? 130 : 0;
-          const damp = restoring ? 2 * Math.sqrt(130) * 0.86 : 3.2;
+          const stiff = restoring ? baseStiff : 0;
+          const damp = restoring ? 2 * Math.sqrt(baseStiff) * dampRatio : 3.2;
           const ax = -stiff * ((s.x[i] ?? 0) - (s.tx[i] ?? 0)) - damp * before;
           s.vx[i] = before + ax * h;
           s.x[i] = (s.x[i] ?? 0) + (s.vx[i] ?? 0) * h;
@@ -444,6 +496,7 @@ export function PictureRailGallery({
       }
       return;
     }
+    if (!live.current.visible) return;
     if (!s.raf) { s.last = 0; s.raf = requestAnimationFrame(step); }
   }, [paint, step]);
 
@@ -457,10 +510,25 @@ export function PictureRailGallery({
   React.useLayoutEffect(() => {
     if (!layout.width) return;
     const s = sim.current;
-    const xs = targetsFor(layout, current, live.current.carouselIndex);
+    const { xs, total, cyclic } = targetsFor(layout, current, live.current.carouselIndex);
+    live.current.cyclic = cyclic;
+    live.current.ringTotal = total;
     const fresh = s.x.length !== count;
     for (let i = 0; i < count; i++) {
-      s.tx[i] = (xs[i] ?? 0) + (layout.carousel ? pointer.current.swipe : 0);
+      let tx = (xs[i] ?? 0) + (layout.carousel ? pointer.current.swipe : 0);
+      if (total > 0) {
+        const rel = tx - layout.width / 2;
+        const wrappedRel = ((((rel + total / 2) % total) + total) % total) - total / 2;
+        tx = layout.width / 2 + wrappedRel;
+        if (!fresh && !reduced) {
+          const shift = Math.round((tx - (s.tx[i] ?? tx)) / total) * total;
+          if (shift) {
+            s.x[i] = (s.x[i] ?? 0) + shift;
+            s.hx[i] = (s.hx[i] ?? s.x[i]) + shift;
+          }
+        }
+      }
+      s.tx[i] = tx;
       s.te[i] = i === current ? 1 : i === hover.current.hit ? 0.85 : 0;
       if (i !== current && i !== hover.current.hit) s.tty[i] = 0;
       if (fresh || reduced) {
@@ -483,22 +551,59 @@ export function PictureRailGallery({
     previous.current = current;
     requested.current = undefined;
     if (old === current) return;
+    const wrap = (i: number) => (live.current.cyclic && count > 0 ? ((i % count) + count) % count : i);
     if (current !== null) {
       live.current.carouselIndex = current;
-      impulse(current - 1, NEIGHBOUR_KICK);
-      impulse(current + 1, -NEIGHBOUR_KICK);
+      impulse(wrap(current - 1), NEIGHBOUR_KICK);
+      impulse(wrap(current + 1), -NEIGHBOUR_KICK);
     }
-    if (old !== null) { impulse(old - 1, -NEIGHBOUR_KICK * 0.5); impulse(old + 1, NEIGHBOUR_KICK * 0.5); }
-  }, [current, impulse]);
+    if (old !== null) { impulse(wrap(old - 1), -NEIGHBOUR_KICK * 0.5); impulse(wrap(old + 1), NEIGHBOUR_KICK * 0.5); }
+  }, [current, count, impulse]);
 
-  // First scene: a light brush along the rail. A re-measure (resize) must not cancel the remaining impulses, so the timers live in a ref and stop only on unmount.
+  // First scene: a light brush along the rail. Starts when the rail approaches the viewport so it doesn't compete with initial hero tear/scroll.
   const brushed = React.useRef({ done: false, timers: [] as number[] });
-  React.useEffect(() => {
+  const startBrush = React.useCallback(() => {
     const b = brushed.current;
-    if (!layout.width || b.done || reduced) return;
+    if (b.done || live.current.reduced || !live.current.layout.width || !live.current.visible) return;
     b.done = true;
-    for (let i = 0; i < count; i++) b.timers.push(window.setTimeout(() => impulse(i, 18 - i * 1.2), 140 + i * 60));
-  }, [layout.width, reduced, count, impulse]);
+    const n = live.current.count;
+    for (let i = 0; i < n; i++) b.timers.push(window.setTimeout(() => impulse(i, 18 - i * 1.2), 140 + i * 60));
+  }, [impulse]);
+
+  React.useEffect(() => {
+    if (layout.width && !reduced) startBrush();
+  }, [layout.width, reduced, count, startBrush]);
+
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof IntersectionObserver === "undefined") {
+      live.current.visible = true;
+      startBrush();
+      kick();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const next = entry.isIntersecting;
+        if (live.current.visible === next) return;
+        live.current.visible = next;
+        if (next) {
+          startBrush();
+          kick();
+        } else if (sim.current.raf) {
+          cancelAnimationFrame(sim.current.raf);
+          sim.current.raf = 0;
+          sim.current.last = 0;
+        }
+      },
+      { rootMargin: "140px 0px", threshold: 0.01 },
+    );
+    io.observe(stage);
+    return () => io.disconnect();
+  }, [kick, startBrush]);
+
   React.useEffect(() => () => {
     const b = brushed.current;
     b.timers.forEach((t) => window.clearTimeout(t));
@@ -620,9 +725,23 @@ export function PictureRailGallery({
           s.free = now + 900;
           kick();
         } else if (lay.carousel) {
-          p.swipe = dx;
-          const xs = targetsFor(lay, live.current.active, live.current.carouselIndex);
-          for (let i = 0; i < live.current.count; i++) s.tx[i] = (xs[i] ?? 0) + dx;
+          const swipeDx = dx * 0.72;
+          p.swipe = swipeDx;
+          const { xs, total } = targetsFor(lay, live.current.active, live.current.carouselIndex);
+          for (let i = 0; i < live.current.count; i++) {
+            let tx = (xs[i] ?? 0) + swipeDx;
+            if (total > 0) {
+              const rel = tx - lay.width / 2;
+              const wrappedRel = ((((rel + total / 2) % total) + total) % total) - total / 2;
+              tx = lay.width / 2 + wrappedRel;
+              const shift = Math.round((tx - (s.tx[i] ?? tx)) / total) * total;
+              if (shift) {
+                s.x[i] = (s.x[i] ?? 0) + shift;
+                s.hx[i] = (s.hx[i] ?? s.x[i]) + shift;
+              }
+            }
+            s.tx[i] = tx;
+          }
           kick();
         }
       }
@@ -699,22 +818,37 @@ export function PictureRailGallery({
     }
     const lay = live.current.layout;
     if (p.moved && lay.carousel) {
-      const dx = event.clientX - p.x;
+      const swipeDx = (event.clientX - p.x) * 0.72;
       const from = live.current.active ?? live.current.carouselIndex;
       const pitch = Math.max(120, ((live.current.shapes[from]?.w ?? 1.4) + GAP) * lay.unit);
       let step = 0;
-      if (Math.abs(dx) > 36) {
-        const rawSteps = Math.round(-dx / pitch);
-        step = rawSteps !== 0 ? rawSteps : (dx < 0 ? 1 : -1);
-      } else if (Math.abs(p.v) > 0.35) {
+      if (Math.abs(swipeDx) > 36) {
+        const rawSteps = Math.round(-swipeDx / (pitch * 1.15));
+        step = clamp(rawSteps !== 0 ? rawSteps : (swipeDx < 0 ? 1 : -1), -2, 2);
+      } else if (Math.abs(p.v) > 0.45) {
         step = p.v < 0 ? 1 : -1;
       }
       pointer.current.swipe = 0;
-      const next = clamp(from + step, 0, live.current.count - 1);
+      const n = live.current.count;
+      const next = live.current.cyclic && n > 0
+        ? (((from + step) % n) + n) % n
+        : clamp(from + step, 0, n - 1);
       live.current.carouselIndex = next;
       if (next === live.current.active || controlled) {
-        const xs = targetsFor(lay, controlled ? live.current.active : next, next);
-        for (let i = 0; i < live.current.count; i++) s.tx[i] = xs[i] ?? 0;
+        const { xs, total } = targetsFor(lay, controlled ? live.current.active : next, next);
+        for (let i = 0; i < n; i++) {
+          let tx = xs[i] ?? 0;
+          if (total > 0) {
+            const rel = tx - lay.width / 2;
+            tx = lay.width / 2 + (((((rel + total / 2) % total) + total) % total) - total / 2);
+            const shift = Math.round((tx - (s.tx[i] ?? tx)) / total) * total;
+            if (shift) {
+              s.x[i] = (s.x[i] ?? 0) + shift;
+              s.hx[i] = (s.hx[i] ?? s.x[i]) + shift;
+            }
+          }
+          s.tx[i] = tx;
+        }
         kick();
       }
       choose(next);
@@ -732,28 +866,58 @@ export function PictureRailGallery({
     event.preventDefault();
     stop();
     const from = current ?? focusIndex;
-    const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1 : clamp(from + (event.key === "ArrowRight" ? 1 : -1), 0, count - 1);
+    const delta = event.key === "ArrowRight" ? 1 : -1;
+    const next = event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? count - 1
+        : live.current.cyclic && count > 0
+          ? (((from + delta) % count) + count) % count
+          : clamp(from + delta, 0, count - 1);
     setFocusIndex(next);
     choose(next);
     slots.current[next]?.focus({ preventScroll: true });
   };
 
   const wheelStamp = React.useRef(0);
+  const wheelAcc = React.useRef(0);
+  const wheelLastAt = React.useRef(0);
   const stepCarousel = React.useCallback((delta: number) => {
     stop();
     const from = current ?? live.current.carouselIndex;
-    const next = clamp(from + delta, 0, count - 1);
+    const n = live.current.count;
+    const next = live.current.cyclic && n > 0
+      ? (((from + delta) % n) + n) % n
+      : clamp(from + delta, 0, n - 1);
     setFocusIndex(next);
     choose(next);
-  }, [choose, count, current, stop]);
+  }, [choose, current, stop]);
 
-  const onWheel = (event: React.WheelEvent) => {
-    if (!layout.carousel || Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 22) return;
-    const now = performance.now();
-    if (now - wheelStamp.current < 320) return;
-    wheelStamp.current = now;
-    stepCarousel(event.deltaX > 0 ? 1 : -1);
-  };
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const handleWheel = (event: WheelEvent) => {
+      if (!live.current.layout.carousel) return;
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      // Block browser back/forward edge swipe navigation when wheeling horizontally on the rail
+      event.preventDefault();
+      const now = performance.now();
+      if (now - wheelLastAt.current > 180) wheelAcc.current = 0;
+      wheelLastAt.current = now;
+      if (now - wheelStamp.current < 560) {
+        wheelAcc.current = 0;
+        return;
+      }
+      wheelAcc.current += event.deltaX;
+      if (Math.abs(wheelAcc.current) < 42) return;
+      const dir = wheelAcc.current > 0 ? 1 : -1;
+      wheelAcc.current = 0;
+      wheelStamp.current = now;
+      stepCarousel(dir);
+    };
+    stage.addEventListener("wheel", handleWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", handleWheel);
+  }, [stepCarousel]);
 
   const currentItem = current === null ? null : items[current];
   const byline = currentItem ? [[currentItem.artist, currentItem.year].filter(Boolean).join(", "), currentItem.tag].filter(Boolean).join(" · ") : "";
@@ -769,8 +933,7 @@ export function PictureRailGallery({
       aria-roledescription="picture rail gallery"
       className={`relative isolate w-full overflow-hidden [contain:layout_style_paint] bg-background text-foreground ${className ?? ""}`}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(72% 58% at 50% 44%, color-mix(in oklab, var(--color-foreground) 4%, transparent), transparent 78%)" }} />
-      <LseSectionWatermark tone="warm" variant="tl-br" className="-z-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />
       {(eyebrow || heading) && (
         <header className="relative z-10 mt-0 flex flex-col items-center gap-1 px-4 sm:px-6 pt-0 text-center">
           {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">{eyebrow}</p>}
@@ -783,13 +946,12 @@ export function PictureRailGallery({
         data-stage
         role="group"
         aria-label={heading ?? "Picture rail"}
-        className={`relative mt-5 sm:mt-9 w-full touch-pan-y select-none ${layout.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative mt-5 sm:mt-9 w-full touch-pan-y overscroll-x-none select-none ${layout.carousel ? "cursor-grab active:cursor-grabbing" : ""}`}
         style={{ height: layout.stageH, overflowX: "clip" }}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
         onPointerUp={(event) => finishPointer(event, false)}
         onPointerCancel={(event) => finishPointer(event, true)}
-        onWheel={onWheel}
         onPointerLeave={(event) => {
           hover.current.hit = -1;
           if (event.pointerType !== "mouse" || pointer.current.id >= 0) return;
@@ -933,7 +1095,7 @@ export function PictureRailGallery({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-col items-center gap-3 px-4 pb-4 pt-2 sm:px-6 sm:pb-7 sm:pt-3 text-center">
+      <div className="relative z-10 flex flex-col items-center gap-2 px-4 pb-1 pt-2 sm:px-6 sm:pb-2 sm:pt-3 text-center">
         <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.75rem]">
           <p className="text-sm font-medium">{currentItem ? currentItem.title : caption}</p>
           {currentItem && <p className="mt-0.5 text-[13px] text-muted-foreground">{byline}{byline ? " · " : ""}<span className="text-foreground/80">{labels.open}</span></p>}
@@ -1357,7 +1519,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
   const description = details[0];
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8 md:items-center text-[#722F37]" onKeyDown={onKeyDown}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-4 sm:p-8 md:items-center text-[#722F37]" onKeyDown={onKeyDown}>
       {/* Curated LSE Exhibition Backdrop */}
       <div
         aria-hidden="true"
@@ -1382,7 +1544,7 @@ function Detail({ uid, item, shape, index, total, labels, reduced, source, onLif
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
 
-      <div className="relative z-10 my-auto grid w-full max-w-5xl items-center justify-items-center gap-6 pt-12 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-10 md:pt-4 md:pb-0">
+      <div className="relative z-10 my-auto grid w-full max-w-5xl items-center justify-items-center gap-4 sm:gap-6 pt-12 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-10 md:pt-4 md:pb-0">
         {/* Framed Photo + 3D Spin Back */}
         <div className="flex flex-col items-center gap-3">
           <div ref={figureRef} data-figure className="relative" style={{ width: w, height: h }}>

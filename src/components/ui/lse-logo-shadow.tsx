@@ -63,6 +63,10 @@ export function LseSectionWatermark({
     <div
       aria-hidden="true"
       className={cn("pointer-events-none absolute inset-0 overflow-hidden select-none", className)}
+      style={{
+        maskImage: "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+      }}
     >
       <LseLogoShadow
         className={cn(

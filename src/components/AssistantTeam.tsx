@@ -3,7 +3,6 @@
 import * as React from "react";
 import TeamLanyardRail from "@/components/ui/team-lanyard-rail";
 import { SlideTabs } from "@/components/ui/slide-tabs";
-import { LseSectionWatermark } from "@/components/ui/lse-logo-shadow";
 import { useLandingConfig } from "@/components/LandingProvider";
 import { Users, Award } from "lucide-react";
 
@@ -15,12 +14,10 @@ export default function AssistantTeam() {
 
   return (
     <section
-      className="relative min-h-[100svh] sm:min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#EFDFBB] py-8 sm:py-10"
+      className="relative overflow-hidden bg-transparent py-7 sm:py-9"
     >
-      <LseSectionWatermark tone="warm" variant="tr-bl" />
-
       {/* Header & Tabs */}
-      <div className="relative z-10 mt-0 mb-2 sm:mb-3 mx-auto max-w-6xl px-4 sm:px-6 text-center">
+      <div className="relative z-10 mt-0 mb-2 sm:mb-3 mx-auto max-w-7xl px-4 sm:px-6 lg:px-12 text-center">
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#722F37]/60">
           {team.eyebrow}
         </p>
@@ -56,6 +53,7 @@ export default function AssistantTeam() {
       <div className="relative z-10 mt-2 w-full">
         <TeamLanyardRail
           key={activeTab}
+          variant={activeTab}
           className="!bg-transparent"
           items={currentMembers}
           autoplay={false}
