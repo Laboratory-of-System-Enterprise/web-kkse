@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { DEFAULT_LANDING_CONFIG, type LandingConfig } from "@/lib/landing-config";
+import { DEFAULT_LANDING_CONFIG, LEGACY_DEFAULT_HERO_IMAGE, type LandingConfig } from "@/lib/landing-config";
 
 export interface InquiryMessage {
   id: string;
@@ -41,8 +41,17 @@ function supabaseHeaders(key: string, extra?: Record<string, string>): Record<st
 
 function mergeConfig(partial: Partial<LandingConfig> | null | undefined): LandingConfig {
   if (!partial || typeof partial !== "object") return DEFAULT_LANDING_CONFIG;
+  const rawHeroImage = partial.hero?.heroImage?.trim();
+  const resolvedHeroImage =
+    !rawHeroImage || rawHeroImage === LEGACY_DEFAULT_HERO_IMAGE
+      ? DEFAULT_LANDING_CONFIG.hero.heroImage
+      : rawHeroImage;
   return {
-    hero: { ...DEFAULT_LANDING_CONFIG.hero, ...(partial.hero ?? {}) },
+    hero: {
+      ...DEFAULT_LANDING_CONFIG.hero,
+      ...(partial.hero ?? {}),
+      heroImage: resolvedHeroImage,
+    },
     about: {
       ...DEFAULT_LANDING_CONFIG.about,
       ...(partial.about ?? {}),

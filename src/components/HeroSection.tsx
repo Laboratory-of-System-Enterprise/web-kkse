@@ -145,31 +145,13 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
   const [heroCardWidth, setHeroCardWidth] = React.useState(224);
   const [isMobileViewport, setIsMobileViewport] = React.useState(false);
   const [hasScrolled, setHasScrolled] = React.useState(false);
-  const [curtainOpened, setCurtainOpened] = React.useState(false);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
     const w = window as Window & { __lseHasScrolled?: boolean };
-    let opened = Boolean(w.__lseHasScrolled || window.scrollY > 4);
-    if (opened) {
-      setCurtainOpened(true);
-    }
-
-    const onTearOpen = (e: Event) => {
-      const open = Number((e as CustomEvent<number>).detail ?? 0);
-      const next = open > 0.0005 || window.scrollY > 10;
-      if (next !== opened) {
-        opened = next;
-        setCurtainOpened(next);
-      }
-    };
-    window.addEventListener("lse-tear-open", onTearOpen);
-
     if (w.__lseHasScrolled || window.scrollY > 4) {
       setHasScrolled(true);
-      return () => {
-        window.removeEventListener("lse-tear-open", onTearOpen);
-      };
+      return;
     }
 
     const markScrolled = () => {
@@ -180,20 +162,13 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
       if (Math.abs(e.deltaY) > 0) markScrolled();
     };
     const onScroll = () => {
-      if (window.scrollY > 4) {
-        markScrolled();
-        if (!opened) {
-          opened = true;
-          setCurtainOpened(true);
-        }
-      }
+      if (window.scrollY > 4) markScrolled();
     };
 
     window.addEventListener("lse-user-scrolled", markScrolled);
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("lse-tear-open", onTearOpen);
       window.removeEventListener("lse-user-scrolled", markScrolled);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", onScroll);
@@ -247,9 +222,12 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           <img
             src={hero.heroImage}
             alt="Laboratory of System Enterprise"
-            className="h-full w-full object-cover object-center"
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            className="h-full w-full object-cover object-center sm:object-[50%_42%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 via-75% to-[#140608]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/28 via-75% to-[#140608]" />
         </div>
 
         {/* =============================================================
@@ -333,7 +311,6 @@ export function HeroSection({ onExploreClick }: HeroSectionProps) {
           bottomReserve={isMobileViewport ? 78 : 68}
           flipButton={false}
           height={isMobileViewport ? "100svh" : "100dvh"}
-          paused={!curtainOpened}
         />
 
         {/* Minimalist Text-Free Scroll Indicator on Hero Stage (hidden once user scrolls) */}

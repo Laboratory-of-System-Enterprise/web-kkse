@@ -54,8 +54,6 @@ export interface LanyardBadgeProps {
   cardWidth?: number
   /** Root height. A definite length — never a percentage. */
   height?: string
-  /** Pause physics and canvas animation loop when visually occluded. */
-  paused?: boolean
   /** Extra root class names. */
   className?: string
 }
@@ -292,7 +290,6 @@ export default function LanyardBadge({
   bottomReserve = 64,
   cardWidth = 240,
   height = "100dvh",
-  paused = false,
   className = "",
 }: LanyardBadgeProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
@@ -301,8 +298,6 @@ export default function LanyardBadge({
   const innerRef = React.useRef<HTMLDivElement | null>(null)
   const reduced = usePrefersReducedMotion()
   const flipRef = React.useRef<() => void>(() => {})
-  const pausedRef = React.useRef(paused)
-  const syncPausedRef = React.useRef<() => void>(() => {})
 
   // Mirrors the 3D turn for UI labels and survives effect re-initialization
   const [showBack, setShowBack] = React.useState(false)
@@ -576,7 +571,7 @@ export default function LanyardBadge({
 
     const tick = (now: number) => {
       raf = 0
-      if (!inView || !docVisible || pausedRef.current) return
+      if (!inView || !docVisible) return
 
       acc += Math.min(0.05, (now - last) / 1000)
       last = now
@@ -607,7 +602,7 @@ export default function LanyardBadge({
     }
 
     const startRaf = () => {
-      if (!raf && inView && docVisible && !pausedRef.current) {
+      if (!raf && inView && docVisible) {
         last = performance.now()
         raf = requestAnimationFrame(tick)
       }
@@ -618,11 +613,6 @@ export default function LanyardBadge({
         cancelAnimationFrame(raf)
         raf = 0
       }
-    }
-
-    syncPausedRef.current = () => {
-      if (pausedRef.current) stopRaf()
-      else startRaf()
     }
 
     build()
@@ -662,7 +652,6 @@ export default function LanyardBadge({
 
     return () => {
       disposed = true
-      syncPausedRef.current = () => {}
       stopRaf()
       io.disconnect()
       document.removeEventListener("visibilitychange", onVisibilityChange)
@@ -673,11 +662,6 @@ export default function LanyardBadge({
       card.removeEventListener("pointercancel", onUp)
     }
   }, [reduced, cw, ch, ringR, clipH, bottomReserve, lookKey])
-
-  React.useEffect(() => {
-    pausedRef.current = paused
-    syncPausedRef.current()
-  }, [paused])
 
   const isLight = surfaceTone === "light"
   const face: React.CSSProperties = {

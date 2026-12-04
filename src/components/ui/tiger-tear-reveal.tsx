@@ -394,6 +394,7 @@ export default function TigerTearReveal({
     if (s.open <= 0.0005) {
       if (wholeSvgRef.current) {
         wholeSvgRef.current.style.opacity = "1"
+        wholeSvgRef.current.style.pointerEvents = "auto"
         wholeSvgRef.current.style.transform =
           s.shake > 0.001 ? `translate3d(${shakeX.toFixed(2)}px, ${shakeY.toFixed(2)}px, 0)` : ""
       }
@@ -412,7 +413,10 @@ export default function TigerTearReveal({
       return
     }
 
-    if (wholeSvgRef.current) wholeSvgRef.current.style.opacity = "0"
+    if (wholeSvgRef.current) {
+      wholeSvgRef.current.style.opacity = "0"
+      wholeSvgRef.current.style.pointerEvents = "none"
+    }
     const motion = pieceMotion(s.open, travelScale)
     const origin = `50% calc(50% + ${originYOffsetPx.toFixed(2)}px)`
 
@@ -694,7 +698,7 @@ export default function TigerTearReveal({
       {/* Revealed Hero underneath */}
       <div
         ref={heroLayerRef}
-        className="relative z-10 h-full w-full overflow-hidden [contain:layout_paint]"
+        className="relative z-10 h-full w-full overflow-hidden"
         style={{
           opacity: 0,
           willChange: "opacity",

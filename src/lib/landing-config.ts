@@ -319,11 +319,14 @@ const DEFAULT_ALUMNI_MEMBERS: LanyardMember[] = [
   }),
 ];
 
+export const LEGACY_DEFAULT_HERO_IMAGE =
+  "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2200&q=85";
+
 export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   hero: {
     tagline: "LABORATORY OF SYSTEM",
     word: "ENTERPRISE",
-    heroImage: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2200&q=85",
+    heroImage: "/images/foto-bersama-asisten-hd.jpg",
     koorName: "Rafi Yandra Maulana Fauzi",
     koorRole: "Koordinator Asisten Lab",
     koorCode: "DSI.SE.11.14",
